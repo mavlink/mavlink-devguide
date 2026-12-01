@@ -4645,6 +4645,7 @@ Value | Name | Description
 <a id='REBOOT_SHUTDOWN_ACTION_REBOOT_TO_BOOTLOADER'></a>3 | [REBOOT_SHUTDOWN_ACTION_REBOOT_TO_BOOTLOADER](#REBOOT_SHUTDOWN_ACTION_REBOOT_TO_BOOTLOADER) | Reboot component and keep it in the bootloader until upgraded. 
 <a id='REBOOT_SHUTDOWN_ACTION_POWER_ON'></a>4 | [REBOOT_SHUTDOWN_ACTION_POWER_ON](#REBOOT_SHUTDOWN_ACTION_POWER_ON) | Power on component. Do nothing if component is already powered (ACK command with [MAV_RESULT_ACCEPTED](#MAV_RESULT_ACCEPTED)). 
 <a id='REBOOT_SHUTDOWN_ACTION_REBOOT_TO_MASS_STORAGE'></a>5 | [REBOOT_SHUTDOWN_ACTION_REBOOT_TO_MASS_STORAGE](#REBOOT_SHUTDOWN_ACTION_REBOOT_TO_MASS_STORAGE) | Reboot component into a mass storage mode. 
+<a id='REBOOT_SHUTDOWN_ACTION_REBOOT_TO_ROM_BOOTLOADER'></a>6 | [REBOOT_SHUTDOWN_ACTION_REBOOT_TO_ROM_BOOTLOADER](#REBOOT_SHUTDOWN_ACTION_REBOOT_TO_ROM_BOOTLOADER) | Reboot a component into its ROM bootloader.<br>This is the chips-vendors ROM bootloader (such as the STM32 USB DFU or NXP i.MX RT serial downloader, not the flight flight stack's own bootloader).<br>The ROM bootloader allows vendor tools to rewrite all of flash, including the flight stack's bootloader.<br>The component stays in the ROM bootloader until it is reset or power cycled.<br>Components should refuse this action if they run secure (signed) firmware, since the ROM bootloader can write any image.<br><span class="warning">**WORK IN PROGRESS**: Do not use in stable production environments (it may change).</span> 
 
 ### REBOOT_SHUTDOWN_CONDITIONS {#REBOOT_SHUTDOWN_CONDITIONS}
 
