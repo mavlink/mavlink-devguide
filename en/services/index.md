@@ -42,3 +42,4 @@ The main microservices are shown in the sidebar (most are listed below):
 - [Events Interface](../services/events.md)
 - [Standard Flight Modes](../services/standard_modes.md)
 - [Time Synchronization](../services/timesync.md)
+- [Tune Protocol (Buzzer)](../services/tune.md)
