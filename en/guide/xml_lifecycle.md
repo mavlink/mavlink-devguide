@@ -13,7 +13,9 @@ This lets implementers keep definitions that aren't ready out of their releases,
    Once in `common.xml` a definition is stable: any later change must be made compatibly, or by replacing it with a new definition.
 3. **Standard:** A definition moves to [standard.xml](../messages/standard.md) once at least two key stakeholders use it compatibly.
 4. **Superseded:** A definition is marked [`<superseded>`](xml_schema.md#superseded) when a newer definition better suits the use case.
-   It is still fully supported, and no removal is planned.
+   Implementations should upgrade to the new interface.
+   Once the new definition is fully supported, the intent is to deprecate the old interface and eventually remove it.
+   Until then it remains fully supported.
 5. **Deprecated:** A definition is marked [`<deprecated>`](xml_schema.md#deprecated) once the key MAVLink stakeholders have agreed a path for removal.
 6. **Removed:** The definition is deleted from the XML.
 
