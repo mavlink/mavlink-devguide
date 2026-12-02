@@ -210,5 +210,5 @@ If you define `MAVLINK_MSG_TYPE_WIP` as `unavailable(...)` and build `gtestsuite
 ### Implementations {#implementations}
 
 ::: info
-2026-11: This just released - no known uses at this time.
+2026-11: ArduPilot ensures all WIP/superseded/deprecated functionality is gated and can be compiled out of the code via a CI task.  It compiles a board which explicitly removes the old features and turns on the diagnostics: https://github.com/ArduPilot/ardupilot/blob/master/Tools/autotest/mavlink-deprecations.hwdef
 :::
