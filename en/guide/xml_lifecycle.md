@@ -6,23 +6,44 @@ This lets implementers keep definitions that aren't ready out of their releases,
 
 ## Lifecycle {#lifecycle}
 
-1. **Proposed (WIP):** New definitions are added to [development.xml](../messages/development.md) and marked as [`<wip/>`](xml_schema.md#wip) (everything in this file is considered a work-in-progress but we tag anyway).
-   New work-in-progress definitions that have to be added to common/standard/minimal (for some necessary reason) MUST also be marked as [`<wip/>`](xml_schema.md#wip).
+1. **Proposed (WIP):** Definitions that are _proposed_ for inclusion into the MAVLink standard (more specifically, into `common.xml`).
+
+   In order for `<wip>` definitions to be accepted into the XML, at least one stakeholder must agree to support them and another must be broadly supportive that the design is [fit for purpose](#fit_for_purpose).
+   
+   ::: warning
+   Acceptance of WIP definitions does not imply automatic acceptance into the standard.
+   In particular, if there is a significant delay between proposal and implementation, acceptance validation may result in changes being required or rejection.
+   :::
+
+   New definitions are added to [development.xml](../messages/development.md) where possible.
+   Additions to existing definitions may have to be added to common/standard/minimal.
+   All WIP definitions MUST be marked as [`<wip/>`](xml_schema.md#wip).
+
    WIP definitions may change in incompatible ways and must not be used in released software.
-2. **Accepted:** A definition moves to [common.xml](../messages/common.md) once it has been implemented in at least one core flight stack.
+
+3. **Accepted:** A definition may be accepted (moved to [common.xml](../messages/common.md) and/or WIP tags removed) following validation by the core MAVLink team.
+
    Once in `common.xml` a definition is stable: any later change must be made compatibly, or by replacing it with a new definition.
-3. **Standard:** A definition moves to [standard.xml](../messages/standard.md) once at least two key stakeholders use it compatibly.
-4. **Superseded:** A definition is marked [`<superseded>`](xml_schema.md#superseded) when a newer definition better suits the use case.
+   
+   The author of the original proposal is expected to create a PR for the updates (removal of WIP etc), along with supporting evidence of testing.
+   This must be done before the associated code appears in any release.
+   
+   The MAVLink team will re-evaluate whether the design is [fit for purpose](#fit_for_purpose) and may require changes.
+
+4. **Standard:** A definition moves to [standard.xml](../messages/standard.md) once at least two key stakeholders use it compatibly.
+5. **Superseded:** A definition is marked [`<superseded>`](xml_schema.md#superseded) when a newer definition better suits the use case.
    Implementations should upgrade to the new interface.
    Once the new definition is fully supported, the intent is to deprecate the old interface and eventually remove it.
    Until then it remains fully supported.
-5. **Deprecated:** A definition is marked [`<deprecated>`](xml_schema.md#deprecated) once the key MAVLink stakeholders have agreed a path for removal.
-6. **Removed:** The definition is deleted from the XML.
+6. **Deprecated:** A definition is marked [`<deprecated>`](xml_schema.md#deprecated) once the key MAVLink stakeholders have agreed a path for removal.
+7. **Removed:** The definition is deleted from the XML.
 
-::: info Review gates
-In order for `<wip>` definitions to be accepted into the XML, at least one stakeholder must agree to support them (subject to testing) and another must be broadly supportive that the design is fit for purpose.
-This same test is applied again before accepting definitions into common.xml and removing any `<wip>` tagging: reviewers may choose to reject or change definitions that they no longer consider fit for purpose.
-:::
+<a id="fit_for_purpose"></a>
+The gate for acceptance of definitions into `development.xml` and `common.xml` is that at least one stakeholder must agree to support them (subject to testing) and another must agree that the design is "fit for purpose".
+
+Fit for purpose means that the design addresses a use case of common interest, and that the solution is generic enough to be useful for multiple flight stacks.
+A good litmus test is that another flight stack agrees they would use it if they implemented the use case.
+A flight stack might agree a design is generically useful even it cannot meet the specific requirements they would prefer for their own implementations.
 
 ## Compile-Time Diagnostics (C/C++) {#diagnostics}
 
