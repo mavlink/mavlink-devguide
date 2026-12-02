@@ -7,7 +7,7 @@ This lets implementers keep definitions that aren't ready out of their releases,
 ## Lifecycle {#lifecycle}
 
 1. **Proposed (WIP):** New definitions are added to [development.xml](../messages/development.md) and marked as [`<wip/>`](xml_schema.md#wip) (everything in this file is considered a work-in-progress but we tag anyway).
-   New work-in-progress definitions that have to be added to common/standard/minimal (for some necessary reason) must also be marked as [`<wip/>`](xml_schema.md#wip).
+   New work-in-progress definitions that have to be added to common/standard/minimal (for some necessary reason) MUST also be marked as [`<wip/>`](xml_schema.md#wip).
    WIP definitions may change in incompatible ways and must not be used in released software.
 2. **Accepted:** A definition moves to [common.xml](../messages/common.md) once it has been implemented in at least one core flight stack.
    Once in `common.xml` a definition is stable: any later change must be made compatibly, or by replacing it with a new definition.
