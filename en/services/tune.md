@@ -51,7 +51,7 @@ Differences from QBasic 1.1 `PLAY`:
 
 ## Implementations
 
-PX4 and ArduPilot both support [MAVLink QBasic 1.1 PLAY](#mavlink_qbasic_play) from PX4 v1.18.
+PX4 (from v1.18) and ArduPilot both support [MAVLink QBasic 1.1 PLAY](#mavlink_qbasic_play).
 
 - PX4 supports this in both [PLAY_TUNE_V2](#PLAY_TUNE_V2) and [PLAY_TUNE](#PLAY_TUNE).
 - ArduPilot handles [PLAY_TUNE](#PLAY_TUNE) only and truncates the tune at 99 characters.
