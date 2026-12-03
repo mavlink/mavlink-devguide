@@ -86,6 +86,10 @@ Source code:
 - [libraries/AP_Notify/MMLPlayer.cpp](https://github.com/ArduPilot/ardupilot/blob/3e1903bf0ca36b4516f4390a232c73e05c03243b/libraries/AP_Notify/MMLPlayer.cpp) (parser)
 - [AP_Notify::handle_play_tune()](https://github.com/ArduPilot/ardupilot/blob/3e1903bf0ca36b4516f4390a232c73e05c03243b/libraries/AP_Notify/ToneAlarm.cpp#L450-L471)
 
+### MAVProxy
+
+MAVProxy's `play_tune` command sends the MAVLink `PLAY_TUNE` message to the autopilot.
+
 ### MAVSDK
 
 The MAVSDK [Tune plugin](https://github.com/mavlink/MAVSDK/blob/main/cpp/src/mavsdk/plugins/tune/tune_impl.cpp) sends [PLAY_TUNE_V2](#PLAY_TUNE_V2) with format `TUNE_FORMAT_QBASIC1_1`.
