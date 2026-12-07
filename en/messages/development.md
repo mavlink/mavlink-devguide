@@ -37,7 +37,7 @@ span.warning {
 Type | Defined | Included
 --- | --- | ---
 [Messages](#messages) | 15 | 235
-[Enums](#enumerated-types) | 16 | 159
+[Enums](#enumerated-types) | 17 | 159
 [Commands](#mav_commands) | 8 | 171
 
 The following sections list all entities in the dialect (both included and defined in this file).
@@ -294,13 +294,14 @@ status | `uint8_t` | | [RANGING_BEACON_STATUS_FLAG](#RANGING_BEACON_STATUS_FLAG)
 
 <span class="warning">**WORK IN PROGRESS**: Do not use in stable production environments (it may change).</span>
 
-Status of estimator sensor fusion sources. Each array is indexed by [ESTIMATOR_SENSOR_FUSION_SOURCE](#ESTIMATOR_SENSOR_FUSION_SOURCE) - 1. Each element is a per-instance bitmask (bit 0 = instance 0, etc.). For single-instance sources only bit 0 is used. For multi-instance sources like AGP, multiple bits may be set.
+Status of estimator sensor fusion sources. Each array is indexed by [ESTIMATOR_SENSOR_FUSION_SOURCE](#ESTIMATOR_SENSOR_FUSION_SOURCE). Each element of intended and active is a per-instance bitmask (bit 0 = instance 0, etc.). For single-instance sources only bit 0 is used. For multi-instance sources like AGP, multiple bits may be set.
 
 Field Name | Type | Description
 --- | --- | ---
+estimator_instance | `uint8_t` | Estimator instance that is reporting its fusion status. 
 intended | `uint8_t[9]` | Per-source instance bitmask of sensors the estimator intends to fuse (reflects CTRL params with runtime overrides via [MAV_CMD_ESTIMATOR_SENSOR_ENABLE](#MAV_CMD_ESTIMATOR_SENSOR_ENABLE)). 
 active | `uint8_t[9]` | Per-source instance bitmask of sensors the estimator is actively fusing. 
-test_ratio | `float[9]` | Per-source normalized innovation test ratio. NaN if not available. 
+test_ratio | `float[9]` | Lowest per-source normalized innovation test ratio among the active instances. NaN if not available. 
 
 
 ### MANUAL_INPUT_STATUS (515) — [WIP] {#MANUAL_INPUT_STATUS}
@@ -556,6 +557,19 @@ Value | Name | Description
 <a id='ESTIMATOR_SENSOR_FUSION_SOURCE_ASPD'></a>7 | [ESTIMATOR_SENSOR_FUSION_SOURCE_ASPD](#ESTIMATOR_SENSOR_FUSION_SOURCE_ASPD) | Airspeed 
 <a id='ESTIMATOR_SENSOR_FUSION_SOURCE_RANGING_BEACON'></a>8 | [ESTIMATOR_SENSOR_FUSION_SOURCE_RANGING_BEACON](#ESTIMATOR_SENSOR_FUSION_SOURCE_RANGING_BEACON) | Ranging Beacon 
 
+### ESTIMATOR_SENSOR_FUSION_ACTION — [WIP] {#ESTIMATOR_SENSOR_FUSION_ACTION}
+
+<span class="warning">**WORK IN PROGRESS**: Do not use in stable production environments (it may change).</span>
+
+Estimator sensor fusion action types. Used in [MAV_CMD_ESTIMATOR_SENSOR_ENABLE](#MAV_CMD_ESTIMATOR_SENSOR_ENABLE). Stack is always cleared after an apply command.
+
+Value | Name | Description
+--- | --- | ---
+<a id='ESTIMATOR_SENSOR_FUSION_ACTION_ADD'></a>0 | [ESTIMATOR_SENSOR_FUSION_ACTION_ADD](#ESTIMATOR_SENSOR_FUSION_ACTION_ADD) | Stack the enable/disable actions on top of the currently cached ones. No changes are applied. 
+<a id='ESTIMATOR_SENSOR_FUSION_ACTION_APPLY'></a>1 | [ESTIMATOR_SENSOR_FUSION_ACTION_APPLY](#ESTIMATOR_SENSOR_FUSION_ACTION_APPLY) | Apply the currently cached changes. 
+<a id='ESTIMATOR_SENSOR_FUSION_ACTION_CLEAR'></a>2 | [ESTIMATOR_SENSOR_FUSION_ACTION_CLEAR](#ESTIMATOR_SENSOR_FUSION_ACTION_CLEAR) | Clears the current stash of changes and starts a new one. No changes are applied. 
+<a id='ESTIMATOR_SENSOR_FUSION_ACTION_CLEAR_AND_APPLY'></a>3 | [ESTIMATOR_SENSOR_FUSION_ACTION_CLEAR_AND_APPLY](#ESTIMATOR_SENSOR_FUSION_ACTION_CLEAR_AND_APPLY) | Clear the cache, add the actions and apply them. 
+
 ### MAV_MANUAL_INPUT_SOURCE — [WIP] {#MAV_MANUAL_INPUT_SOURCE}
 
 <span class="warning">**WORK IN PROGRESS**: Do not use in stable production environments (it may change).</span>
@@ -796,17 +810,18 @@ Param (Label) | Description | Values | Units
 
 <span class="warning">**WORK IN PROGRESS**: Do not use in stable production environments (it may change).</span>
 
-Enable or disable a specific estimator sensor fusion source at runtime.
+Enable or disable a specific estimator sensor fusion sources at runtime.
 
 This allows a GCS or companion computer to dynamically control which sensors the estimator fuses without changing parameters.
+Multiple commands can be stacked together and the final changes applied atomically through the usage of [ESTIMATOR_SENSOR_FUSION_ACTION](#ESTIMATOR_SENSOR_FUSION_ACTION).
 
 Param (Label) | Description | Values
 --- | --- | ---
 1 (Source) | Sensor fusion source type. | [ESTIMATOR_SENSOR_FUSION_SOURCE](#ESTIMATOR_SENSOR_FUSION_SOURCE) 
-2 (Instance) | Sensor instance (0-based, for multi-instance). | min: 0 inc: 1 
-3 (Enable) | Enable (1) or Disable (0) the source. | [MAV_BOOL](#MAV_BOOL) 
+2 (Instance mask) | Mask to select which sensor instances to control. | min: 0 max: 255 inc: 1 
+3 (Enable mask) | Mask to enable or disable the selected sensor instances | min: 0 max: 255 inc: 1 
 4 (Estimator Instance) | Estimator instance (0-based, for systems with multiple estimators). | min: 0 inc: 1 
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 (Action) | Action to perform. | [ESTIMATOR_SENSOR_FUSION_ACTION](#ESTIMATOR_SENSOR_FUSION_ACTION) 
 6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
