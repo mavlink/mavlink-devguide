@@ -322,6 +322,16 @@ The rules for extensions messages are:
 Otherwise the rules are the same; once added you cannot modify or remove fields.
 You can however continue to add new fields to the end of the message as long as you do not exceed the maximum field number or payload size limits.
 
+#### Designing Extension Fields {#designing_extension_fields}
+
+A receiver sees zero in every extension field from a sender that predates the extension, so it needs a way to tell "not provided" from a real value of zero:
+
+- An [invalid value](../guide/xml_schema.md#field) other than zero (for example `NaN`) does not work on its own, because an older sender's zero looks like a valid value.
+- Instead, either define zero as the "not provided" value, or add a flags field in which a set bit marks a field as valid (so that an older sender's zero flags mean "nothing valid").
+
+A receiver also cannot tell an older sender from a newer one that currently has nothing valid.
+If the difference matters (for example, to decide whether to fall back to a [legacy field](#legacy_fields)), a receiver can treat a sender as up to date once it has sent any non-zero flags.
+
 <!-- A FEW NOTES
 
 common.xml
