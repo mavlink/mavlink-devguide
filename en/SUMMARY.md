@@ -74,6 +74,7 @@
   - [Events Interface](services/events.md)
   - [Standard Flight Modes](services/standard_modes.md)
   - [Time Synchronization](services/timesync.md)
+  - [Tune Protocol (Buzzer)](services/tune.md)
 - [Dialects & Tests](messages/dialects.md)
   - [ardupilotmega.xml](messages/ardupilotmega.md)
   - [ASLUAV.xml](messages/ASLUAV.md)
