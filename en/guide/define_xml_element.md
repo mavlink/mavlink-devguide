@@ -189,6 +189,7 @@ The main rules for messages are:
   - _should_ use the `units` attribute rather than including units in the description.
     Each field should only have **one** or no units.
   - _should_ use the `enum` attribute where possible results are finite/well understood.
+  - _should_ have a description that leaves only one way to fill the field in (see [Field Descriptions](#field_descriptions)).
 
 ::: warning
 You cannot rely on generators to fully test for compliance with the above rules.
@@ -196,6 +197,20 @@ The _mavgen_ code generator tests for duplicate message ids, duplicate field nam
 It does not check for other issues (e.g. duplicate names, or over-size payloads).
 Other generators may provide better validation
 :::
+
+#### Field Descriptions {#field_descriptions}
+
+A field description that can be read more than one way will be implemented more than one way, and once implementations disagree the field cannot be fixed (see [Changing a Field's Meaning](#changing_field_meaning)).
+In particular, state:
+
+- **Angles:** the range (for example 0 to 360, or -180 to 180), also given in the `minValue` and `maxValue` attributes, and the reference direction (for example clockwise from true north).
+  For a direction of motion, say whether it is the vehicle's heading (where it points) or its course (where it travels).
+- **Errors and differences:** what is subtracted from what (for example "setpoint minus current value"), or which sign means what in words (for example "positive when the vehicle is below the target altitude").
+- **Lateral offsets:** which side is positive (for example "positive when the vehicle is to the right of the track, looking along the direction of travel").
+- **Speeds:** which speed is meant (equivalent airspeed, true airspeed, groundspeed or speed through water), or add a field giving its type, and the sign when the vehicle reverses.
+- **Setpoints:** whether the value is the final target or an intermediate (for example rate-limited) setpoint.
+- **Altitudes:** the reference (for example above mean sea level, above home, or above terrain).
+- **Values that may not be available:** what to send when the value is unknown or not applicable, using the [invalid](../guide/xml_schema.md#field) attribute.
 
 #### Message Id Ranges {#message_id_ranges}
 
