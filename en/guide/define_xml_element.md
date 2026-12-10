@@ -256,6 +256,34 @@ Care should still be taken to ensure that any changes that alter the way that th
 
 Messages are very rarely deleted, as this may break compatibility with legacy MAVLink 1 hardware that is unlikely to be updated to more recent versions.
 
+#### Changing a Field's Meaning {#changing_field_meaning}
+
+Changing a field's description does not change the wire format, so neither the generators nor the API-break checks will detect it.
+It can still break compatibility: if the change alters what the field means (its units, sign, frame, range, or what it measures), existing senders and receivers will disagree about its value, and a receiver has no way to tell which meaning a sender uses.
+
+A description may be clarified to match what all existing senders already do.
+Before proposing a clarification, check what each major implementation actually puts in the field (for each vehicle type, and each mode where it differs), and what receivers do with it.
+
+If the meaning needs to change, add a new field (as a [message extension](#message_extensions)) or a new message instead, and keep the old field as a [legacy field](#legacy_fields).
+
+#### Legacy Fields {#legacy_fields}
+
+A field whose meaning varies between senders cannot be fixed in place.
+Nor can it be fixed by adding a flag that tells receivers the field now has the documented meaning: receivers that predate the flag ignore it and keep using the field, so a sender that changed the field would break them.
+
+Instead:
+
+- Leave the old field's meaning unchanged, so that existing senders and receivers keep working.
+- Add a new field with the intended definition, and a way to tell when it is valid (see [Designing Extension Fields](#designing_extension_fields)).
+- Update the old field's description to say what senders actually put in it, that it is kept for receivers that predate the new field, and that receivers should use the new field instead whenever the new field is valid.
+
+For example, one autopilot sends `NAV_CONTROLLER_OUTPUT.aspd_error` in cm/s rather than m/s, and cannot change this without breaking existing ground stations ([ArduPilot/ardupilot#335](https://github.com/ArduPilot/ardupilot/issues/335)).
+[mavlink/mavlink#2642](https://github.com/mavlink/mavlink/pull/2642) therefore adds a `speed_error` field, and marks `aspd_error` as legacy:
+
+```xml
+<field type="float" name="aspd_error">Current airspeed error: senders differ in units (m/s or cm/s), sign and speed type. Kept for receivers that predate speed_error. If NAV_CONTROLLER_SETPOINT_FLAGS_SPEED_VALID is set, receivers should ignore this field and use speed_error.</field>
+```
+
 ### Message Extensions (MAVLink 2) {#message_extensions}
 
 MAVLink 2 defines _extension fields_, which can be added to an existing message without breaking binary compatibility for receivers that have not been updated.
