@@ -3727,7 +3727,7 @@ uri | `char[100]` | | MAVLink FTP URI for the general metadata file ([COMP_METAD
 
 ### PLAY_TUNE_V2 (400) {#PLAY_TUNE_V2}
 
-Play vehicle tone/tune (buzzer). Supported tunes can be determined using [SUPPORTED_TUNES](#SUPPORTED_TUNES). Supersedes message [PLAY_TUNE](#PLAY_TUNE).
+Play vehicle tone/tune (buzzer). Supported tunes can be determined using [SUPPORTED_TUNES](#SUPPORTED_TUNES). Supersedes message [PLAY_TUNE](#PLAY_TUNE). The tune microservice is documented at https://mavlink.io/en/services/tune.html
 
 Field Name | Type | Values | Description
 --- | --- | --- | ---
@@ -5841,7 +5841,7 @@ Value | Name | Description
 
 Value | Name | Description
 --- | --- | ---
-<a id='TUNE_FORMAT_QBASIC1_1'></a>1 | [TUNE_FORMAT_QBASIC1_1](#TUNE_FORMAT_QBASIC1_1) | Format is QBasic 1.1 Play: https://www.qbasic.net/en/reference/qb11/Statement/PLAY-006.htm. 
+<a id='TUNE_FORMAT_QBASIC1_1'></a>1 | [TUNE_FORMAT_QBASIC1_1](#TUNE_FORMAT_QBASIC1_1) | Format is MAVLink QBasic 1.1 PLAY: https://mavlink.io/en/services/tune.html#mavlink_qbasic_play. 
 <a id='TUNE_FORMAT_MML_MODERN'></a>2 | [TUNE_FORMAT_MML_MODERN](#TUNE_FORMAT_MML_MODERN) | Format is Modern Music Markup Language (MML): https://en.wikipedia.org/wiki/Music_Macro_Language#Modern_MML. 
 
 ### AIS_TYPE {#AIS_TYPE}
