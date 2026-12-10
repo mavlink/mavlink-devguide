@@ -182,12 +182,12 @@ custom_mode | `uint32_t` | | The new autopilot-specific mode. This field can be 
 
 Request to read the onboard parameter with the param_id string id. Onboard parameters are stored as key[const char*] -> value[float]. This allows to send a parameter to any other component (such as the GCS) without the need of previous knowledge of possible parameter names. Thus the same GCS can store different parameters for different autopilots. See also https://mavlink.io/en/services/parameter.html for a full documentation of QGroundControl and IMU code.
 
-Field Name | Type | Description
---- | --- | ---
-target_system | `uint8_t` | System ID 
-target_component | `uint8_t` | Component ID 
-param_id | `char[16]` | Onboard parameter id, terminated by NULL if the length is less than 16 human-readable chars and WITHOUT null termination (NULL) byte if the length is exactly 16 chars - applications have to provide 16+1 bytes storage if the ID is stored as string. Encoded as 7-bit ASCII. 
-param_index | `int16_t` | Parameter index. Send -1 to use the param ID field as identifier (else the param id will be ignored) 
+Field Name | Type | Values | Description
+--- | --- | --- | ---
+target_system | `uint8_t` | | System ID 
+target_component | `uint8_t` | | Component ID 
+param_id | `char[16]` | | Onboard parameter id, terminated by NULL if the length is less than 16 human-readable chars and WITHOUT null termination (NULL) byte if the length is exactly 16 chars - applications have to provide 16+1 bytes storage if the ID is stored as string. Encoded as 7-bit ASCII. 
+param_index | `int16_t` | invalid:-1 | Parameter index. Send -1 to use the param ID field as identifier (else the param id will be ignored) 
 
 
 ### PARAM_REQUEST_LIST (21) {#PARAM_REQUEST_LIST}
@@ -311,26 +311,26 @@ zmag | `int16_t` | | Z Magnetic field (raw)
 
 The RAW pressure readings for the typical setup of one absolute pressure and one differential pressure sensor. The sensor values should be the raw, UNSCALED ADC values.
 
-Field Name | Type | Units | Description
---- | --- | --- | ---
-time_usec | `uint64_t` | us | Timestamp (UNIX Epoch time or time since system boot). The receiving end can infer timestamp format (since 1.1.1970 or since system boot) by checking for the magnitude of the number. 
-press_abs | `int16_t` | | Absolute pressure (raw) 
-press_diff1 | `int16_t` | | Differential pressure 1 (raw, 0 if nonexistent) 
-press_diff2 | `int16_t` | | Differential pressure 2 (raw, 0 if nonexistent) 
-temperature | `int16_t` | | Raw Temperature measurement (raw) 
+Field Name | Type | Units | Values | Description
+--- | --- | --- | --- | ---
+time_usec | `uint64_t` | us | | Timestamp (UNIX Epoch time or time since system boot). The receiving end can infer timestamp format (since 1.1.1970 or since system boot) by checking for the magnitude of the number. 
+press_abs | `int16_t` | | | Absolute pressure (raw) 
+press_diff1 | `int16_t` | | invalid:0 | Differential pressure 1 (raw, 0 if nonexistent) 
+press_diff2 | `int16_t` | | invalid:0 | Differential pressure 2 (raw, 0 if nonexistent) 
+temperature | `int16_t` | | | Raw Temperature measurement (raw) 
 
 
 ### SCALED_PRESSURE (29) {#SCALED_PRESSURE}
 
 The pressure readings for the typical setup of one absolute and differential pressure sensor. The units are as specified in each field.
 
-Field Name | Type | Units | Description
---- | --- | --- | ---
-time_boot_ms | `uint32_t` | ms | Timestamp (time since system boot). 
-press_abs | `float` | hPa | Absolute pressure 
-press_diff | `float` | hPa | Differential pressure 1 
-temperature | `int16_t` | cdegC | Absolute pressure temperature 
-<span class='ext'>temperature_press_diff</span> <a href='#mav2_extension_field'>++</a> | `int16_t` | cdegC | Differential pressure temperature (0, if not available). Report values of 0 (or 1) as 1 cdegC. 
+Field Name | Type | Units | Values | Description
+--- | --- | --- | --- | ---
+time_boot_ms | `uint32_t` | ms | | Timestamp (time since system boot). 
+press_abs | `float` | hPa | | Absolute pressure 
+press_diff | `float` | hPa | | Differential pressure 1 
+temperature | `int16_t` | cdegC | | Absolute pressure temperature 
+<span class='ext'>temperature_press_diff</span> <a href='#mav2_extension_field'>++</a> | `int16_t` | cdegC | invalid:0 | Differential pressure temperature (0, if not available). Report values of 0 (or 1) as 1 cdegC. 
 
 
 ### ATTITUDE (30) {#ATTITUDE}
@@ -352,17 +352,17 @@ yawspeed | `float` | rad/s | Yaw angular speed
 
 The attitude of the vehicle body frame (right-handed, X-front, Y-right, Z-down), expressed as a Hamilton quaternion q (w, x, y, z order) that rotates vectors from the body frame to the NED (north-east-down) earth frame: v_NED = q * v_body * q^-1. A zero rotation (body axes aligned with NED) is expressed as (1 0 0 0). For VTOL vehicles the body frame is the one the autopilot uses (e.g. the multicopter or the fixed-wing frame of a tailsitter); repr_offset_q gives the rotation to the frame that should be displayed.
 
-Field Name | Type | Units | Description
---- | --- | --- | ---
-time_boot_ms | `uint32_t` | ms | Timestamp (time since system boot). 
-q1 | `float` | | Quaternion component 1, w (1 in null-rotation) 
-q2 | `float` | | Quaternion component 2, x (0 in null-rotation) 
-q3 | `float` | | Quaternion component 3, y (0 in null-rotation) 
-q4 | `float` | | Quaternion component 4, z (0 in null-rotation) 
-rollspeed | `float` | rad/s | Roll angular speed (about the body frame X axis) 
-pitchspeed | `float` | rad/s | Pitch angular speed (about the body frame Y axis) 
-yawspeed | `float` | rad/s | Yaw angular speed (about the body frame Z axis) 
-<span class='ext'>repr_offset_q</span> <a href='#mav2_extension_field'>++</a> | `float[4]` | | Rotation offset by which the attitude quaternion and angular speed vector should be rotated for user display (quaternion with [w, x, y, z] order, zero-rotation is [1, 0, 0, 0], send [0, 0, 0, 0] if there is no offset or the field is not supported). repr_offset_q rotates vectors from the display frame to the body frame (v_body = repr_offset_q * v_display * repr_offset_q^-1), so the display attitude is q * repr_offset_q and the angular speed vector in the display frame is repr_offset_q^-1 * (rollspeed, pitchspeed, yawspeed) * repr_offset_q. This field is intended for systems in which the reference attitude may change during flight. For example, tailsitter VTOLs rotate their reference attitude by 90 degrees between hover mode and fixed wing mode, thus if the body frame is the multicopter frame (as in PX4), repr_offset_q has no offset in hover mode and is equal to [0.7071, 0, 0.7071, 0] in fixed wing mode. 
+Field Name | Type | Units | Values | Description
+--- | --- | --- | --- | ---
+time_boot_ms | `uint32_t` | ms | | Timestamp (time since system boot). 
+q1 | `float` | | | Quaternion component 1, w (1 in null-rotation) 
+q2 | `float` | | | Quaternion component 2, x (0 in null-rotation) 
+q3 | `float` | | | Quaternion component 3, y (0 in null-rotation) 
+q4 | `float` | | | Quaternion component 4, z (0 in null-rotation) 
+rollspeed | `float` | rad/s | | Roll angular speed (about the body frame X axis) 
+pitchspeed | `float` | rad/s | | Pitch angular speed (about the body frame Y axis) 
+yawspeed | `float` | rad/s | | Yaw angular speed (about the body frame Z axis) 
+<span class='ext'>repr_offset_q</span> <a href='#mav2_extension_field'>++</a> | `float[4]` | | invalid:[0] | Rotation offset by which the attitude quaternion and angular speed vector should be rotated for user display (quaternion with [w, x, y, z] order, zero-rotation is [1, 0, 0, 0], send [0, 0, 0, 0] if there is no offset or the field is not supported). repr_offset_q rotates vectors from the display frame to the body frame (v_body = repr_offset_q * v_display * repr_offset_q^-1), so the display attitude is q * repr_offset_q and the angular speed vector in the display frame is repr_offset_q^-1 * (rollspeed, pitchspeed, yawspeed) * repr_offset_q. This field is intended for systems in which the reference attitude may change during flight. For example, tailsitter VTOLs rotate their reference attitude by 90 degrees between hover mode and fixed wing mode, thus if the body frame is the multicopter frame (as in PX4), repr_offset_q has no offset in hover mode and is equal to [0.7071, 0, 0.7071, 0] in fixed wing mode. 
 
 
 ### LOCAL_POSITION_NED (32) {#LOCAL_POSITION_NED}
@@ -384,55 +384,55 @@ vz | `float` | m/s | Z Speed
 
 The filtered global position (e.g. fused GPS and accelerometers). The position is in GPS-frame (right-handed, Z-up). It is designed as scaled integer message since the resolution of float is not sufficient.
 
-Field Name | Type | Units | Description
---- | --- | --- | ---
-time_boot_ms | `uint32_t` | ms | Timestamp (time since system boot). 
-lat | `int32_t` | degE7 | Latitude, expressed 
-lon | `int32_t` | degE7 | Longitude, expressed 
-alt | `int32_t` | mm | Altitude (MSL). Note that virtually all GPS modules provide both WGS84 and MSL. 
-relative_alt | `int32_t` | mm | Altitude above home 
-vx | `int16_t` | cm/s | Ground X Speed (Latitude, positive north) 
-vy | `int16_t` | cm/s | Ground Y Speed (Longitude, positive east) 
-vz | `int16_t` | cm/s | Ground Z Speed (Altitude, positive down) 
-hdg | `uint16_t` | cdeg | Vehicle heading (yaw angle), 0.0..359.99 degrees. If unknown, set to: UINT16_MAX 
+Field Name | Type | Units | Values | Description
+--- | --- | --- | --- | ---
+time_boot_ms | `uint32_t` | ms | | Timestamp (time since system boot). 
+lat | `int32_t` | degE7 | | Latitude, expressed 
+lon | `int32_t` | degE7 | | Longitude, expressed 
+alt | `int32_t` | mm | | Altitude (MSL). Note that virtually all GPS modules provide both WGS84 and MSL. 
+relative_alt | `int32_t` | mm | | Altitude above home 
+vx | `int16_t` | cm/s | | Ground X Speed (Latitude, positive north) 
+vy | `int16_t` | cm/s | | Ground Y Speed (Longitude, positive east) 
+vz | `int16_t` | cm/s | | Ground Z Speed (Altitude, positive down) 
+hdg | `uint16_t` | cdeg | invalid:UINT16_MAX | Vehicle heading (yaw angle), 0.0..359.99 degrees. If unknown, set to: UINT16_MAX 
 
 
 ### RC_CHANNELS_SCALED (34) {#RC_CHANNELS_SCALED}
 
 The scaled values of the RC channels received: (-100%) -10000, (0%) 0, (100%) 10000. Channels that are inactive should be set to INT16_MAX.
 
-Field Name | Type | Units | Description
---- | --- | --- | ---
-time_boot_ms | `uint32_t` | ms | Timestamp (time since system boot). 
-port | `uint8_t` | | Servo output port (set of 8 outputs = 1 port). Flight stacks running on Pixhawk should use: 0 = MAIN, 1 = AUX. 
-chan1_scaled | `int16_t` | | RC channel 1 value scaled. 
-chan2_scaled | `int16_t` | | RC channel 2 value scaled. 
-chan3_scaled | `int16_t` | | RC channel 3 value scaled. 
-chan4_scaled | `int16_t` | | RC channel 4 value scaled. 
-chan5_scaled | `int16_t` | | RC channel 5 value scaled. 
-chan6_scaled | `int16_t` | | RC channel 6 value scaled. 
-chan7_scaled | `int16_t` | | RC channel 7 value scaled. 
-chan8_scaled | `int16_t` | | RC channel 8 value scaled. 
-rssi | `uint8_t` | | Receive signal strength indicator in device-dependent units/scale. Values: [0-254], UINT8_MAX: invalid/unknown. 
+Field Name | Type | Units | Values | Description
+--- | --- | --- | --- | ---
+time_boot_ms | `uint32_t` | ms | | Timestamp (time since system boot). 
+port | `uint8_t` | | | Servo output port (set of 8 outputs = 1 port). Flight stacks running on Pixhawk should use: 0 = MAIN, 1 = AUX. 
+chan1_scaled | `int16_t` | | invalid:INT16_MAX | RC channel 1 value scaled. 
+chan2_scaled | `int16_t` | | invalid:INT16_MAX | RC channel 2 value scaled. 
+chan3_scaled | `int16_t` | | invalid:INT16_MAX | RC channel 3 value scaled. 
+chan4_scaled | `int16_t` | | invalid:INT16_MAX | RC channel 4 value scaled. 
+chan5_scaled | `int16_t` | | invalid:INT16_MAX | RC channel 5 value scaled. 
+chan6_scaled | `int16_t` | | invalid:INT16_MAX | RC channel 6 value scaled. 
+chan7_scaled | `int16_t` | | invalid:INT16_MAX | RC channel 7 value scaled. 
+chan8_scaled | `int16_t` | | invalid:INT16_MAX | RC channel 8 value scaled. 
+rssi | `uint8_t` | | invalid:UINT8_MAX | Receive signal strength indicator in device-dependent units/scale. Values: [0-254], UINT8_MAX: invalid/unknown. 
 
 
 ### RC_CHANNELS_RAW (35) {#RC_CHANNELS_RAW}
 
 The RAW values of the RC channels received. The standard PPM modulation is as follows: 1000 microseconds: 0%, 2000 microseconds: 100%. A value of UINT16_MAX implies the channel is unused. Individual receivers/transmitters might violate this specification.
 
-Field Name | Type | Units | Description
---- | --- | --- | ---
-time_boot_ms | `uint32_t` | ms | Timestamp (time since system boot). 
-port | `uint8_t` | | Servo output port (set of 8 outputs = 1 port). Flight stacks running on Pixhawk should use: 0 = MAIN, 1 = AUX. 
-chan1_raw | `uint16_t` | us | RC channel 1 value. 
-chan2_raw | `uint16_t` | us | RC channel 2 value. 
-chan3_raw | `uint16_t` | us | RC channel 3 value. 
-chan4_raw | `uint16_t` | us | RC channel 4 value. 
-chan5_raw | `uint16_t` | us | RC channel 5 value. 
-chan6_raw | `uint16_t` | us | RC channel 6 value. 
-chan7_raw | `uint16_t` | us | RC channel 7 value. 
-chan8_raw | `uint16_t` | us | RC channel 8 value. 
-rssi | `uint8_t` | | Receive signal strength indicator in device-dependent units/scale. Values: [0-254], UINT8_MAX: invalid/unknown. 
+Field Name | Type | Units | Values | Description
+--- | --- | --- | --- | ---
+time_boot_ms | `uint32_t` | ms | | Timestamp (time since system boot). 
+port | `uint8_t` | | | Servo output port (set of 8 outputs = 1 port). Flight stacks running on Pixhawk should use: 0 = MAIN, 1 = AUX. 
+chan1_raw | `uint16_t` | us | invalid:UINT16_MAX | RC channel 1 value. 
+chan2_raw | `uint16_t` | us | invalid:UINT16_MAX | RC channel 2 value. 
+chan3_raw | `uint16_t` | us | invalid:UINT16_MAX | RC channel 3 value. 
+chan4_raw | `uint16_t` | us | invalid:UINT16_MAX | RC channel 4 value. 
+chan5_raw | `uint16_t` | us | invalid:UINT16_MAX | RC channel 5 value. 
+chan6_raw | `uint16_t` | us | invalid:UINT16_MAX | RC channel 6 value. 
+chan7_raw | `uint16_t` | us | invalid:UINT16_MAX | RC channel 7 value. 
+chan8_raw | `uint16_t` | us | invalid:UINT16_MAX | RC channel 8 value. 
+rssi | `uint8_t` | | invalid:UINT8_MAX | Receive signal strength indicator in device-dependent units/scale. Values: [0-254], UINT8_MAX: invalid/unknown. 
 
 
 ### SERVO_OUTPUT_RAW (36) {#SERVO_OUTPUT_RAW}
@@ -714,14 +714,14 @@ p2z | `float` | m | | z position 2 / Altitude 2
 
 The attitude of the vehicle body frame (right-handed, X-front, Y-right, Z-down), expressed as a Hamilton quaternion q (w, x, y, z order) that rotates vectors from the body frame to the NED (north-east-down) earth frame: v_NED = q * v_body * q^-1. A zero rotation (body axes aligned with NED) is expressed as (1 0 0 0).
 
-Field Name | Type | Units | Description
---- | --- | --- | ---
-time_usec | `uint64_t` | us | Timestamp (UNIX Epoch time or time since system boot). The receiving end can infer timestamp format (since 1.1.1970 or since system boot) by checking for the magnitude of the number. 
-q | `float[4]` | | Quaternion components, w, x, y, z (1 0 0 0 is the null-rotation) 
-rollspeed | `float` | rad/s | Roll angular speed (about the body frame X axis) 
-pitchspeed | `float` | rad/s | Pitch angular speed (about the body frame Y axis) 
-yawspeed | `float` | rad/s | Yaw angular speed (about the body frame Z axis) 
-covariance | `float[9]` | | Row-major representation of a 3x3 attitude covariance matrix (states: roll, pitch, yaw; first three entries are the first ROW, next three entries are the second row, etc.). If unknown, assign NaN value to first element in the array. 
+Field Name | Type | Units | Values | Description
+--- | --- | --- | --- | ---
+time_usec | `uint64_t` | us | | Timestamp (UNIX Epoch time or time since system boot). The receiving end can infer timestamp format (since 1.1.1970 or since system boot) by checking for the magnitude of the number. 
+q | `float[4]` | | | Quaternion components, w, x, y, z (1 0 0 0 is the null-rotation) 
+rollspeed | `float` | rad/s | | Roll angular speed (about the body frame X axis) 
+pitchspeed | `float` | rad/s | | Pitch angular speed (about the body frame Y axis) 
+yawspeed | `float` | rad/s | | Yaw angular speed (about the body frame Z axis) 
+covariance | `float[9]` | | invalid:[NaN:] | Row-major representation of a 3x3 attitude covariance matrix (states: roll, pitch, yaw; first three entries are the first ROW, next three entries are the second row, etc.). If unknown, assign NaN value to first element in the array. 
 
 
 ### NAV_CONTROLLER_OUTPUT (62) {#NAV_CONTROLLER_OUTPUT}
@@ -782,29 +782,29 @@ covariance | `float[45]` | | invalid:[NaN:] | Row-major representation of positi
 
 The PPM values of the RC channels received. The standard PPM modulation is as follows: 1000 microseconds: 0%, 2000 microseconds: 100%.  A value of UINT16_MAX implies the channel is unused. Individual receivers/transmitters might violate this specification.
 
-Field Name | Type | Units | Description
---- | --- | --- | ---
-time_boot_ms | `uint32_t` | ms | Timestamp (time since system boot). 
-chancount | `uint8_t` | | Total number of RC channels being received. This can be larger than 18, indicating that more channels are available but not given in this message. This value should be 0 when no RC channels are available. 
-chan1_raw | `uint16_t` | us | RC channel 1 value. 
-chan2_raw | `uint16_t` | us | RC channel 2 value. 
-chan3_raw | `uint16_t` | us | RC channel 3 value. 
-chan4_raw | `uint16_t` | us | RC channel 4 value. 
-chan5_raw | `uint16_t` | us | RC channel 5 value. 
-chan6_raw | `uint16_t` | us | RC channel 6 value. 
-chan7_raw | `uint16_t` | us | RC channel 7 value. 
-chan8_raw | `uint16_t` | us | RC channel 8 value. 
-chan9_raw | `uint16_t` | us | RC channel 9 value. 
-chan10_raw | `uint16_t` | us | RC channel 10 value. 
-chan11_raw | `uint16_t` | us | RC channel 11 value. 
-chan12_raw | `uint16_t` | us | RC channel 12 value. 
-chan13_raw | `uint16_t` | us | RC channel 13 value. 
-chan14_raw | `uint16_t` | us | RC channel 14 value. 
-chan15_raw | `uint16_t` | us | RC channel 15 value. 
-chan16_raw | `uint16_t` | us | RC channel 16 value. 
-chan17_raw | `uint16_t` | us | RC channel 17 value. 
-chan18_raw | `uint16_t` | us | RC channel 18 value. 
-rssi | `uint8_t` | | Receive signal strength indicator in device-dependent units/scale. Values: [0-254], UINT8_MAX: invalid/unknown. 
+Field Name | Type | Units | Values | Description
+--- | --- | --- | --- | ---
+time_boot_ms | `uint32_t` | ms | | Timestamp (time since system boot). 
+chancount | `uint8_t` | | | Total number of RC channels being received. This can be larger than 18, indicating that more channels are available but not given in this message. This value should be 0 when no RC channels are available. 
+chan1_raw | `uint16_t` | us | invalid:UINT16_MAX | RC channel 1 value. 
+chan2_raw | `uint16_t` | us | invalid:UINT16_MAX | RC channel 2 value. 
+chan3_raw | `uint16_t` | us | invalid:UINT16_MAX | RC channel 3 value. 
+chan4_raw | `uint16_t` | us | invalid:UINT16_MAX | RC channel 4 value. 
+chan5_raw | `uint16_t` | us | invalid:UINT16_MAX | RC channel 5 value. 
+chan6_raw | `uint16_t` | us | invalid:UINT16_MAX | RC channel 6 value. 
+chan7_raw | `uint16_t` | us | invalid:UINT16_MAX | RC channel 7 value. 
+chan8_raw | `uint16_t` | us | invalid:UINT16_MAX | RC channel 8 value. 
+chan9_raw | `uint16_t` | us | invalid:UINT16_MAX | RC channel 9 value. 
+chan10_raw | `uint16_t` | us | invalid:UINT16_MAX | RC channel 10 value. 
+chan11_raw | `uint16_t` | us | invalid:UINT16_MAX | RC channel 11 value. 
+chan12_raw | `uint16_t` | us | invalid:UINT16_MAX | RC channel 12 value. 
+chan13_raw | `uint16_t` | us | invalid:UINT16_MAX | RC channel 13 value. 
+chan14_raw | `uint16_t` | us | invalid:UINT16_MAX | RC channel 14 value. 
+chan15_raw | `uint16_t` | us | invalid:UINT16_MAX | RC channel 15 value. 
+chan16_raw | `uint16_t` | us | invalid:UINT16_MAX | RC channel 16 value. 
+chan17_raw | `uint16_t` | us | invalid:UINT16_MAX | RC channel 17 value. 
+chan18_raw | `uint16_t` | us | invalid:UINT16_MAX | RC channel 18 value. 
+rssi | `uint8_t` | | invalid:UINT8_MAX | Receive signal strength indicator in device-dependent units/scale. Values: [0-254], UINT8_MAX: invalid/unknown. 
 
 
 ### REQUEST_DATA_STREAM (66) — [SUP] {#REQUEST_DATA_STREAM}
@@ -841,52 +841,52 @@ Manual (joystick) control message.
 
 This message represents movement axes and button using standard joystick axes nomenclature. Unused axes can be disabled and buttons states are transmitted as individual on/off bits of a bitmask. For more information see https://mavlink.io/en/services/manual_control.html
 
-Field Name | Type | Description
---- | --- | ---
-target | `uint8_t` | The system to be controlled. 
-x | `int16_t` | X-axis, normalized to the range [-1000,1000]. A value of INT16_MAX indicates that this axis is invalid. Generally corresponds to forward(1000)-backward(-1000) movement on a joystick and the pitch of a vehicle. 
-y | `int16_t` | Y-axis, normalized to the range [-1000,1000]. A value of INT16_MAX indicates that this axis is invalid. Generally corresponds to left(-1000)-right(1000) movement on a joystick and the roll of a vehicle. 
-z | `int16_t` | Z-axis, normalized to the range [-1000,1000]. A value of INT16_MAX indicates that this axis is invalid. Generally corresponds to a separate slider movement with maximum being 1000 and minimum being -1000 on a joystick and the thrust of a vehicle. Positive values are positive thrust, negative values are negative thrust. 
-r | `int16_t` | R-axis, normalized to the range [-1000,1000]. A value of INT16_MAX indicates that this axis is invalid. Generally corresponds to a twisting of the joystick, with clockwise being 1000 and counter-clockwise being -1000, and the yaw of a vehicle. 
-buttons | `uint16_t` | A bitfield corresponding to the joystick buttons' 0-15 current state, 1 for pressed, 0 for released. The lowest bit corresponds to Button 1. 
-<span class='ext'>buttons2</span> <a href='#mav2_extension_field'>++</a> | `uint16_t` | A bitfield corresponding to the joystick buttons' 16-31 current state, 1 for pressed, 0 for released. The lowest bit corresponds to Button 16. 
-<span class='ext'>enabled_extensions</span> <a href='#mav2_extension_field'>++</a> | `uint8_t` | Set bits to 1 to indicate which of the following extension fields contain valid data: bit 0: pitch, bit 1: roll, bit 2: aux1, bit 3: aux2, bit 4: aux3, bit 5: aux4, bit 6: aux5, bit 7: aux6 
-<span class='ext'>s</span> <a href='#mav2_extension_field'>++</a> | `int16_t` | Pitch-only-axis, normalized to the range [-1000,1000]. Generally corresponds to pitch on vehicles with additional degrees of freedom. Valid if bit 0 of enabled_extensions field is set. Set to 0 if invalid. 
-<span class='ext'>t</span> <a href='#mav2_extension_field'>++</a> | `int16_t` | Roll-only-axis, normalized to the range [-1000,1000]. Generally corresponds to roll on vehicles with additional degrees of freedom. Valid if bit 1 of enabled_extensions field is set. Set to 0 if invalid. 
-<span class='ext'>aux1</span> <a href='#mav2_extension_field'>++</a> | `int16_t` | Aux continuous input field 1. Normalized in the range [-1000,1000]. Purpose defined by recipient. Valid data if bit 2 of enabled_extensions field is set. 0 if bit 2 is unset. 
-<span class='ext'>aux2</span> <a href='#mav2_extension_field'>++</a> | `int16_t` | Aux continuous input field 2. Normalized in the range [-1000,1000]. Purpose defined by recipient. Valid data if bit 3 of enabled_extensions field is set. 0 if bit 3 is unset. 
-<span class='ext'>aux3</span> <a href='#mav2_extension_field'>++</a> | `int16_t` | Aux continuous input field 3. Normalized in the range [-1000,1000]. Purpose defined by recipient. Valid data if bit 4 of enabled_extensions field is set. 0 if bit 4 is unset. 
-<span class='ext'>aux4</span> <a href='#mav2_extension_field'>++</a> | `int16_t` | Aux continuous input field 4. Normalized in the range [-1000,1000]. Purpose defined by recipient. Valid data if bit 5 of enabled_extensions field is set. 0 if bit 5 is unset. 
-<span class='ext'>aux5</span> <a href='#mav2_extension_field'>++</a> | `int16_t` | Aux continuous input field 5. Normalized in the range [-1000,1000]. Purpose defined by recipient. Valid data if bit 6 of enabled_extensions field is set. 0 if bit 6 is unset. 
-<span class='ext'>aux6</span> <a href='#mav2_extension_field'>++</a> | `int16_t` | Aux continuous input field 6. Normalized in the range [-1000,1000]. Purpose defined by recipient. Valid data if bit 7 of enabled_extensions field is set. 0 if bit 7 is unset. 
+Field Name | Type | Values | Description
+--- | --- | --- | ---
+target | `uint8_t` | | The system to be controlled. 
+x | `int16_t` | invalid:INT16_MAX min:-1000 max:1000 | X-axis, normalized to the range [-1000,1000]. A value of INT16_MAX indicates that this axis is invalid. Generally corresponds to forward(1000)-backward(-1000) movement on a joystick and the pitch of a vehicle. 
+y | `int16_t` | invalid:INT16_MAX min:-1000 max:1000 | Y-axis, normalized to the range [-1000,1000]. A value of INT16_MAX indicates that this axis is invalid. Generally corresponds to left(-1000)-right(1000) movement on a joystick and the roll of a vehicle. 
+z | `int16_t` | invalid:INT16_MAX min:-1000 max:1000 | Z-axis, normalized to the range [-1000,1000]. A value of INT16_MAX indicates that this axis is invalid. Generally corresponds to a separate slider movement with maximum being 1000 and minimum being -1000 on a joystick and the thrust of a vehicle. Positive values are positive thrust, negative values are negative thrust. 
+r | `int16_t` | invalid:INT16_MAX min:-1000 max:1000 | R-axis, normalized to the range [-1000,1000]. A value of INT16_MAX indicates that this axis is invalid. Generally corresponds to a twisting of the joystick, with clockwise being 1000 and counter-clockwise being -1000, and the yaw of a vehicle. 
+buttons | `uint16_t` | | A bitfield corresponding to the joystick buttons' 0-15 current state, 1 for pressed, 0 for released. The lowest bit corresponds to Button 1. 
+<span class='ext'>buttons2</span> <a href='#mav2_extension_field'>++</a> | `uint16_t` | | A bitfield corresponding to the joystick buttons' 16-31 current state, 1 for pressed, 0 for released. The lowest bit corresponds to Button 16. 
+<span class='ext'>enabled_extensions</span> <a href='#mav2_extension_field'>++</a> | `uint8_t` | | Set bits to 1 to indicate which of the following extension fields contain valid data: bit 0: pitch, bit 1: roll, bit 2: aux1, bit 3: aux2, bit 4: aux3, bit 5: aux4, bit 6: aux5, bit 7: aux6 
+<span class='ext'>s</span> <a href='#mav2_extension_field'>++</a> | `int16_t` | min:-1000 max:1000 | Pitch-only-axis, normalized to the range [-1000,1000]. Generally corresponds to pitch on vehicles with additional degrees of freedom. Valid if bit 0 of enabled_extensions field is set. Set to 0 if invalid. 
+<span class='ext'>t</span> <a href='#mav2_extension_field'>++</a> | `int16_t` | min:-1000 max:1000 | Roll-only-axis, normalized to the range [-1000,1000]. Generally corresponds to roll on vehicles with additional degrees of freedom. Valid if bit 1 of enabled_extensions field is set. Set to 0 if invalid. 
+<span class='ext'>aux1</span> <a href='#mav2_extension_field'>++</a> | `int16_t` | min:-1000 max:1000 | Aux continuous input field 1. Normalized in the range [-1000,1000]. Purpose defined by recipient. Valid data if bit 2 of enabled_extensions field is set. 0 if bit 2 is unset. 
+<span class='ext'>aux2</span> <a href='#mav2_extension_field'>++</a> | `int16_t` | min:-1000 max:1000 | Aux continuous input field 2. Normalized in the range [-1000,1000]. Purpose defined by recipient. Valid data if bit 3 of enabled_extensions field is set. 0 if bit 3 is unset. 
+<span class='ext'>aux3</span> <a href='#mav2_extension_field'>++</a> | `int16_t` | min:-1000 max:1000 | Aux continuous input field 3. Normalized in the range [-1000,1000]. Purpose defined by recipient. Valid data if bit 4 of enabled_extensions field is set. 0 if bit 4 is unset. 
+<span class='ext'>aux4</span> <a href='#mav2_extension_field'>++</a> | `int16_t` | min:-1000 max:1000 | Aux continuous input field 4. Normalized in the range [-1000,1000]. Purpose defined by recipient. Valid data if bit 5 of enabled_extensions field is set. 0 if bit 5 is unset. 
+<span class='ext'>aux5</span> <a href='#mav2_extension_field'>++</a> | `int16_t` | min:-1000 max:1000 | Aux continuous input field 5. Normalized in the range [-1000,1000]. Purpose defined by recipient. Valid data if bit 6 of enabled_extensions field is set. 0 if bit 6 is unset. 
+<span class='ext'>aux6</span> <a href='#mav2_extension_field'>++</a> | `int16_t` | min:-1000 max:1000 | Aux continuous input field 6. Normalized in the range [-1000,1000]. Purpose defined by recipient. Valid data if bit 7 of enabled_extensions field is set. 0 if bit 7 is unset. 
 
 
 ### RC_CHANNELS_OVERRIDE (70) {#RC_CHANNELS_OVERRIDE}
 
 The RAW values of the RC channels sent to the MAV to override info received from the RC radio. The standard PPM modulation is as follows: 1000 microseconds: 0%, 2000 microseconds: 100%. Individual receivers/transmitters might violate this specification.  Note carefully the semantic differences between the first 8 channels and the subsequent channels
 
-Field Name | Type | Units | Description
---- | --- | --- | ---
-target_system | `uint8_t` | | System ID 
-target_component | `uint8_t` | | Component ID 
-chan1_raw | `uint16_t` | us | RC channel 1 value. A value of UINT16_MAX means to ignore this field. A value of 0 means to release this channel back to the RC radio. 
-chan2_raw | `uint16_t` | us | RC channel 2 value. A value of UINT16_MAX means to ignore this field. A value of 0 means to release this channel back to the RC radio. 
-chan3_raw | `uint16_t` | us | RC channel 3 value. A value of UINT16_MAX means to ignore this field. A value of 0 means to release this channel back to the RC radio. 
-chan4_raw | `uint16_t` | us | RC channel 4 value. A value of UINT16_MAX means to ignore this field. A value of 0 means to release this channel back to the RC radio. 
-chan5_raw | `uint16_t` | us | RC channel 5 value. A value of UINT16_MAX means to ignore this field. A value of 0 means to release this channel back to the RC radio. 
-chan6_raw | `uint16_t` | us | RC channel 6 value. A value of UINT16_MAX means to ignore this field. A value of 0 means to release this channel back to the RC radio. 
-chan7_raw | `uint16_t` | us | RC channel 7 value. A value of UINT16_MAX means to ignore this field. A value of 0 means to release this channel back to the RC radio. 
-chan8_raw | `uint16_t` | us | RC channel 8 value. A value of UINT16_MAX means to ignore this field. A value of 0 means to release this channel back to the RC radio. 
-<span class='ext'>chan9_raw</span> <a href='#mav2_extension_field'>++</a> | `uint16_t` | us | RC channel 9 value. A value of 0 or UINT16_MAX means to ignore this field. A value of UINT16_MAX-1 means to release this channel back to the RC radio. 
-<span class='ext'>chan10_raw</span> <a href='#mav2_extension_field'>++</a> | `uint16_t` | us | RC channel 10 value. A value of 0 or UINT16_MAX means to ignore this field. A value of UINT16_MAX-1 means to release this channel back to the RC radio. 
-<span class='ext'>chan11_raw</span> <a href='#mav2_extension_field'>++</a> | `uint16_t` | us | RC channel 11 value. A value of 0 or UINT16_MAX means to ignore this field. A value of UINT16_MAX-1 means to release this channel back to the RC radio. 
-<span class='ext'>chan12_raw</span> <a href='#mav2_extension_field'>++</a> | `uint16_t` | us | RC channel 12 value. A value of 0 or UINT16_MAX means to ignore this field. A value of UINT16_MAX-1 means to release this channel back to the RC radio. 
-<span class='ext'>chan13_raw</span> <a href='#mav2_extension_field'>++</a> | `uint16_t` | us | RC channel 13 value. A value of 0 or UINT16_MAX means to ignore this field. A value of UINT16_MAX-1 means to release this channel back to the RC radio. 
-<span class='ext'>chan14_raw</span> <a href='#mav2_extension_field'>++</a> | `uint16_t` | us | RC channel 14 value. A value of 0 or UINT16_MAX means to ignore this field. A value of UINT16_MAX-1 means to release this channel back to the RC radio. 
-<span class='ext'>chan15_raw</span> <a href='#mav2_extension_field'>++</a> | `uint16_t` | us | RC channel 15 value. A value of 0 or UINT16_MAX means to ignore this field. A value of UINT16_MAX-1 means to release this channel back to the RC radio. 
-<span class='ext'>chan16_raw</span> <a href='#mav2_extension_field'>++</a> | `uint16_t` | us | RC channel 16 value. A value of 0 or UINT16_MAX means to ignore this field. A value of UINT16_MAX-1 means to release this channel back to the RC radio. 
-<span class='ext'>chan17_raw</span> <a href='#mav2_extension_field'>++</a> | `uint16_t` | us | RC channel 17 value. A value of 0 or UINT16_MAX means to ignore this field. A value of UINT16_MAX-1 means to release this channel back to the RC radio. 
-<span class='ext'>chan18_raw</span> <a href='#mav2_extension_field'>++</a> | `uint16_t` | us | RC channel 18 value. A value of 0 or UINT16_MAX means to ignore this field. A value of UINT16_MAX-1 means to release this channel back to the RC radio. 
+Field Name | Type | Units | Values | Description
+--- | --- | --- | --- | ---
+target_system | `uint8_t` | | | System ID 
+target_component | `uint8_t` | | | Component ID 
+chan1_raw | `uint16_t` | us | invalid:UINT16_MAX | RC channel 1 value. A value of UINT16_MAX means to ignore this field. A value of 0 means to release this channel back to the RC radio. 
+chan2_raw | `uint16_t` | us | invalid:UINT16_MAX | RC channel 2 value. A value of UINT16_MAX means to ignore this field. A value of 0 means to release this channel back to the RC radio. 
+chan3_raw | `uint16_t` | us | invalid:UINT16_MAX | RC channel 3 value. A value of UINT16_MAX means to ignore this field. A value of 0 means to release this channel back to the RC radio. 
+chan4_raw | `uint16_t` | us | invalid:UINT16_MAX | RC channel 4 value. A value of UINT16_MAX means to ignore this field. A value of 0 means to release this channel back to the RC radio. 
+chan5_raw | `uint16_t` | us | invalid:UINT16_MAX | RC channel 5 value. A value of UINT16_MAX means to ignore this field. A value of 0 means to release this channel back to the RC radio. 
+chan6_raw | `uint16_t` | us | invalid:UINT16_MAX | RC channel 6 value. A value of UINT16_MAX means to ignore this field. A value of 0 means to release this channel back to the RC radio. 
+chan7_raw | `uint16_t` | us | invalid:UINT16_MAX | RC channel 7 value. A value of UINT16_MAX means to ignore this field. A value of 0 means to release this channel back to the RC radio. 
+chan8_raw | `uint16_t` | us | invalid:UINT16_MAX | RC channel 8 value. A value of UINT16_MAX means to ignore this field. A value of 0 means to release this channel back to the RC radio. 
+<span class='ext'>chan9_raw</span> <a href='#mav2_extension_field'>++</a> | `uint16_t` | us | invalid:0 | RC channel 9 value. A value of 0 or UINT16_MAX means to ignore this field. A value of UINT16_MAX-1 means to release this channel back to the RC radio. 
+<span class='ext'>chan10_raw</span> <a href='#mav2_extension_field'>++</a> | `uint16_t` | us | invalid:0 | RC channel 10 value. A value of 0 or UINT16_MAX means to ignore this field. A value of UINT16_MAX-1 means to release this channel back to the RC radio. 
+<span class='ext'>chan11_raw</span> <a href='#mav2_extension_field'>++</a> | `uint16_t` | us | invalid:0 | RC channel 11 value. A value of 0 or UINT16_MAX means to ignore this field. A value of UINT16_MAX-1 means to release this channel back to the RC radio. 
+<span class='ext'>chan12_raw</span> <a href='#mav2_extension_field'>++</a> | `uint16_t` | us | invalid:0 | RC channel 12 value. A value of 0 or UINT16_MAX means to ignore this field. A value of UINT16_MAX-1 means to release this channel back to the RC radio. 
+<span class='ext'>chan13_raw</span> <a href='#mav2_extension_field'>++</a> | `uint16_t` | us | invalid:0 | RC channel 13 value. A value of 0 or UINT16_MAX means to ignore this field. A value of UINT16_MAX-1 means to release this channel back to the RC radio. 
+<span class='ext'>chan14_raw</span> <a href='#mav2_extension_field'>++</a> | `uint16_t` | us | invalid:0 | RC channel 14 value. A value of 0 or UINT16_MAX means to ignore this field. A value of UINT16_MAX-1 means to release this channel back to the RC radio. 
+<span class='ext'>chan15_raw</span> <a href='#mav2_extension_field'>++</a> | `uint16_t` | us | invalid:0 | RC channel 15 value. A value of 0 or UINT16_MAX means to ignore this field. A value of UINT16_MAX-1 means to release this channel back to the RC radio. 
+<span class='ext'>chan16_raw</span> <a href='#mav2_extension_field'>++</a> | `uint16_t` | us | invalid:0 | RC channel 16 value. A value of 0 or UINT16_MAX means to ignore this field. A value of UINT16_MAX-1 means to release this channel back to the RC radio. 
+<span class='ext'>chan17_raw</span> <a href='#mav2_extension_field'>++</a> | `uint16_t` | us | invalid:0 | RC channel 17 value. A value of 0 or UINT16_MAX means to ignore this field. A value of UINT16_MAX-1 means to release this channel back to the RC radio. 
+<span class='ext'>chan18_raw</span> <a href='#mav2_extension_field'>++</a> | `uint16_t` | us | invalid:0 | RC channel 18 value. A value of 0 or UINT16_MAX means to ignore this field. A value of UINT16_MAX-1 means to release this channel back to the RC radio. 
 
 
 ### MISSION_ITEM_INT (73) {#MISSION_ITEM_INT}
@@ -1199,22 +1199,22 @@ nav_mode | `uint8_t` | | | Navigation mode ([MAV_NAV_MODE](#MAV_NAV_MODE))
 
 Sent from simulation to autopilot. The RAW values of the RC channels received. The standard PPM modulation is as follows: 1000 microseconds: 0%, 2000 microseconds: 100%. Individual receivers/transmitters might violate this specification.
 
-Field Name | Type | Units | Description
---- | --- | --- | ---
-time_usec | `uint64_t` | us | Timestamp (UNIX Epoch time or time since system boot). The receiving end can infer timestamp format (since 1.1.1970 or since system boot) by checking for the magnitude of the number. 
-chan1_raw | `uint16_t` | us | RC channel 1 value 
-chan2_raw | `uint16_t` | us | RC channel 2 value 
-chan3_raw | `uint16_t` | us | RC channel 3 value 
-chan4_raw | `uint16_t` | us | RC channel 4 value 
-chan5_raw | `uint16_t` | us | RC channel 5 value 
-chan6_raw | `uint16_t` | us | RC channel 6 value 
-chan7_raw | `uint16_t` | us | RC channel 7 value 
-chan8_raw | `uint16_t` | us | RC channel 8 value 
-chan9_raw | `uint16_t` | us | RC channel 9 value 
-chan10_raw | `uint16_t` | us | RC channel 10 value 
-chan11_raw | `uint16_t` | us | RC channel 11 value 
-chan12_raw | `uint16_t` | us | RC channel 12 value 
-rssi | `uint8_t` | | Receive signal strength indicator in device-dependent units/scale. Values: [0-254], UINT8_MAX: invalid/unknown. 
+Field Name | Type | Units | Values | Description
+--- | --- | --- | --- | ---
+time_usec | `uint64_t` | us | | Timestamp (UNIX Epoch time or time since system boot). The receiving end can infer timestamp format (since 1.1.1970 or since system boot) by checking for the magnitude of the number. 
+chan1_raw | `uint16_t` | us | | RC channel 1 value 
+chan2_raw | `uint16_t` | us | | RC channel 2 value 
+chan3_raw | `uint16_t` | us | | RC channel 3 value 
+chan4_raw | `uint16_t` | us | | RC channel 4 value 
+chan5_raw | `uint16_t` | us | | RC channel 5 value 
+chan6_raw | `uint16_t` | us | | RC channel 6 value 
+chan7_raw | `uint16_t` | us | | RC channel 7 value 
+chan8_raw | `uint16_t` | us | | RC channel 8 value 
+chan9_raw | `uint16_t` | us | | RC channel 9 value 
+chan10_raw | `uint16_t` | us | | RC channel 10 value 
+chan11_raw | `uint16_t` | us | | RC channel 11 value 
+chan12_raw | `uint16_t` | us | | RC channel 12 value 
+rssi | `uint8_t` | | invalid:UINT8_MAX | Receive signal strength indicator in device-dependent units/scale. Values: [0-254], UINT8_MAX: invalid/unknown. 
 
 
 ### HIL_ACTUATOR_CONTROLS (93) {#HIL_ACTUATOR_CONTROLS}
@@ -1251,64 +1251,64 @@ ground_distance | `float` | m | Ground distance. Positive value: distance known.
 
 Global position/attitude estimate from a vision source.
 
-Field Name | Type | Units | Description
---- | --- | --- | ---
-usec | `uint64_t` | us | Timestamp (UNIX time or since system boot) 
-x | `float` | m | Global X position 
-y | `float` | m | Global Y position 
-z | `float` | m | Global Z position 
-roll | `float` | rad | Roll angle 
-pitch | `float` | rad | Pitch angle 
-yaw | `float` | rad | Yaw angle 
-<span class='ext'>covariance</span> <a href='#mav2_extension_field'>++</a> | `float[21]` | | Row-major representation of pose 6x6 cross-covariance matrix upper right triangle (states: x_global, y_global, z_global, roll, pitch, yaw; first six entries are the first ROW, next five entries are the second ROW, etc.). If unknown, assign NaN value to first element in the array. 
-<span class='ext'>reset_counter</span> <a href='#mav2_extension_field'>++</a> | `uint8_t` | | Estimate reset counter. This should be incremented when the estimate resets in any of the dimensions (position, velocity, attitude, angular speed). This is designed to be used when e.g an external SLAM system detects a loop-closure and the estimate jumps. 
+Field Name | Type | Units | Values | Description
+--- | --- | --- | --- | ---
+usec | `uint64_t` | us | | Timestamp (UNIX time or since system boot) 
+x | `float` | m | | Global X position 
+y | `float` | m | | Global Y position 
+z | `float` | m | | Global Z position 
+roll | `float` | rad | | Roll angle 
+pitch | `float` | rad | | Pitch angle 
+yaw | `float` | rad | | Yaw angle 
+<span class='ext'>covariance</span> <a href='#mav2_extension_field'>++</a> | `float[21]` | | invalid:[NaN:] | Row-major representation of pose 6x6 cross-covariance matrix upper right triangle (states: x_global, y_global, z_global, roll, pitch, yaw; first six entries are the first ROW, next five entries are the second ROW, etc.). If unknown, assign NaN value to first element in the array. 
+<span class='ext'>reset_counter</span> <a href='#mav2_extension_field'>++</a> | `uint8_t` | | | Estimate reset counter. This should be incremented when the estimate resets in any of the dimensions (position, velocity, attitude, angular speed). This is designed to be used when e.g an external SLAM system detects a loop-closure and the estimate jumps. 
 
 
 ### VISION_POSITION_ESTIMATE (102) {#VISION_POSITION_ESTIMATE}
 
 Local position/attitude estimate from a vision source.
 
-Field Name | Type | Units | Description
---- | --- | --- | ---
-usec | `uint64_t` | us | Timestamp (UNIX time or time since system boot) 
-x | `float` | m | Local X position 
-y | `float` | m | Local Y position 
-z | `float` | m | Local Z position 
-roll | `float` | rad | Roll angle 
-pitch | `float` | rad | Pitch angle 
-yaw | `float` | rad | Yaw angle 
-<span class='ext'>covariance</span> <a href='#mav2_extension_field'>++</a> | `float[21]` | | Row-major representation of pose 6x6 cross-covariance matrix upper right triangle (states: x, y, z, roll, pitch, yaw; first six entries are the first ROW, next five entries are the second ROW, etc.). If unknown, assign NaN value to first element in the array. 
-<span class='ext'>reset_counter</span> <a href='#mav2_extension_field'>++</a> | `uint8_t` | | Estimate reset counter. This should be incremented when the estimate resets in any of the dimensions (position, velocity, attitude, angular speed). This is designed to be used when e.g an external SLAM system detects a loop-closure and the estimate jumps. 
+Field Name | Type | Units | Values | Description
+--- | --- | --- | --- | ---
+usec | `uint64_t` | us | | Timestamp (UNIX time or time since system boot) 
+x | `float` | m | | Local X position 
+y | `float` | m | | Local Y position 
+z | `float` | m | | Local Z position 
+roll | `float` | rad | | Roll angle 
+pitch | `float` | rad | | Pitch angle 
+yaw | `float` | rad | | Yaw angle 
+<span class='ext'>covariance</span> <a href='#mav2_extension_field'>++</a> | `float[21]` | | invalid:[NaN:] | Row-major representation of pose 6x6 cross-covariance matrix upper right triangle (states: x, y, z, roll, pitch, yaw; first six entries are the first ROW, next five entries are the second ROW, etc.). If unknown, assign NaN value to first element in the array. 
+<span class='ext'>reset_counter</span> <a href='#mav2_extension_field'>++</a> | `uint8_t` | | | Estimate reset counter. This should be incremented when the estimate resets in any of the dimensions (position, velocity, attitude, angular speed). This is designed to be used when e.g an external SLAM system detects a loop-closure and the estimate jumps. 
 
 
 ### VISION_SPEED_ESTIMATE (103) {#VISION_SPEED_ESTIMATE}
 
 Speed estimate from a vision source.
 
-Field Name | Type | Units | Description
---- | --- | --- | ---
-usec | `uint64_t` | us | Timestamp (UNIX time or time since system boot) 
-x | `float` | m/s | Global X speed 
-y | `float` | m/s | Global Y speed 
-z | `float` | m/s | Global Z speed 
-<span class='ext'>covariance</span> <a href='#mav2_extension_field'>++</a> | `float[9]` | | Row-major representation of 3x3 linear velocity covariance matrix (states: vx, vy, vz; 1st three entries - 1st row, etc.). If unknown, assign NaN value to first element in the array. 
-<span class='ext'>reset_counter</span> <a href='#mav2_extension_field'>++</a> | `uint8_t` | | Estimate reset counter. This should be incremented when the estimate resets in any of the dimensions (position, velocity, attitude, angular speed). This is designed to be used when e.g an external SLAM system detects a loop-closure and the estimate jumps. 
+Field Name | Type | Units | Values | Description
+--- | --- | --- | --- | ---
+usec | `uint64_t` | us | | Timestamp (UNIX time or time since system boot) 
+x | `float` | m/s | | Global X speed 
+y | `float` | m/s | | Global Y speed 
+z | `float` | m/s | | Global Z speed 
+<span class='ext'>covariance</span> <a href='#mav2_extension_field'>++</a> | `float[9]` | | invalid:[NaN:] | Row-major representation of 3x3 linear velocity covariance matrix (states: vx, vy, vz; 1st three entries - 1st row, etc.). If unknown, assign NaN value to first element in the array. 
+<span class='ext'>reset_counter</span> <a href='#mav2_extension_field'>++</a> | `uint8_t` | | | Estimate reset counter. This should be incremented when the estimate resets in any of the dimensions (position, velocity, attitude, angular speed). This is designed to be used when e.g an external SLAM system detects a loop-closure and the estimate jumps. 
 
 
 ### VICON_POSITION_ESTIMATE (104) {#VICON_POSITION_ESTIMATE}
 
 Global position estimate from a Vicon motion system source.
 
-Field Name | Type | Units | Description
---- | --- | --- | ---
-usec | `uint64_t` | us | Timestamp (UNIX time or time since system boot) 
-x | `float` | m | Global X position 
-y | `float` | m | Global Y position 
-z | `float` | m | Global Z position 
-roll | `float` | rad | Roll angle 
-pitch | `float` | rad | Pitch angle 
-yaw | `float` | rad | Yaw angle 
-<span class='ext'>covariance</span> <a href='#mav2_extension_field'>++</a> | `float[21]` | | Row-major representation of 6x6 pose cross-covariance matrix upper right triangle (states: x, y, z, roll, pitch, yaw; first six entries are the first ROW, next five entries are the second ROW, etc.). If unknown, assign NaN value to first element in the array. 
+Field Name | Type | Units | Values | Description
+--- | --- | --- | --- | ---
+usec | `uint64_t` | us | | Timestamp (UNIX time or time since system boot) 
+x | `float` | m | | Global X position 
+y | `float` | m | | Global Y position 
+z | `float` | m | | Global Z position 
+roll | `float` | rad | | Roll angle 
+pitch | `float` | rad | | Pitch angle 
+yaw | `float` | rad | | Yaw angle 
+<span class='ext'>covariance</span> <a href='#mav2_extension_field'>++</a> | `float[21]` | | invalid:[NaN:] | Row-major representation of 6x6 pose cross-covariance matrix upper right triangle (states: x, y, z, roll, pitch, yaw; first six entries are the first ROW, next five entries are the second ROW, etc.). If unknown, assign NaN value to first element in the array. 
 
 
 ### HIGHRES_IMU (105) {#HIGHRES_IMU}
@@ -1383,46 +1383,46 @@ fields_updated | `uint32_t` | | [HIL_SENSOR_UPDATED_FLAGS](#HIL_SENSOR_UPDATED_F
 
 Status of simulation environment, if used
 
-Field Name | Type | Units | Description
---- | --- | --- | ---
-q1 | `float` | | True attitude quaternion component 1, w (1 in null-rotation) 
-q2 | `float` | | True attitude quaternion component 2, x (0 in null-rotation) 
-q3 | `float` | | True attitude quaternion component 3, y (0 in null-rotation) 
-q4 | `float` | | True attitude quaternion component 4, z (0 in null-rotation) 
-roll | `float` | rad | Attitude roll expressed as Euler angles, not recommended except for human-readable outputs 
-pitch | `float` | rad | Attitude pitch expressed as Euler angles, not recommended except for human-readable outputs 
-yaw | `float` | rad | Attitude yaw expressed as Euler angles, not recommended except for human-readable outputs 
-xacc | `float` | m/s/s | X acceleration 
-yacc | `float` | m/s/s | Y acceleration 
-zacc | `float` | m/s/s | Z acceleration 
-xgyro | `float` | rad/s | Angular speed around X axis 
-ygyro | `float` | rad/s | Angular speed around Y axis 
-zgyro | `float` | rad/s | Angular speed around Z axis 
-lat | `float` | deg | Latitude (lower precision). Both this and the lat_int field should be set. 
-lon | `float` | deg | Longitude (lower precision). Both this and the lon_int field should be set. 
-alt | `float` | m | Altitude 
-std_dev_horz | `float` | | Horizontal position standard deviation 
-std_dev_vert | `float` | | Vertical position standard deviation 
-vn | `float` | m/s | True velocity in north direction in earth-fixed NED frame 
-ve | `float` | m/s | True velocity in east direction in earth-fixed NED frame 
-vd | `float` | m/s | True velocity in down direction in earth-fixed NED frame 
-<span class='ext'>lat_int</span> <a href='#mav2_extension_field'>++</a> | `int32_t` | degE7 | Latitude (higher precision). If 0, recipients should use the lat field value (otherwise this field is preferred). 
-<span class='ext'>lon_int</span> <a href='#mav2_extension_field'>++</a> | `int32_t` | degE7 | Longitude (higher precision). If 0, recipients should use the lon field value (otherwise this field is preferred). 
+Field Name | Type | Units | Values | Description
+--- | --- | --- | --- | ---
+q1 | `float` | | | True attitude quaternion component 1, w (1 in null-rotation) 
+q2 | `float` | | | True attitude quaternion component 2, x (0 in null-rotation) 
+q3 | `float` | | | True attitude quaternion component 3, y (0 in null-rotation) 
+q4 | `float` | | | True attitude quaternion component 4, z (0 in null-rotation) 
+roll | `float` | rad | | Attitude roll expressed as Euler angles, not recommended except for human-readable outputs 
+pitch | `float` | rad | | Attitude pitch expressed as Euler angles, not recommended except for human-readable outputs 
+yaw | `float` | rad | | Attitude yaw expressed as Euler angles, not recommended except for human-readable outputs 
+xacc | `float` | m/s/s | | X acceleration 
+yacc | `float` | m/s/s | | Y acceleration 
+zacc | `float` | m/s/s | | Z acceleration 
+xgyro | `float` | rad/s | | Angular speed around X axis 
+ygyro | `float` | rad/s | | Angular speed around Y axis 
+zgyro | `float` | rad/s | | Angular speed around Z axis 
+lat | `float` | deg | | Latitude (lower precision). Both this and the lat_int field should be set. 
+lon | `float` | deg | | Longitude (lower precision). Both this and the lon_int field should be set. 
+alt | `float` | m | | Altitude 
+std_dev_horz | `float` | | | Horizontal position standard deviation 
+std_dev_vert | `float` | | | Vertical position standard deviation 
+vn | `float` | m/s | | True velocity in north direction in earth-fixed NED frame 
+ve | `float` | m/s | | True velocity in east direction in earth-fixed NED frame 
+vd | `float` | m/s | | True velocity in down direction in earth-fixed NED frame 
+<span class='ext'>lat_int</span> <a href='#mav2_extension_field'>++</a> | `int32_t` | degE7 | invalid:0 | Latitude (higher precision). If 0, recipients should use the lat field value (otherwise this field is preferred). 
+<span class='ext'>lon_int</span> <a href='#mav2_extension_field'>++</a> | `int32_t` | degE7 | invalid:0 | Longitude (higher precision). If 0, recipients should use the lon field value (otherwise this field is preferred). 
 
 
 ### RADIO_STATUS (109) {#RADIO_STATUS}
 
 Status generated by radio and injected into MAVLink stream.
 
-Field Name | Type | Units | Description
---- | --- | --- | ---
-rssi | `uint8_t` | | Local (message sender) received signal strength indication in device-dependent units/scale. Values: [0-254], UINT8_MAX: invalid/unknown. 
-remrssi | `uint8_t` | | Remote (message receiver) signal strength indication in device-dependent units/scale. Values: [0-254], UINT8_MAX: invalid/unknown. 
-txbuf | `uint8_t` | % | Remaining free transmitter buffer space. 
-noise | `uint8_t` | | Local background noise level. These are device dependent RSSI values (scale as approx 2x dB on SiK radios). Values: [0-254], UINT8_MAX: invalid/unknown. 
-remnoise | `uint8_t` | | Remote background noise level. These are device dependent RSSI values (scale as approx 2x dB on SiK radios). Values: [0-254], UINT8_MAX: invalid/unknown. 
-rxerrors | `uint16_t` | | Count of radio packet receive errors (since boot). 
-fixed | `uint16_t` | | Count of error corrected radio packets (since boot). 
+Field Name | Type | Units | Values | Description
+--- | --- | --- | --- | ---
+rssi | `uint8_t` | | invalid:UINT8_MAX | Local (message sender) received signal strength indication in device-dependent units/scale. Values: [0-254], UINT8_MAX: invalid/unknown. 
+remrssi | `uint8_t` | | invalid:UINT8_MAX | Remote (message receiver) signal strength indication in device-dependent units/scale. Values: [0-254], UINT8_MAX: invalid/unknown. 
+txbuf | `uint8_t` | % | | Remaining free transmitter buffer space. 
+noise | `uint8_t` | | invalid:UINT8_MAX | Local background noise level. These are device dependent RSSI values (scale as approx 2x dB on SiK radios). Values: [0-254], UINT8_MAX: invalid/unknown. 
+remnoise | `uint8_t` | | invalid:UINT8_MAX | Remote background noise level. These are device dependent RSSI values (scale as approx 2x dB on SiK radios). Values: [0-254], UINT8_MAX: invalid/unknown. 
+rxerrors | `uint16_t` | | | Count of radio packet receive errors (since boot). 
+fixed | `uint16_t` | | | Count of error corrected radio packets (since boot). 
 
 
 ### FILE_TRANSFER_PROTOCOL (110) {#FILE_TRANSFER_PROTOCOL}
@@ -1473,43 +1473,43 @@ The global position, as returned by the Global Positioning System (GPS). This is
 
 NOT the global position estimate of the system, but rather a RAW sensor value. See message [GLOBAL_POSITION_INT](#GLOBAL_POSITION_INT) for the global position estimate.
 
-Field Name | Type | Units | Multiplier | Description
---- | --- | --- | --- | ---
-time_usec | `uint64_t` | us | | Timestamp (UNIX Epoch time or time since system boot). The receiving end can infer timestamp format (since 1.1.1970 or since system boot) by checking for the magnitude of the number. 
-fix_type | `uint8_t` | | | 0-1: no fix, 2: 2D fix, 3: 3D fix. Some applications will not use the value of this field unless it is at least two, so always correctly fill in the fix. 
-lat | `int32_t` | degE7 | | Latitude (WGS84) 
-lon | `int32_t` | degE7 | | Longitude (WGS84) 
-alt | `int32_t` | mm | | Altitude (MSL). Positive for up. 
-eph | `uint16_t` | | 1E-2 | GPS HDOP horizontal dilution of position (unitless * 100). If unknown, set to: UINT16_MAX 
-epv | `uint16_t` | | 1E-2 | GPS VDOP vertical dilution of position (unitless * 100). If unknown, set to: UINT16_MAX 
-vel | `uint16_t` | cm/s | | GPS ground speed. If unknown, set to: UINT16_MAX 
-vn | `int16_t` | cm/s | | GPS velocity in north direction in earth-fixed NED frame 
-ve | `int16_t` | cm/s | | GPS velocity in east direction in earth-fixed NED frame 
-vd | `int16_t` | cm/s | | GPS velocity in down direction in earth-fixed NED frame 
-cog | `uint16_t` | cdeg | | Course over ground (NOT heading, but direction of movement), 0.0..359.99 degrees. If unknown, set to: UINT16_MAX 
-satellites_visible | `uint8_t` | | | Number of satellites visible. If unknown, set to UINT8_MAX 
-<span class='ext'>id</span> <a href='#mav2_extension_field'>++</a> | `uint8_t` | | | GPS ID (zero indexed). Used for multiple GPS inputs 
-<span class='ext'>yaw</span> <a href='#mav2_extension_field'>++</a> | `uint16_t` | cdeg | | Yaw of vehicle relative to Earth's North, zero means not available, use 36000 for north 
+Field Name | Type | Units | Multiplier | Values | Description
+--- | --- | --- | --- | --- | ---
+time_usec | `uint64_t` | us | | | Timestamp (UNIX Epoch time or time since system boot). The receiving end can infer timestamp format (since 1.1.1970 or since system boot) by checking for the magnitude of the number. 
+fix_type | `uint8_t` | | | | 0-1: no fix, 2: 2D fix, 3: 3D fix. Some applications will not use the value of this field unless it is at least two, so always correctly fill in the fix. 
+lat | `int32_t` | degE7 | | | Latitude (WGS84) 
+lon | `int32_t` | degE7 | | | Longitude (WGS84) 
+alt | `int32_t` | mm | | | Altitude (MSL). Positive for up. 
+eph | `uint16_t` | | 1E-2 | invalid:UINT16_MAX | GPS HDOP horizontal dilution of position (unitless * 100). If unknown, set to: UINT16_MAX 
+epv | `uint16_t` | | 1E-2 | invalid:UINT16_MAX | GPS VDOP vertical dilution of position (unitless * 100). If unknown, set to: UINT16_MAX 
+vel | `uint16_t` | cm/s | | invalid:UINT16_MAX | GPS ground speed. If unknown, set to: UINT16_MAX 
+vn | `int16_t` | cm/s | | | GPS velocity in north direction in earth-fixed NED frame 
+ve | `int16_t` | cm/s | | | GPS velocity in east direction in earth-fixed NED frame 
+vd | `int16_t` | cm/s | | | GPS velocity in down direction in earth-fixed NED frame 
+cog | `uint16_t` | cdeg | | invalid:UINT16_MAX | Course over ground (NOT heading, but direction of movement), 0.0..359.99 degrees. If unknown, set to: UINT16_MAX 
+satellites_visible | `uint8_t` | | | invalid:UINT8_MAX | Number of satellites visible. If unknown, set to UINT8_MAX 
+<span class='ext'>id</span> <a href='#mav2_extension_field'>++</a> | `uint8_t` | | | | GPS ID (zero indexed). Used for multiple GPS inputs 
+<span class='ext'>yaw</span> <a href='#mav2_extension_field'>++</a> | `uint16_t` | cdeg | | | Yaw of vehicle relative to Earth's North, zero means not available, use 36000 for north 
 
 
 ### HIL_OPTICAL_FLOW (114) {#HIL_OPTICAL_FLOW}
 
 Simulated optical flow from a flow sensor (e.g. PX4FLOW or optical mouse sensor)
 
-Field Name | Type | Units | Description
---- | --- | --- | ---
-time_usec | `uint64_t` | us | Timestamp (UNIX Epoch time or time since system boot). The receiving end can infer timestamp format (since 1.1.1970 or since system boot) by checking for the magnitude of the number. 
-sensor_id | `uint8_t` | | Sensor ID 
-integration_time_us | `uint32_t` | us | Integration time. Divide integrated_x and integrated_y by the integration time to obtain average flow. The integration time also indicates the. 
-integrated_x | `float` | rad | Flow in radians around X axis (Sensor RH rotation about the X axis induces a positive flow. Sensor linear motion along the positive Y axis induces a negative flow.) 
-integrated_y | `float` | rad | Flow in radians around Y axis (Sensor RH rotation about the Y axis induces a positive flow. Sensor linear motion along the positive X axis induces a positive flow.) 
-integrated_xgyro | `float` | rad | RH rotation around X axis 
-integrated_ygyro | `float` | rad | RH rotation around Y axis 
-integrated_zgyro | `float` | rad | RH rotation around Z axis 
-temperature | `int16_t` | cdegC | Temperature 
-quality | `uint8_t` | | Optical flow quality / confidence. 0: no valid flow, 255: maximum quality 
-time_delta_distance_us | `uint32_t` | us | Time since the distance was sampled. 
-distance | `float` | m | Distance to the center of the flow field. Positive value (including zero): distance known. Negative value: Unknown distance. 
+Field Name | Type | Units | Values | Description
+--- | --- | --- | --- | ---
+time_usec | `uint64_t` | us | | Timestamp (UNIX Epoch time or time since system boot). The receiving end can infer timestamp format (since 1.1.1970 or since system boot) by checking for the magnitude of the number. 
+sensor_id | `uint8_t` | | | Sensor ID 
+integration_time_us | `uint32_t` | us | | Integration time. Divide integrated_x and integrated_y by the integration time to obtain average flow. The integration time also indicates the. 
+integrated_x | `float` | rad | | Flow in radians around X axis (Sensor RH rotation about the X axis induces a positive flow. Sensor linear motion along the positive Y axis induces a negative flow.) 
+integrated_y | `float` | rad | | Flow in radians around Y axis (Sensor RH rotation about the Y axis induces a positive flow. Sensor linear motion along the positive X axis induces a positive flow.) 
+integrated_xgyro | `float` | rad | | RH rotation around X axis 
+integrated_ygyro | `float` | rad | | RH rotation around Y axis 
+integrated_zgyro | `float` | rad | | RH rotation around Z axis 
+temperature | `int16_t` | cdegC | | Temperature 
+quality | `uint8_t` | | | Optical flow quality / confidence. 0: no valid flow, 255: maximum quality 
+time_delta_distance_us | `uint32_t` | us | | Time since the distance was sampled. 
+distance | `float` | m | invalid:-1.0 | Distance to the center of the flow field. Positive value (including zero): distance known. Negative value: Unknown distance. 
 
 
 ### HIL_STATE_QUATERNION (115) {#HIL_STATE_QUATERNION}
@@ -1540,19 +1540,19 @@ zacc | `int16_t` | mG | Z acceleration
 
 The RAW IMU readings for secondary 9DOF sensor setup. This message should contain the scaled values to the described units
 
-Field Name | Type | Units | Description
---- | --- | --- | ---
-time_boot_ms | `uint32_t` | ms | Timestamp (time since system boot). 
-xacc | `int16_t` | mG | X acceleration 
-yacc | `int16_t` | mG | Y acceleration 
-zacc | `int16_t` | mG | Z acceleration 
-xgyro | `int16_t` | mrad/s | Angular speed around X axis 
-ygyro | `int16_t` | mrad/s | Angular speed around Y axis 
-zgyro | `int16_t` | mrad/s | Angular speed around Z axis 
-xmag | `int16_t` | mgauss | X Magnetic field 
-ymag | `int16_t` | mgauss | Y Magnetic field 
-zmag | `int16_t` | mgauss | Z Magnetic field 
-<span class='ext'>temperature</span> <a href='#mav2_extension_field'>++</a> | `int16_t` | cdegC | Temperature, 0: IMU does not provide temperature values. If the IMU is at 0C it must send 1 (0.01C). 
+Field Name | Type | Units | Values | Description
+--- | --- | --- | --- | ---
+time_boot_ms | `uint32_t` | ms | | Timestamp (time since system boot). 
+xacc | `int16_t` | mG | | X acceleration 
+yacc | `int16_t` | mG | | Y acceleration 
+zacc | `int16_t` | mG | | Z acceleration 
+xgyro | `int16_t` | mrad/s | | Angular speed around X axis 
+ygyro | `int16_t` | mrad/s | | Angular speed around Y axis 
+zgyro | `int16_t` | mrad/s | | Angular speed around Z axis 
+xmag | `int16_t` | mgauss | | X Magnetic field 
+ymag | `int16_t` | mgauss | | Y Magnetic field 
+zmag | `int16_t` | mgauss | | Z Magnetic field 
+<span class='ext'>temperature</span> <a href='#mav2_extension_field'>++</a> | `int16_t` | cdegC | invalid:0 | Temperature, 0: IMU does not provide temperature values. If the IMU is at 0C it must send 1 (0.01C). 
 
 
 ### LOG_REQUEST_LIST (117) {#LOG_REQUEST_LIST}
@@ -1576,13 +1576,13 @@ end | `uint16_t` | Last log id (0xffff for last available)
 
 Reply to [LOG_REQUEST_LIST](#LOG_REQUEST_LIST)
 
-Field Name | Type | Units | Description
---- | --- | --- | ---
-id | `uint16_t` | | Log id 
-num_logs | `uint16_t` | | Total number of logs 
-last_log_num | `uint16_t` | | High log number 
-time_utc | `uint32_t` | s | UTC timestamp of log since 1970, or 0 if not available 
-size | `uint32_t` | bytes | Size of the log (may be approximate) 
+Field Name | Type | Units | Values | Description
+--- | --- | --- | --- | ---
+id | `uint16_t` | | | Log id 
+num_logs | `uint16_t` | | | Total number of logs 
+last_log_num | `uint16_t` | | | High log number 
+time_utc | `uint32_t` | s | invalid:0 | UTC timestamp of log since 1970, or 0 if not available 
+size | `uint32_t` | bytes | | Size of the log (may be approximate) 
 
 
 ### LOG_REQUEST_DATA (119) {#LOG_REQUEST_DATA}
@@ -1743,19 +1743,19 @@ iar_num_hypotheses | `int32_t` | | | Current number of integer ambiguity hypothe
 
 The RAW IMU readings for 3rd 9DOF sensor setup. This message should contain the scaled values to the described units
 
-Field Name | Type | Units | Description
---- | --- | --- | ---
-time_boot_ms | `uint32_t` | ms | Timestamp (time since system boot). 
-xacc | `int16_t` | mG | X acceleration 
-yacc | `int16_t` | mG | Y acceleration 
-zacc | `int16_t` | mG | Z acceleration 
-xgyro | `int16_t` | mrad/s | Angular speed around X axis 
-ygyro | `int16_t` | mrad/s | Angular speed around Y axis 
-zgyro | `int16_t` | mrad/s | Angular speed around Z axis 
-xmag | `int16_t` | mgauss | X Magnetic field 
-ymag | `int16_t` | mgauss | Y Magnetic field 
-zmag | `int16_t` | mgauss | Z Magnetic field 
-<span class='ext'>temperature</span> <a href='#mav2_extension_field'>++</a> | `int16_t` | cdegC | Temperature, 0: IMU does not provide temperature values. If the IMU is at 0C it must send 1 (0.01C). 
+Field Name | Type | Units | Values | Description
+--- | --- | --- | --- | ---
+time_boot_ms | `uint32_t` | ms | | Timestamp (time since system boot). 
+xacc | `int16_t` | mG | | X acceleration 
+yacc | `int16_t` | mG | | Y acceleration 
+zacc | `int16_t` | mG | | Z acceleration 
+xgyro | `int16_t` | mrad/s | | Angular speed around X axis 
+ygyro | `int16_t` | mrad/s | | Angular speed around Y axis 
+zgyro | `int16_t` | mrad/s | | Angular speed around Z axis 
+xmag | `int16_t` | mgauss | | X Magnetic field 
+ymag | `int16_t` | mgauss | | Y Magnetic field 
+zmag | `int16_t` | mgauss | | Z Magnetic field 
+<span class='ext'>temperature</span> <a href='#mav2_extension_field'>++</a> | `int16_t` | cdegC | invalid:0 | Temperature, 0: IMU does not provide temperature values. If the IMU is at 0C it must send 1 (0.01C). 
 
 
 ### DATA_TRANSMISSION_HANDSHAKE (130) {#DATA_TRANSMISSION_HANDSHAKE}
@@ -1857,27 +1857,27 @@ loaded | `uint16_t` | | Number of 4x4 terrain blocks in memory
 
 Barometer readings for 2nd barometer
 
-Field Name | Type | Units | Description
---- | --- | --- | ---
-time_boot_ms | `uint32_t` | ms | Timestamp (time since system boot). 
-press_abs | `float` | hPa | Absolute pressure 
-press_diff | `float` | hPa | Differential pressure 
-temperature | `int16_t` | cdegC | Absolute pressure temperature 
-<span class='ext'>temperature_press_diff</span> <a href='#mav2_extension_field'>++</a> | `int16_t` | cdegC | Differential pressure temperature (0, if not available). Report values of 0 (or 1) as 1 cdegC. 
+Field Name | Type | Units | Values | Description
+--- | --- | --- | --- | ---
+time_boot_ms | `uint32_t` | ms | | Timestamp (time since system boot). 
+press_abs | `float` | hPa | | Absolute pressure 
+press_diff | `float` | hPa | | Differential pressure 
+temperature | `int16_t` | cdegC | | Absolute pressure temperature 
+<span class='ext'>temperature_press_diff</span> <a href='#mav2_extension_field'>++</a> | `int16_t` | cdegC | invalid:0 | Differential pressure temperature (0, if not available). Report values of 0 (or 1) as 1 cdegC. 
 
 
 ### ATT_POS_MOCAP (138) {#ATT_POS_MOCAP}
 
 Motion capture attitude and position
 
-Field Name | Type | Units | Description
---- | --- | --- | ---
-time_usec | `uint64_t` | us | Timestamp (UNIX Epoch time or time since system boot). The receiving end can infer timestamp format (since 1.1.1970 or since system boot) by checking for the magnitude of the number. 
-q | `float[4]` | | Attitude quaternion (w, x, y, z order, zero-rotation is 1, 0, 0, 0) 
-x | `float` | m | X position (NED) 
-y | `float` | m | Y position (NED) 
-z | `float` | m | Z position (NED) 
-<span class='ext'>covariance</span> <a href='#mav2_extension_field'>++</a> | `float[21]` | | Row-major representation of a pose 6x6 cross-covariance matrix upper right triangle (states: x, y, z, roll, pitch, yaw; first six entries are the first ROW, next five entries are the second ROW, etc.). If unknown, assign NaN value to first element in the array. 
+Field Name | Type | Units | Values | Description
+--- | --- | --- | --- | ---
+time_usec | `uint64_t` | us | | Timestamp (UNIX Epoch time or time since system boot). The receiving end can infer timestamp format (since 1.1.1970 or since system boot) by checking for the magnitude of the number. 
+q | `float[4]` | | | Attitude quaternion (w, x, y, z order, zero-rotation is 1, 0, 0, 0) 
+x | `float` | m | | X position (NED) 
+y | `float` | m | | Y position (NED) 
+z | `float` | m | | Z position (NED) 
+<span class='ext'>covariance</span> <a href='#mav2_extension_field'>++</a> | `float[21]` | | invalid:[NaN:] | Row-major representation of a pose 6x6 cross-covariance matrix upper right triangle (states: x, y, z, roll, pitch, yaw; first six entries are the first ROW, next five entries are the second ROW, etc.). If unknown, assign NaN value to first element in the array. 
 
 
 ### SET_ACTUATOR_CONTROL_TARGET (139) {#SET_ACTUATOR_CONTROL_TARGET}
@@ -1936,13 +1936,13 @@ storage | `uint8_t[120]` | The storage path the autopilot wants the URI to be st
 
 Barometer readings for 3rd barometer
 
-Field Name | Type | Units | Description
---- | --- | --- | ---
-time_boot_ms | `uint32_t` | ms | Timestamp (time since system boot). 
-press_abs | `float` | hPa | Absolute pressure 
-press_diff | `float` | hPa | Differential pressure 
-temperature | `int16_t` | cdegC | Absolute pressure temperature 
-<span class='ext'>temperature_press_diff</span> <a href='#mav2_extension_field'>++</a> | `int16_t` | cdegC | Differential pressure temperature (0, if not available). Report values of 0 (or 1) as 1 cdegC. 
+Field Name | Type | Units | Values | Description
+--- | --- | --- | --- | ---
+time_boot_ms | `uint32_t` | ms | | Timestamp (time since system boot). 
+press_abs | `float` | hPa | | Absolute pressure 
+press_diff | `float` | hPa | | Differential pressure 
+temperature | `int16_t` | cdegC | | Absolute pressure temperature 
+<span class='ext'>temperature_press_diff</span> <a href='#mav2_extension_field'>++</a> | `int16_t` | cdegC | invalid:0 | Differential pressure temperature (0, if not available). Report values of 0 (or 1) as 1 cdegC. 
 
 
 ### FOLLOW_TARGET (144) {#FOLLOW_TARGET}
@@ -1968,25 +1968,25 @@ custom_state | `uint64_t` | | | button states or switches of a tracker device
 
 The smoothed, monotonic system state used to feed the control loops of the system.
 
-Field Name | Type | Units | Description
---- | --- | --- | ---
-time_usec | `uint64_t` | us | Timestamp (UNIX Epoch time or time since system boot). The receiving end can infer timestamp format (since 1.1.1970 or since system boot) by checking for the magnitude of the number. 
-x_acc | `float` | m/s/s | X acceleration in body frame 
-y_acc | `float` | m/s/s | Y acceleration in body frame 
-z_acc | `float` | m/s/s | Z acceleration in body frame 
-x_vel | `float` | m/s | X velocity in body frame 
-y_vel | `float` | m/s | Y velocity in body frame 
-z_vel | `float` | m/s | Z velocity in body frame 
-x_pos | `float` | m | X position in local frame 
-y_pos | `float` | m | Y position in local frame 
-z_pos | `float` | m | Z position in local frame 
-airspeed | `float` | m/s | Airspeed, set to -1 if unknown 
-vel_variance | `float[3]` | | Variance of body velocity estimate 
-pos_variance | `float[3]` | | Variance in local position 
-q | `float[4]` | | The attitude, represented as Quaternion 
-roll_rate | `float` | rad/s | Angular rate in roll axis 
-pitch_rate | `float` | rad/s | Angular rate in pitch axis 
-yaw_rate | `float` | rad/s | Angular rate in yaw axis 
+Field Name | Type | Units | Values | Description
+--- | --- | --- | --- | ---
+time_usec | `uint64_t` | us | | Timestamp (UNIX Epoch time or time since system boot). The receiving end can infer timestamp format (since 1.1.1970 or since system boot) by checking for the magnitude of the number. 
+x_acc | `float` | m/s/s | | X acceleration in body frame 
+y_acc | `float` | m/s/s | | Y acceleration in body frame 
+z_acc | `float` | m/s/s | | Z acceleration in body frame 
+x_vel | `float` | m/s | | X velocity in body frame 
+y_vel | `float` | m/s | | Y velocity in body frame 
+z_vel | `float` | m/s | | Z velocity in body frame 
+x_pos | `float` | m | | X position in local frame 
+y_pos | `float` | m | | Y position in local frame 
+z_pos | `float` | m | | Z position in local frame 
+airspeed | `float` | m/s | invalid:-1 | Airspeed, set to -1 if unknown 
+vel_variance | `float[3]` | | | Variance of body velocity estimate 
+pos_variance | `float[3]` | | | Variance in local position 
+q | `float[4]` | | | The attitude, represented as Quaternion 
+roll_rate | `float` | rad/s | | Angular rate in roll axis 
+pitch_rate | `float` | rad/s | | Angular rate in pitch axis 
+yaw_rate | `float` | rad/s | | Angular rate in yaw axis 
 
 
 ### BATTERY_STATUS (147) {#BATTERY_STATUS}
@@ -2144,17 +2144,17 @@ pos_vert_accuracy | `float` | m | | Vertical position 1-STD accuracy relative to
 
 Wind estimate from vehicle. Note that despite the name, this message does not actually contain any covariances but instead variability and accuracy fields in terms of standard deviation (1-STD).
 
-Field Name | Type | Units | Description
---- | --- | --- | ---
-time_usec | `uint64_t` | us | Timestamp (UNIX Epoch time or time since system boot). The receiving end can infer timestamp format (since 1.1.1970 or since system boot) by checking for the magnitude of the number. 
-wind_x | `float` | m/s | Wind in North (NED) direction (NAN if unknown) 
-wind_y | `float` | m/s | Wind in East (NED) direction (NAN if unknown) 
-wind_z | `float` | m/s | Wind in down (NED) direction (NAN if unknown) 
-var_horiz | `float` | m/s | Variability of wind in XY, 1-STD estimated from a 1 Hz lowpassed wind estimate (NAN if unknown) 
-var_vert | `float` | m/s | Variability of wind in Z, 1-STD estimated from a 1 Hz lowpassed wind estimate (NAN if unknown) 
-wind_alt | `float` | m | Altitude (MSL) that this measurement was taken at (NAN if unknown) 
-horiz_accuracy | `float` | m/s | Horizontal speed 1-STD accuracy (0 if unknown) 
-vert_accuracy | `float` | m/s | Vertical speed 1-STD accuracy (0 if unknown) 
+Field Name | Type | Units | Values | Description
+--- | --- | --- | --- | ---
+time_usec | `uint64_t` | us | | Timestamp (UNIX Epoch time or time since system boot). The receiving end can infer timestamp format (since 1.1.1970 or since system boot) by checking for the magnitude of the number. 
+wind_x | `float` | m/s | invalid:NaN | Wind in North (NED) direction (NAN if unknown) 
+wind_y | `float` | m/s | invalid:NaN | Wind in East (NED) direction (NAN if unknown) 
+wind_z | `float` | m/s | invalid:NaN | Wind in down (NED) direction (NAN if unknown) 
+var_horiz | `float` | m/s | invalid:NaN | Variability of wind in XY, 1-STD estimated from a 1 Hz lowpassed wind estimate (NAN if unknown) 
+var_vert | `float` | m/s | invalid:NaN | Variability of wind in Z, 1-STD estimated from a 1 Hz lowpassed wind estimate (NAN if unknown) 
+wind_alt | `float` | m | invalid:NaN | Altitude (MSL) that this measurement was taken at (NAN if unknown) 
+horiz_accuracy | `float` | m/s | invalid:0 | Horizontal speed 1-STD accuracy (0 if unknown) 
+vert_accuracy | `float` | m/s | invalid:0 | Vertical speed 1-STD accuracy (0 if unknown) 
 
 
 ### GPS_INPUT (232) {#GPS_INPUT}
@@ -2289,19 +2289,19 @@ Under normal conditions it describes the heading and terrain slope, which can be
 The approach 3D vector describes the point to which the system should fly in normal flight mode and then perform a landing sequence along the vector.
 Note: this message can be requested by sending the [MAV_CMD_REQUEST_MESSAGE](#MAV_CMD_REQUEST_MESSAGE) with param1=242.
 
-Field Name | Type | Units | Description
---- | --- | --- | ---
-latitude | `int32_t` | degE7 | Latitude (WGS84) 
-longitude | `int32_t` | degE7 | Longitude (WGS84) 
-altitude | `int32_t` | mm | Altitude (MSL). Positive for up. 
-x | `float` | m | Local X position of this position in the local coordinate frame (NED) 
-y | `float` | m | Local Y position of this position in the local coordinate frame (NED) 
-z | `float` | m | Local Z position of this position in the local coordinate frame (NED: positive "down") 
-q | `float[4]` | | Quaternion indicating world-to-surface-normal and heading transformation of the takeoff position.<br>Used to indicate the heading and slope of the ground.<br>All fields should be set to NaN if an accurate quaternion for both heading and surface slope cannot be supplied. 
-approach_x | `float` | m | Local X position of the end of the approach vector. Multicopters should set this position based on their takeoff path. Grass-landing fixed wing aircraft should set it the same way as multicopters. Runway-landing fixed wing aircraft should set it to the opposite direction of the takeoff, assuming the takeoff happened from the threshold / touchdown zone. 
-approach_y | `float` | m | Local Y position of the end of the approach vector. Multicopters should set this position based on their takeoff path. Grass-landing fixed wing aircraft should set it the same way as multicopters. Runway-landing fixed wing aircraft should set it to the opposite direction of the takeoff, assuming the takeoff happened from the threshold / touchdown zone. 
-approach_z | `float` | m | Local Z position of the end of the approach vector. Multicopters should set this position based on their takeoff path. Grass-landing fixed wing aircraft should set it the same way as multicopters. Runway-landing fixed wing aircraft should set it to the opposite direction of the takeoff, assuming the takeoff happened from the threshold / touchdown zone. 
-<span class='ext'>time_usec</span> <a href='#mav2_extension_field'>++</a> | `uint64_t` | us | Timestamp (UNIX Epoch time or time since system boot). The receiving end can infer timestamp format (since 1.1.1970 or since system boot) by checking for the magnitude of the number. 
+Field Name | Type | Units | Values | Description
+--- | --- | --- | --- | ---
+latitude | `int32_t` | degE7 | | Latitude (WGS84) 
+longitude | `int32_t` | degE7 | | Longitude (WGS84) 
+altitude | `int32_t` | mm | | Altitude (MSL). Positive for up. 
+x | `float` | m | | Local X position of this position in the local coordinate frame (NED) 
+y | `float` | m | | Local Y position of this position in the local coordinate frame (NED) 
+z | `float` | m | | Local Z position of this position in the local coordinate frame (NED: positive "down") 
+q | `float[4]` | | invalid:[NaN] | Quaternion indicating world-to-surface-normal and heading transformation of the takeoff position.<br>Used to indicate the heading and slope of the ground.<br>All fields should be set to NaN if an accurate quaternion for both heading and surface slope cannot be supplied. 
+approach_x | `float` | m | | Local X position of the end of the approach vector. Multicopters should set this position based on their takeoff path. Grass-landing fixed wing aircraft should set it the same way as multicopters. Runway-landing fixed wing aircraft should set it to the opposite direction of the takeoff, assuming the takeoff happened from the threshold / touchdown zone. 
+approach_y | `float` | m | | Local Y position of the end of the approach vector. Multicopters should set this position based on their takeoff path. Grass-landing fixed wing aircraft should set it the same way as multicopters. Runway-landing fixed wing aircraft should set it to the opposite direction of the takeoff, assuming the takeoff happened from the threshold / touchdown zone. 
+approach_z | `float` | m | | Local Z position of the end of the approach vector. Multicopters should set this position based on their takeoff path. Grass-landing fixed wing aircraft should set it the same way as multicopters. Runway-landing fixed wing aircraft should set it to the opposite direction of the takeoff, assuming the takeoff happened from the threshold / touchdown zone. 
+<span class='ext'>time_usec</span> <a href='#mav2_extension_field'>++</a> | `uint64_t` | us | | Timestamp (UNIX Epoch time or time since system boot). The receiving end can infer timestamp format (since 1.1.1970 or since system boot) by checking for the magnitude of the number. 
 
 
 ### SET_HOME_POSITION (243) — [SUP] {#SET_HOME_POSITION}
@@ -2407,12 +2407,12 @@ payload | `uint8_t[249]` | Variable length payload. The length must be encoded i
 
 Send raw controller memory. The use of this message is discouraged for normal packets, but a quite efficient way for testing new messages and getting experimental debug output.
 
-Field Name | Type | Description
---- | --- | ---
-address | `uint16_t` | Starting address of the debug variables 
-ver | `uint8_t` | Version code of the type variable. 0=unknown, type ignored and assumed int16_t. 1=as below 
-type | `uint8_t` | Type code of the memory variables. for ver = 1: 0=16 x int16_t, 1=16 x uint16_t, 2=16 x Q15, 3=16 x 1Q14 
-value | `int8_t[32]` | Memory contents at specified address 
+Field Name | Type | Values | Description
+--- | --- | --- | ---
+address | `uint16_t` | | Starting address of the debug variables 
+ver | `uint8_t` | invalid:0 | Version code of the type variable. 0=unknown, type ignored and assumed int16_t. 1=as below 
+type | `uint8_t` | | Type code of the memory variables. for ver = 1: 0=16 x int16_t, 1=16 x uint16_t, 2=16 x Q15, 3=16 x 1Q14 
+value | `int8_t[32]` | | Memory contents at specified address 
 
 
 ### DEBUG_VECT (250) {#DEBUG_VECT}
@@ -2570,16 +2570,16 @@ write_speed | `float` | MiB/s | | Write speed.
 
 Information about the status of a capture. Can be requested with a [MAV_CMD_REQUEST_MESSAGE](#MAV_CMD_REQUEST_MESSAGE) command.
 
-Field Name | Type | Units | Description
---- | --- | --- | ---
-time_boot_ms | `uint32_t` | ms | Timestamp (time since system boot). 
-image_status | `uint8_t` | | Current status of image capturing (0: idle, 1: capture in progress, 2: interval set but idle, 3: interval set and capture in progress) 
-video_status | `uint8_t` | | Current status of video capturing (0: idle, 1: capture in progress) 
-image_interval | `float` | s | Image capture interval 
-recording_time_ms | `uint32_t` | ms | Elapsed time since recording started (0: Not supported/available). A GCS should compute recording time and use non-zero values of this field to correct any discrepancy. 
-available_capacity | `float` | MiB | Available storage capacity. 
-<span class='ext'>image_count</span> <a href='#mav2_extension_field'>++</a> | `int32_t` | | Total number of images captured ('forever', or until reset using [MAV_CMD_STORAGE_FORMAT](#MAV_CMD_STORAGE_FORMAT)). 
-<span class='ext'>camera_device_id</span> <a href='#mav2_extension_field'>++</a> | `uint8_t` | | Camera id of a non-MAVLink camera attached to an autopilot (1-6).  0 if the component is a MAVLink camera (with its own component id). 
+Field Name | Type | Units | Values | Description
+--- | --- | --- | --- | ---
+time_boot_ms | `uint32_t` | ms | | Timestamp (time since system boot). 
+image_status | `uint8_t` | | | Current status of image capturing (0: idle, 1: capture in progress, 2: interval set but idle, 3: interval set and capture in progress) 
+video_status | `uint8_t` | | | Current status of video capturing (0: idle, 1: capture in progress) 
+image_interval | `float` | s | | Image capture interval 
+recording_time_ms | `uint32_t` | ms | | Elapsed time since recording started (0: Not supported/available). A GCS should compute recording time and use non-zero values of this field to correct any discrepancy. 
+available_capacity | `float` | MiB | | Available storage capacity. 
+<span class='ext'>image_count</span> <a href='#mav2_extension_field'>++</a> | `int32_t` | | | Total number of images captured ('forever', or until reset using [MAV_CMD_STORAGE_FORMAT](#MAV_CMD_STORAGE_FORMAT)). 
+<span class='ext'>camera_device_id</span> <a href='#mav2_extension_field'>++</a> | `uint8_t` | | default:0 min:0 max:6 | Camera id of a non-MAVLink camera attached to an autopilot (1-6).  0 if the component is a MAVLink camera (with its own component id). 
 
 
 ### CAMERA_IMAGE_CAPTURED (263) {#CAMERA_IMAGE_CAPTURED}
@@ -2617,13 +2617,13 @@ Takeoff and landing values reset to zero on arm.
 This can be requested using [MAV_CMD_REQUEST_MESSAGE](#MAV_CMD_REQUEST_MESSAGE).
 Note, some fields are misnamed - timestamps are from boot (not UTC) and the flight_uuid is a sequence number.
 
-Field Name | Type | Units | Description
---- | --- | --- | ---
-time_boot_ms | `uint32_t` | ms | Timestamp (time since system boot). 
-arming_time_utc | `uint64_t` | us | Timestamp at arming (since system boot). Set to 0 on boot. Set value on arming. Note, field is misnamed UTC. 
-takeoff_time_utc | `uint64_t` | us | Timestamp at takeoff (since system boot). Set to 0 at boot and on arming. Note, field is misnamed UTC. 
-flight_uuid | `uint64_t` | | Flight number. Note, field is misnamed UUID. 
-<span class='ext'>landing_time</span> <a href='#mav2_extension_field'>++</a> | `uint32_t` | ms | Timestamp at landing (in ms since system boot). Set to 0 at boot and on arming. 
+Field Name | Type | Units | Values | Description
+--- | --- | --- | --- | ---
+time_boot_ms | `uint32_t` | ms | | Timestamp (time since system boot). 
+arming_time_utc | `uint64_t` | us | invalid:0 | Timestamp at arming (since system boot). Set to 0 on boot. Set value on arming. Note, field is misnamed UTC. 
+takeoff_time_utc | `uint64_t` | us | invalid:0 | Timestamp at takeoff (since system boot). Set to 0 at boot and on arming. Note, field is misnamed UTC. 
+flight_uuid | `uint64_t` | | invalid:0 | Flight number. Note, field is misnamed UUID. 
+<span class='ext'>landing_time</span> <a href='#mav2_extension_field'>++</a> | `uint32_t` | ms | invalid:0 | Timestamp at landing (in ms since system boot). Set to 0 at boot and on arming. 
 
 
 ### MOUNT_ORIENTATION (265) — [SUP] {#MOUNT_ORIENTATION}
@@ -2632,41 +2632,41 @@ flight_uuid | `uint64_t` | | Flight number. Note, field is misnamed UUID.
 
 Orientation of a mount
 
-Field Name | Type | Units | Description
---- | --- | --- | ---
-time_boot_ms | `uint32_t` | ms | Timestamp (time since system boot). 
-roll | `float` | deg | Roll in global frame (set to NaN for invalid). 
-pitch | `float` | deg | Pitch in global frame (set to NaN for invalid). 
-yaw | `float` | deg | Yaw relative to vehicle (set to NaN for invalid). 
-<span class='ext'>yaw_absolute</span> <a href='#mav2_extension_field'>++</a> | `float` | deg | Yaw in absolute frame relative to Earth's North, north is 0 (set to NaN for invalid). 
+Field Name | Type | Units | Values | Description
+--- | --- | --- | --- | ---
+time_boot_ms | `uint32_t` | ms | | Timestamp (time since system boot). 
+roll | `float` | deg | invalid:NaN | Roll in global frame (set to NaN for invalid). 
+pitch | `float` | deg | invalid:NaN | Pitch in global frame (set to NaN for invalid). 
+yaw | `float` | deg | invalid:NaN | Yaw relative to vehicle (set to NaN for invalid). 
+<span class='ext'>yaw_absolute</span> <a href='#mav2_extension_field'>++</a> | `float` | deg | invalid:NaN | Yaw in absolute frame relative to Earth's North, north is 0 (set to NaN for invalid). 
 
 
 ### LOGGING_DATA (266) {#LOGGING_DATA}
 
 A message containing logged data (see also [MAV_CMD_LOGGING_START](#MAV_CMD_LOGGING_START))
 
-Field Name | Type | Units | Description
---- | --- | --- | ---
-target_system | `uint8_t` | | system ID of the target 
-target_component | `uint8_t` | | component ID of the target 
-sequence | `uint16_t` | | sequence number (can wrap) 
-length | `uint8_t` | bytes | data length 
-first_message_offset | `uint8_t` | bytes | offset into data where first message starts. This can be used for recovery, when a previous message got lost (set to UINT8_MAX if no start exists). 
-data | `uint8_t[249]` | | logged data 
+Field Name | Type | Units | Values | Description
+--- | --- | --- | --- | ---
+target_system | `uint8_t` | | | system ID of the target 
+target_component | `uint8_t` | | | component ID of the target 
+sequence | `uint16_t` | | | sequence number (can wrap) 
+length | `uint8_t` | bytes | | data length 
+first_message_offset | `uint8_t` | bytes | invalid:UINT8_MAX | offset into data where first message starts. This can be used for recovery, when a previous message got lost (set to UINT8_MAX if no start exists). 
+data | `uint8_t[249]` | | | logged data 
 
 
 ### LOGGING_DATA_ACKED (267) {#LOGGING_DATA_ACKED}
 
 A message containing logged data which requires a [LOGGING_ACK](#LOGGING_ACK) to be sent back
 
-Field Name | Type | Units | Description
---- | --- | --- | ---
-target_system | `uint8_t` | | system ID of the target 
-target_component | `uint8_t` | | component ID of the target 
-sequence | `uint16_t` | | sequence number (can wrap) 
-length | `uint8_t` | bytes | data length 
-first_message_offset | `uint8_t` | bytes | offset into data where first message starts. This can be used for recovery, when a previous message got lost (set to UINT8_MAX if no start exists). 
-data | `uint8_t[249]` | | logged data 
+Field Name | Type | Units | Values | Description
+--- | --- | --- | --- | ---
+target_system | `uint8_t` | | | system ID of the target 
+target_component | `uint8_t` | | | component ID of the target 
+sequence | `uint16_t` | | | sequence number (can wrap) 
+length | `uint8_t` | bytes | | data length 
+first_message_offset | `uint8_t` | bytes | invalid:UINT8_MAX | offset into data where first message starts. This can be used for recovery, when a previous message got lost (set to UINT8_MAX if no start exists). 
+data | `uint8_t[249]` | | | logged data 
 
 
 ### LOGGING_ACK (268) {#LOGGING_ACK}
@@ -2725,20 +2725,20 @@ hfov | `uint16_t` | deg | | Horizontal Field of view
 
 Information about the field of view of a camera. Can be requested with a [MAV_CMD_REQUEST_MESSAGE](#MAV_CMD_REQUEST_MESSAGE) command, where param2 indicates the video stream id: 0 for all streams, 1 for first, 2 for second, etc. A camera with multiple streams that have different fields of view should send one message per stream, with stream_id set.
 
-Field Name | Type | Units | Description
---- | --- | --- | ---
-time_boot_ms | `uint32_t` | ms | Timestamp (time since system boot). 
-lat_camera | `int32_t` | degE7 | Latitude of camera (INT32_MAX if unknown). 
-lon_camera | `int32_t` | degE7 | Longitude of camera (INT32_MAX if unknown). 
-alt_camera | `int32_t` | mm | Altitude (MSL) of camera (INT32_MAX if unknown). 
-lat_image | `int32_t` | degE7 | Latitude of center of image (INT32_MAX if unknown, INT32_MIN if at infinity, not intersecting with horizon). 
-lon_image | `int32_t` | degE7 | Longitude of center of image (INT32_MAX if unknown, INT32_MIN if at infinity, not intersecting with horizon). 
-alt_image | `int32_t` | mm | Altitude (MSL) of center of image (INT32_MAX if unknown, INT32_MIN if at infinity, not intersecting with horizon). 
-q | `float[4]` | | Quaternion of camera orientation (w, x, y, z order, zero-rotation is 1, 0, 0, 0) 
-hfov | `float` | deg | Horizontal field of view (NaN if unknown). 
-vfov | `float` | deg | Vertical field of view (NaN if unknown). 
-<span class='ext'>camera_device_id</span> <a href='#mav2_extension_field'>++</a> | `uint8_t` | | Camera id of a non-MAVLink camera attached to an autopilot (1-6).  0 if the component is a MAVLink camera (with its own component id). 
-<span class='ext'>stream_id</span> <a href='#mav2_extension_field'>++</a> | `uint8_t` | | Video Stream ID (1 for first, 2 for second, etc.), as in [VIDEO_STREAM_INFORMATION](#VIDEO_STREAM_INFORMATION). 0 if unknown or the field of view is not specific to a stream.<br>[Instance field]: Uniquely identifies a device/subcomponent within a single source/target MAVLink component. 
+Field Name | Type | Units | Values | Description
+--- | --- | --- | --- | ---
+time_boot_ms | `uint32_t` | ms | | Timestamp (time since system boot). 
+lat_camera | `int32_t` | degE7 | invalid:INT32_MAX | Latitude of camera (INT32_MAX if unknown). 
+lon_camera | `int32_t` | degE7 | invalid:INT32_MAX | Longitude of camera (INT32_MAX if unknown). 
+alt_camera | `int32_t` | mm | invalid:INT32_MAX | Altitude (MSL) of camera (INT32_MAX if unknown). 
+lat_image | `int32_t` | degE7 | invalid:INT32_MAX | Latitude of center of image (INT32_MAX if unknown, INT32_MIN if at infinity, not intersecting with horizon). 
+lon_image | `int32_t` | degE7 | invalid:INT32_MAX | Longitude of center of image (INT32_MAX if unknown, INT32_MIN if at infinity, not intersecting with horizon). 
+alt_image | `int32_t` | mm | invalid:INT32_MAX | Altitude (MSL) of center of image (INT32_MAX if unknown, INT32_MIN if at infinity, not intersecting with horizon). 
+q | `float[4]` | | | Quaternion of camera orientation (w, x, y, z order, zero-rotation is 1, 0, 0, 0) 
+hfov | `float` | deg | invalid:NaN | Horizontal field of view (NaN if unknown). 
+vfov | `float` | deg | invalid:NaN | Vertical field of view (NaN if unknown). 
+<span class='ext'>camera_device_id</span> <a href='#mav2_extension_field'>++</a> | `uint8_t` | | default:0 min:0 max:6 | Camera id of a non-MAVLink camera attached to an autopilot (1-6).  0 if the component is a MAVLink camera (with its own component id). 
+<span class='ext'>stream_id</span> <a href='#mav2_extension_field'>++</a> | `uint8_t` | | invalid:0 | Video Stream ID (1 for first, 2 for second, etc.), as in [VIDEO_STREAM_INFORMATION](#VIDEO_STREAM_INFORMATION). 0 if unknown or the field of view is not specific to a stream.<br>[Instance field]: Uniquely identifies a device/subcomponent within a single source/target MAVLink component. 
 
 
 ### CAMERA_TRACKING_IMAGE_STATUS (275) {#CAMERA_TRACKING_IMAGE_STATUS}
@@ -2786,17 +2786,17 @@ hdg_acc | `float` | rad | invalid:NaN | Accuracy of heading, in NED. NAN if unkn
 
 Camera absolute thermal range. This can be streamed when the associated [VIDEO_STREAM_STATUS](#VIDEO_STREAM_STATUS) `flag` field bit [VIDEO_STREAM_STATUS_FLAGS_THERMAL_RANGE_ENABLED](#VIDEO_STREAM_STATUS_FLAGS_THERMAL_RANGE_ENABLED) is set, but a GCS may choose to only request it for the current active stream. Use [MAV_CMD_SET_MESSAGE_INTERVAL](#MAV_CMD_SET_MESSAGE_INTERVAL) to define message interval (param3 indicates the stream id of the current camera, or 0 for all streams, param4 indicates the target camera_device_id for autopilot-attached cameras or 0 for MAVLink cameras).
 
-Field Name | Type | Units | Description
---- | --- | --- | ---
-time_boot_ms | `uint32_t` | ms | Timestamp (time since system boot). 
-stream_id | `uint8_t` | | Video Stream ID (1 for first, 2 for second, etc.)<br>[Instance field]: Uniquely identifies a device/subcomponent within a single source/target MAVLink component. 
-camera_device_id | `uint8_t` | | Camera id of a non-MAVLink camera attached to an autopilot (1-6).  0 if the component is a MAVLink camera (with its own component id). 
-max | `float` | degC | Temperature max. 
-max_point_x | `float` | | Temperature max point x value (normalized 0..1, 0 is left, 1 is right), NAN if unknown. 
-max_point_y | `float` | | Temperature max point y value (normalized 0..1, 0 is top, 1 is bottom), NAN if unknown. 
-min | `float` | degC | Temperature min. 
-min_point_x | `float` | | Temperature min point x value (normalized 0..1, 0 is left, 1 is right), NAN if unknown. 
-min_point_y | `float` | | Temperature min point y value (normalized 0..1, 0 is top, 1 is bottom), NAN if unknown. 
+Field Name | Type | Units | Values | Description
+--- | --- | --- | --- | ---
+time_boot_ms | `uint32_t` | ms | | Timestamp (time since system boot). 
+stream_id | `uint8_t` | | min:1 | Video Stream ID (1 for first, 2 for second, etc.)<br>[Instance field]: Uniquely identifies a device/subcomponent within a single source/target MAVLink component. 
+camera_device_id | `uint8_t` | | default:0 min:0 max:6 | Camera id of a non-MAVLink camera attached to an autopilot (1-6).  0 if the component is a MAVLink camera (with its own component id). 
+max | `float` | degC | | Temperature max. 
+max_point_x | `float` | | invalid:NaN | Temperature max point x value (normalized 0..1, 0 is left, 1 is right), NAN if unknown. 
+max_point_y | `float` | | invalid:NaN | Temperature max point y value (normalized 0..1, 0 is top, 1 is bottom), NAN if unknown. 
+min | `float` | degC | | Temperature min. 
+min_point_x | `float` | | invalid:NaN | Temperature min point x value (normalized 0..1, 0 is left, 1 is right), NAN if unknown. 
+min_point_y | `float` | | invalid:NaN | Temperature min point y value (normalized 0..1, 0 is top, 1 is bottom), NAN if unknown. 
 
 
 ### GIMBAL_MANAGER_INFORMATION (280) {#GIMBAL_MANAGER_INFORMATION}
@@ -3127,29 +3127,29 @@ The message may also be explicitly requested using [MAV_CMD_REQUEST_MESSAGE](#MA
 It is also not prohibited to emit this message unconditionally at a low frequency.
 The DroneCAN specification is available at https://dronecan.github.io/Specification/1._Introduction/.
 
-Field Name | Type | Units | Description
---- | --- | --- | ---
-time_usec | `uint64_t` | us | Timestamp (UNIX Epoch time or time since system boot). The receiving end can infer timestamp format (since 1.1.1970 or since system boot) by checking for the magnitude of the number. 
-uptime_sec | `uint32_t` | s | Time since the start-up of the node. 
-name | `char[80]` | | Node name string. For example, "sapog.px4.io". 
-hw_version_major | `uint8_t` | | Hardware major version number. 
-hw_version_minor | `uint8_t` | | Hardware minor version number. 
-hw_unique_id | `uint8_t[16]` | | Hardware unique 128-bit ID. 
-sw_version_major | `uint8_t` | | Software major version number. 
-sw_version_minor | `uint8_t` | | Software minor version number. 
-sw_vcs_commit | `uint32_t` | | Version control system (VCS) revision identifier (e.g. git short commit hash). 0 if unknown. 
+Field Name | Type | Units | Values | Description
+--- | --- | --- | --- | ---
+time_usec | `uint64_t` | us | | Timestamp (UNIX Epoch time or time since system boot). The receiving end can infer timestamp format (since 1.1.1970 or since system boot) by checking for the magnitude of the number. 
+uptime_sec | `uint32_t` | s | | Time since the start-up of the node. 
+name | `char[80]` | | | Node name string. For example, "sapog.px4.io". 
+hw_version_major | `uint8_t` | | | Hardware major version number. 
+hw_version_minor | `uint8_t` | | | Hardware minor version number. 
+hw_unique_id | `uint8_t[16]` | | | Hardware unique 128-bit ID. 
+sw_version_major | `uint8_t` | | | Software major version number. 
+sw_version_minor | `uint8_t` | | | Software minor version number. 
+sw_vcs_commit | `uint32_t` | | invalid:0 | Version control system (VCS) revision identifier (e.g. git short commit hash). 0 if unknown. 
 
 
 ### PARAM_EXT_REQUEST_READ (320) {#PARAM_EXT_REQUEST_READ}
 
 Request to read the value of a parameter with either the param_id string id or param_index. [PARAM_EXT_VALUE](#PARAM_EXT_VALUE) should be emitted in response.
 
-Field Name | Type | Description
---- | --- | ---
-target_system | `uint8_t` | System ID 
-target_component | `uint8_t` | Component ID 
-param_id | `char[16]` | Parameter id, terminated by NULL if the length is less than 16 human-readable chars and WITHOUT null termination (NULL) byte if the length is exactly 16 chars - applications have to provide 16+1 bytes storage if the ID is stored as string. Encoded as 7-bit ASCII. 
-param_index | `int16_t` | Parameter index. Set to -1 to use the Parameter ID field as identifier (else param_id will be ignored) 
+Field Name | Type | Values | Description
+--- | --- | --- | ---
+target_system | `uint8_t` | | System ID 
+target_component | `uint8_t` | | Component ID 
+param_id | `char[16]` | | Parameter id, terminated by NULL if the length is less than 16 human-readable chars and WITHOUT null termination (NULL) byte if the length is exactly 16 chars - applications have to provide 16+1 bytes storage if the ID is stored as string. Encoded as 7-bit ASCII. 
+param_index | `int16_t` | invalid:-1 | Parameter index. Set to -1 to use the Parameter ID field as identifier (else param_id will be ignored) 
 
 
 ### PARAM_EXT_REQUEST_LIST (321) {#PARAM_EXT_REQUEST_LIST}
@@ -3273,15 +3273,15 @@ command | `uint16_t[5]` | | invalid:[UINT16_MAX] [MAV_CMD](#mav_commands) | [MAV
 
 Describe a trajectory using an array of up-to 5 bezier control points in the local frame ([MAV_FRAME_LOCAL_NED](#MAV_FRAME_LOCAL_NED)).
 
-Field Name | Type | Units | Description
---- | --- | --- | ---
-time_usec | `uint64_t` | us | Timestamp (UNIX Epoch time or time since system boot). The receiving end can infer timestamp format (since 1.1.1970 or since system boot) by checking for the magnitude of the number. 
-valid_points | `uint8_t` | | Number of valid control points (up-to 5 points are possible) 
-pos_x | `float[5]` | m | X-coordinate of bezier control points. Set to NaN if not being used 
-pos_y | `float[5]` | m | Y-coordinate of bezier control points. Set to NaN if not being used 
-pos_z | `float[5]` | m | Z-coordinate of bezier control points. Set to NaN if not being used 
-delta | `float[5]` | s | Bezier time horizon. Set to NaN if velocity/acceleration should not be incorporated 
-pos_yaw | `float[5]` | rad | Yaw. Set to NaN for unchanged 
+Field Name | Type | Units | Values | Description
+--- | --- | --- | --- | ---
+time_usec | `uint64_t` | us | | Timestamp (UNIX Epoch time or time since system boot). The receiving end can infer timestamp format (since 1.1.1970 or since system boot) by checking for the magnitude of the number. 
+valid_points | `uint8_t` | | | Number of valid control points (up-to 5 points are possible) 
+pos_x | `float[5]` | m | invalid:[NaN] | X-coordinate of bezier control points. Set to NaN if not being used 
+pos_y | `float[5]` | m | invalid:[NaN] | Y-coordinate of bezier control points. Set to NaN if not being used 
+pos_z | `float[5]` | m | invalid:[NaN] | Z-coordinate of bezier control points. Set to NaN if not being used 
+delta | `float[5]` | s | invalid:[NaN] | Bezier time horizon. Set to NaN if velocity/acceleration should not be incorporated 
+pos_yaw | `float[5]` | rad | invalid:[NaN] | Yaw. Set to NaN for unchanged 
 
 
 ### CELLULAR_STATUS (334) {#CELLULAR_STATUS}
@@ -3581,13 +3581,13 @@ present | `uint16_t` | | Relay present. Relay instance numbers are represented a
 
 Time/duration estimates for various events and actions given the current vehicle state and position.
 
-Field Name | Type | Units | Description
---- | --- | --- | ---
-safe_return | `int32_t` | s | Estimated time to complete the vehicle's configured "safe return" action from its current position (e.g. RTL, Smart RTL, etc.). -1 indicates that the vehicle is landed, or that no time estimate available. 
-land | `int32_t` | s | Estimated time for vehicle to complete the LAND action from its current position. -1 indicates that the vehicle is landed, or that no time estimate available. 
-mission_next_item | `int32_t` | s | Estimated time for reaching/completing the currently active mission item. -1 means no time estimate available. 
-mission_end | `int32_t` | s | Estimated time for completing the current mission. -1 means no mission active and/or no estimate available. 
-commanded_action | `int32_t` | s | Estimated time for completing the current commanded action (i.e. Go To, Takeoff, Land, etc.). -1 means no action active and/or no estimate available. 
+Field Name | Type | Units | Values | Description
+--- | --- | --- | --- | ---
+safe_return | `int32_t` | s | | Estimated time to complete the vehicle's configured "safe return" action from its current position (e.g. RTL, Smart RTL, etc.). -1 indicates that the vehicle is landed, or that no time estimate available. 
+land | `int32_t` | s | | Estimated time for vehicle to complete the LAND action from its current position. -1 indicates that the vehicle is landed, or that no time estimate available. 
+mission_next_item | `int32_t` | s | invalid:-1 | Estimated time for reaching/completing the currently active mission item. -1 means no time estimate available. 
+mission_end | `int32_t` | s | invalid:-1 | Estimated time for completing the current mission. -1 means no mission active and/or no estimate available. 
+commanded_action | `int32_t` | s | invalid:-1 | Estimated time for completing the current commanded action (i.e. Go To, Takeoff, Land, etc.). -1 means no action active and/or no estimate available. 
 
 
 ### TUNNEL (385) {#TUNNEL}
@@ -4058,14 +4058,14 @@ error | `char[50]` | | Text error message, should be empty if status is good to 
 
 Update the data in the [OPEN_DRONE_ID_SYSTEM](#OPEN_DRONE_ID_SYSTEM) message with new location information. This can be sent to update the location information for the operator when no other information in the SYSTEM message has changed. This message allows for efficient operation on radio links which have limited uplink bandwidth while meeting requirements for update frequency of the operator location.
 
-Field Name | Type | Units | Description
---- | --- | --- | ---
-target_system | `uint8_t` | | System ID (0 for broadcast). 
-target_component | `uint8_t` | | Component ID (0 for broadcast). 
-operator_latitude | `int32_t` | degE7 | Latitude of the operator. If unknown: 0 (both Lat/Lon). 
-operator_longitude | `int32_t` | degE7 | Longitude of the operator. If unknown: 0 (both Lat/Lon). 
-operator_altitude_geo | `float` | m | Geodetic altitude of the operator relative to WGS84. If unknown: -1000 m. 
-timestamp | `uint32_t` | s | 32 bit Unix Timestamp in seconds since 00:00:00 01/01/2019. 
+Field Name | Type | Units | Values | Description
+--- | --- | --- | --- | ---
+target_system | `uint8_t` | | | System ID (0 for broadcast). 
+target_component | `uint8_t` | | | Component ID (0 for broadcast). 
+operator_latitude | `int32_t` | degE7 | invalid:0 | Latitude of the operator. If unknown: 0 (both Lat/Lon). 
+operator_longitude | `int32_t` | degE7 | invalid:0 | Longitude of the operator. If unknown: 0 (both Lat/Lon). 
+operator_altitude_geo | `float` | m | invalid:-1000 | Geodetic altitude of the operator relative to WGS84. If unknown: -1000 m. 
+timestamp | `uint32_t` | s | | 32 bit Unix Timestamp in seconds since 00:00:00 01/01/2019. 
 
 
 ### HYGROMETER_SENSOR (12920) {#HYGROMETER_SENSOR}

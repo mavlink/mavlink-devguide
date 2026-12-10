@@ -52,14 +52,14 @@ The following sections list all entities in the dialect (both included and defin
 
 Addition to message [AUTOPILOT_STATE_FOR_GIMBAL_DEVICE](#AUTOPILOT_STATE_FOR_GIMBAL_DEVICE).
 
-Field Name | Type | Units | Description
---- | --- | --- | ---
-target_system | `uint8_t` | | System ID. 
-target_component | `uint8_t` | | Component ID. 
-time_boot_us | `uint64_t` | us | Timestamp (time since system boot). 
-wind_x | `float` | m/s | Wind X speed in NED (North, East, Down). NAN if unknown. 
-wind_y | `float` | m/s | Wind Y speed in NED (North, East, Down). NAN if unknown. 
-wind_correction_angle | `float` | rad | Correction angle due to wind. NaN if unknown. 
+Field Name | Type | Units | Values | Description
+--- | --- | --- | --- | ---
+target_system | `uint8_t` | | | System ID. 
+target_component | `uint8_t` | | | Component ID. 
+time_boot_us | `uint64_t` | us | | Timestamp (time since system boot). 
+wind_x | `float` | m/s | invalid:NaN | Wind X speed in NED (North, East, Down). NAN if unknown. 
+wind_y | `float` | m/s | invalid:NaN | Wind Y speed in NED (North, East, Down). NAN if unknown. 
+wind_correction_angle | `float` | rad | invalid:NaN | Correction angle due to wind. NaN if unknown. 
 
 
 ### STORM32_GIMBAL_MANAGER_INFORMATION (60010) {#STORM32_GIMBAL_MANAGER_INFORMATION}
@@ -244,13 +244,13 @@ rx_receive_sensitivity | `uint8_t` | | invalid:0 | Receive sensitivity of Rx in 
 
 Injected by a radio link endpoint into the MAVLink stream for purposes of flow control. Should be emitted only by components with component id [MAV_COMP_ID_TELEMETRY_RADIO](#MAV_COMP_ID_TELEMETRY_RADIO).
 
-Field Name | Type | Units | Description
---- | --- | --- | ---
-tx_ser_rate | `uint16_t` | bytes/s | Transmitted bytes per second, UINT16_MAX: invalid/unknown. 
-rx_ser_rate | `uint16_t` | bytes/s | Received bytes per second, UINT16_MAX: invalid/unknown. 
-tx_used_ser_bandwidth | `uint8_t` | c% | Transmit bandwidth consumption. Values: 0..100, UINT8_MAX: invalid/unknown. 
-rx_used_ser_bandwidth | `uint8_t` | c% | Receive bandwidth consumption. Values: 0..100, UINT8_MAX: invalid/unknown. 
-txbuf | `uint8_t` | c% | For compatibility with legacy method. UINT8_MAX: unknown. 
+Field Name | Type | Units | Values | Description
+--- | --- | --- | --- | ---
+tx_ser_rate | `uint16_t` | bytes/s | invalid:UINT16_MAX | Transmitted bytes per second, UINT16_MAX: invalid/unknown. 
+rx_ser_rate | `uint16_t` | bytes/s | invalid:UINT16_MAX | Received bytes per second, UINT16_MAX: invalid/unknown. 
+tx_used_ser_bandwidth | `uint8_t` | c% | invalid:UINT8_MAX | Transmit bandwidth consumption. Values: 0..100, UINT8_MAX: invalid/unknown. 
+rx_used_ser_bandwidth | `uint8_t` | c% | invalid:UINT8_MAX | Receive bandwidth consumption. Values: 0..100, UINT8_MAX: invalid/unknown. 
+txbuf | `uint8_t` | c% | invalid:UINT8_MAX | For compatibility with legacy method. UINT8_MAX: unknown. 
 
 
 ## Enumerated Types

@@ -82,13 +82,13 @@ Set temporary maximum limits for horizontal speed, vertical speed and yaw rate.
 The consumer must stream the current limits in [VELOCITY_LIMITS](#VELOCITY_LIMITS) at 1 Hz or more (when limits are being set).
 The consumer should latch the limits until a new limit is received or the mode is changed.
 
-Field Name | Type | Units | Description
---- | --- | --- | ---
-target_system | `uint8_t` | | System ID (0 for broadcast). 
-target_component | `uint8_t` | | Component ID (0 for broadcast). 
-horizontal_speed_limit | `float` | m/s | Limit for horizontal movement in [MAV_FRAME_LOCAL_NED](#MAV_FRAME_LOCAL_NED). NaN: Field not used (ignore) 
-vertical_speed_limit | `float` | m/s | Limit for vertical movement in [MAV_FRAME_LOCAL_NED](#MAV_FRAME_LOCAL_NED). NaN: Field not used (ignore) 
-yaw_rate_limit | `float` | rad/s | Limit for vehicle turn rate around its yaw axis. NaN: Field not used (ignore) 
+Field Name | Type | Units | Values | Description
+--- | --- | --- | --- | ---
+target_system | `uint8_t` | | | System ID (0 for broadcast). 
+target_component | `uint8_t` | | | Component ID (0 for broadcast). 
+horizontal_speed_limit | `float` | m/s | default:NaN | Limit for horizontal movement in [MAV_FRAME_LOCAL_NED](#MAV_FRAME_LOCAL_NED). NaN: Field not used (ignore) 
+vertical_speed_limit | `float` | m/s | default:NaN | Limit for vertical movement in [MAV_FRAME_LOCAL_NED](#MAV_FRAME_LOCAL_NED). NaN: Field not used (ignore) 
+yaw_rate_limit | `float` | rad/s | default:NaN | Limit for vehicle turn rate around its yaw axis. NaN: Field not used (ignore) 
 
 
 ### VELOCITY_LIMITS (355) — [WIP] {#VELOCITY_LIMITS}
@@ -97,11 +97,11 @@ yaw_rate_limit | `float` | rad/s | Limit for vehicle turn rate around its yaw ax
 
 Current limits for horizontal speed, vertical speed and yaw rate, as set by [SET_VELOCITY_LIMITS](#SET_VELOCITY_LIMITS).
 
-Field Name | Type | Units | Description
---- | --- | --- | ---
-horizontal_speed_limit | `float` | m/s | Limit for horizontal movement in [MAV_FRAME_LOCAL_NED](#MAV_FRAME_LOCAL_NED). NaN: No limit applied 
-vertical_speed_limit | `float` | m/s | Limit for vertical movement in [MAV_FRAME_LOCAL_NED](#MAV_FRAME_LOCAL_NED). NaN: No limit applied 
-yaw_rate_limit | `float` | rad/s | Limit for vehicle turn rate around its yaw axis. NaN: No limit applied 
+Field Name | Type | Units | Values | Description
+--- | --- | --- | --- | ---
+horizontal_speed_limit | `float` | m/s | default:NaN | Limit for horizontal movement in [MAV_FRAME_LOCAL_NED](#MAV_FRAME_LOCAL_NED). NaN: No limit applied 
+vertical_speed_limit | `float` | m/s | default:NaN | Limit for vertical movement in [MAV_FRAME_LOCAL_NED](#MAV_FRAME_LOCAL_NED). NaN: No limit applied 
+yaw_rate_limit | `float` | rad/s | default:NaN | Limit for vehicle turn rate around its yaw axis. NaN: No limit applied 
 
 
 ### BATTERY_STATUS_V2 (369) — [WIP] {#BATTERY_STATUS_V2}
@@ -135,12 +135,12 @@ Highly bandwidth-efficient RC override message for professional networked operat
 Supersedes [RC_CHANNELS_OVERRIDE](#RC_CHANNELS_OVERRIDE) by adding 32-channel support and a bitmask for multi-master conflict avoidance.
 Uses centered-at-zero values and extension-field placement to maximize MAVLink 2 trailing-zero truncation.
 
-Field Name | Type | Description
---- | --- | ---
-target_system | `uint8_t` | System ID. 
-target_component | `uint8_t` | Component ID. 
-active_mask | `uint32_t` | Bitmap of included channels (bit 0 = CH1). 1: Valid/Override, 0: Ignore. 
-<span class='ext'>channels</span> <a href='#mav2_extension_field'>++</a> | `int16_t[32]` | RC channels in centered 13-bit format. Range: -4096 to 4096, Center: 0.<br>Conversion to PWM: (x * 5/32) + 1500.<br>Unused channels must be set to 0 to enable MAVLink 2 trailing-zero trimming. 
+Field Name | Type | Values | Description
+--- | --- | --- | ---
+target_system | `uint8_t` | | System ID. 
+target_component | `uint8_t` | | Component ID. 
+active_mask | `uint32_t` | | Bitmap of included channels (bit 0 = CH1). 1: Valid/Override, 0: Ignore. 
+<span class='ext'>channels</span> <a href='#mav2_extension_field'>++</a> | `int16_t[32]` | min:-4096 max:4096 | RC channels in centered 13-bit format. Range: -4096 to 4096, Center: 0.<br>Conversion to PWM: (x * 5/32) + 1500.<br>Unused channels must be set to 0 to enable MAVLink 2 trailing-zero trimming. 
 
 
 ### GNSS_INTEGRITY (441) — [WIP] {#GNSS_INTEGRITY}
@@ -296,12 +296,12 @@ status | `uint8_t` | | [RANGING_BEACON_STATUS_FLAG](#RANGING_BEACON_STATUS_FLAG)
 
 Status of estimator sensor fusion sources. Each array is indexed by [ESTIMATOR_SENSOR_FUSION_SOURCE](#ESTIMATOR_SENSOR_FUSION_SOURCE). Each element of intended and active is a per-instance bitmask (bit 0 = instance 0, etc.). For single-instance sources only bit 0 is used. For multi-instance sources like AGP, multiple bits may be set.
 
-Field Name | Type | Description
---- | --- | ---
-estimator_instance | `uint8_t` | Estimator instance that is reporting its fusion status. 
-intended | `uint8_t[9]` | Per-source instance bitmask of sensors the estimator intends to fuse (reflects CTRL params with runtime overrides via [MAV_CMD_ESTIMATOR_SENSOR_ENABLE](#MAV_CMD_ESTIMATOR_SENSOR_ENABLE)). 
-active | `uint8_t[9]` | Per-source instance bitmask of sensors the estimator is actively fusing. 
-test_ratio | `float[9]` | Lowest per-source normalized innovation test ratio among the active instances. NaN if not available. 
+Field Name | Type | Values | Description
+--- | --- | --- | ---
+estimator_instance | `uint8_t` | default:0 min:0 | Estimator instance that is reporting its fusion status. 
+intended | `uint8_t[9]` | | Per-source instance bitmask of sensors the estimator intends to fuse (reflects CTRL params with runtime overrides via [MAV_CMD_ESTIMATOR_SENSOR_ENABLE](#MAV_CMD_ESTIMATOR_SENSOR_ENABLE)). 
+active | `uint8_t[9]` | | Per-source instance bitmask of sensors the estimator is actively fusing. 
+test_ratio | `float[9]` | invalid:[NaN] | Lowest per-source normalized innovation test ratio among the active instances. NaN if not available. 
 
 
 ### MANUAL_INPUT_STATUS (515) — [WIP] {#MANUAL_INPUT_STATUS}
@@ -343,12 +343,12 @@ vertical_fov | `float` | rad | invalid:NaN min:0 | Vertical Field of View (angle
 
 Distance sensor measurement, for an onboard rangefinder described by [DISTANCE_SENSOR_INFO](#DISTANCE_SENSOR_INFO). Streamed at the sensor update rate.
 
-Field Name | Type | Units | Description
---- | --- | --- | ---
-time_boot_ms | `uint32_t` | ms | Timestamp (time since system boot) 
-id | `uint8_t` | | Sensor ID. Matches the id field of [DISTANCE_SENSOR_INFO](#DISTANCE_SENSOR_INFO).<br>[Instance field]: Uniquely identifies a device/subcomponent within a single source/target MAVLink component. 
-distance | `float` | m | Current distance reading. NaN if not provided. 
-signal_quality | `int8_t` | % | Signal quality (sensor-type specific). Represents the relation of the signal strength with the target reflectivity, distance, size or aspect, but normalised as a percentage. Values: [0-100], 0 = unusable signal, 100 = perfect signal. INT8_MAX = unknown/not provided. 
+Field Name | Type | Units | Values | Description
+--- | --- | --- | --- | ---
+time_boot_ms | `uint32_t` | ms | | Timestamp (time since system boot) 
+id | `uint8_t` | | | Sensor ID. Matches the id field of [DISTANCE_SENSOR_INFO](#DISTANCE_SENSOR_INFO).<br>[Instance field]: Uniquely identifies a device/subcomponent within a single source/target MAVLink component. 
+distance | `float` | m | invalid:NaN | Current distance reading. NaN if not provided. 
+signal_quality | `int8_t` | % | invalid:INT8_MAX | Signal quality (sensor-type specific). Represents the relation of the signal strength with the target reflectivity, distance, size or aspect, but normalised as a percentage. Values: [0-100], 0 = unusable signal, 100 = perfect signal. INT8_MAX = unknown/not provided. 
 
 
 ## Enumerated Types
