@@ -1,167 +1,175 @@
 # Parachute Protocol
 
-## Introduction
+The parachute protocol allows a parachute recovery system to report its state, and to be commanded by a flight controller or ground station.
 
-The parachute protocol allows MAVLink control over the behavior of a parachute that is integrated or attached to the drone. Along with this, the parachute protocol also publishes status information for developers or users. 
+MAVLink provides the following messages and commands:
 
+- [PARACHUTE_STATUS](#PARACHUTE_STATUS): Reports which trigger sources are armed, why the parachute deployed, safety and readiness flags, and errors.
 
-## MAVLink Parachute Implementations
+  - Emitted at 1 Hz and on every change.
 
-These parachutes have built-in MAVLink support:
+- [MAV_CMD_DO_PARACHUTE](#MAV_CMD_DO_PARACHUTE): Enables or disables automatic release, or releases the parachute immediately.
 
-- AVSS Parachute for Skydio X10
+The protocol is for reporting and for a small set of commands.
+How a parachute detects a failure, and how it is configured, is up to the manufacturer.
+
+::: warning
+`PARACHUTE_STATUS` and its enums are work in progress and may change.
+:::
 
 ## Message/Enum Summary
 
-| Message                                                                                                              | Description               |
-| ------------------------------------------------------------------------------------------------------------------ | ------------------------- |
-| <span id="PARACHUTE_STATUS"></span>[PARACHUTE_STATUS](../messages/common.md#PARACHUTE_STATUS)                                           | Current status of the parachute. Recommended to publish this at a regular rate (nominally at 1Hz).  
-| <span id="MAV_CMD_SET_PARACHUTE_ARM"></span>[MAV_CMD_SET_PARACHUTE_ARM](../messages/common.md#MAV_CMD_SET_PARACHUTE_ARM)                | Command to arm/disarm parachute module trigger sources.|
+| Message                                                                                         | Description                                                                 |
+| ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| <a id="PARACHUTE_STATUS"></a>[PARACHUTE_STATUS](../messages/development.md#PARACHUTE_STATUS) (WIP) | Parachute status: armed trigger sources, deployment reason, safety flags, errors. |
 
-| Enum Values                                                                                                              | Description               |
-| ------------------------------------------------------------------------------------------------------------------ | ------------------------- |
-| <span id="MAV_TYPE_PARACHUTE"></span>[MAV_TYPE_PARACHUTE](../messages/minimal.md#MAV_TYPE_PARACHUTE)                             | Type of the component (parachute).                   |
-| <span id="MAV_COMP_ID_PARACHUTE"></span>[MAV_COMP_ID_PARACHUTE](../messages/minimal.md#MAV_COMP_ID_PARACHUTE)                           | ID of the component (parachute).   
+| Command                                                                                          | Description                                                          |
+| ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| <a id="MAV_CMD_DO_PARACHUTE"></a>[MAV_CMD_DO_PARACHUTE](../messages/common.md#MAV_CMD_DO_PARACHUTE) | Release the parachute, or enable/disable automatic release.          |
+| [MAV_CMD_DO_FLIGHTTERMINATION](../messages/common.md#MAV_CMD_DO_FLIGHTTERMINATION)                 | Sent by the parachute to the flight controller to stop the motors before it deploys. |
 
+| Enum                                                                                                                 | Description                                                              |
+| -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| <a id="PARACHUTE_ACTION"></a>[PARACHUTE_ACTION](../messages/common.md#PARACHUTE_ACTION)                               | Actions for `MAV_CMD_DO_PARACHUTE`.                                      |
+| <a id="PARACHUTE_TRIGGER_FLAGS"></a>[PARACHUTE_TRIGGER_FLAGS](../messages/development.md#PARACHUTE_TRIGGER_FLAGS) (WIP) | Trigger sources. Reported as armed sources in `PARACHUTE_STATUS.arm_status`. |
+| <a id="PARACHUTE_DEPLOY_REASON"></a>[PARACHUTE_DEPLOY_REASON](../messages/development.md#PARACHUTE_DEPLOY_REASON) (WIP) | Reason for deployment. Reported in `PARACHUTE_STATUS.deployment_status`. |
+| <a id="PARACHUTE_SAFETY_FLAGS"></a>[PARACHUTE_SAFETY_FLAGS](../messages/development.md#PARACHUTE_SAFETY_FLAGS) (WIP)    | Safety and readiness flags. Reported in `PARACHUTE_STATUS.safety_status`. |
+| <a id="PARACHUTE_ERROR_FLAGS"></a>[PARACHUTE_ERROR_FLAGS](../messages/development.md#PARACHUTE_ERROR_FLAGS) (WIP)       | Error flags. Reported in `PARACHUTE_STATUS.error_status`.                |
 
-| Enum                                                                                                               | Description               |
-| ------------------------------------------------------------------------------------------------------------------ | ------------------------- |
-| <span id="PARACHUTE_TRIGGER_FLAGS"></span>[PARACHUTE_TRIGGER_FLAGS](../messages/common.md#PARACHUTE_TRIGGER_FLAGS) | Parachute trigger sources.        |
-| <span id="PARACHUTE_DEPLOYMENT_TRIGGER"></span>[PARACHUTE_DEPLOYMENT_TRIGGER](../messages/common.md#PARACHUTE_DEPLOYMENT_TRIGGER) | Parachute deployment trigger source. |
-| <span id="PARACHUTE_SAFETY_FLAGS"></span>[PARACHUTE_SAFETY_FLAGS](../messages/common.md#PARACHUTE_SAFETY_FLAGS) | Parachute module safety-related flags. |
-| <span id="PARACHUTE_ERROR_FLAGS"></span>[PARACHUTE_ERROR_FLAGS](../messages/common.md#PARACHUTE_ERROR_FLAGS) | Fault/health indications. |
+## Parachute Components
 
-## Implementation and Messages
+A parachute that is a distinct component on the MAVLink network must:
 
-### Parachute Connection
+- emit a [HEARTBEAT](../messages/common.md#HEARTBEAT) with `HEARTBEAT.type`=[MAV_TYPE_PARACHUTE](../messages/common.md#MAV_TYPE_PARACHUTE) and `HEARTBEAT.autopilot`=[MAV_AUTOPILOT_INVALID](../messages/common.md#MAV_AUTOPILOT_INVALID).
+- use the component ID [MAV_COMP_ID_PARACHUTE](../messages/common.md#MAV_COMP_ID_PARACHUTE) by default.
+- emit the heartbeat as soon as it has started, without waiting for the flight controller.
+  A flight controller may require a healthy parachute before it reports itself ready, so a parachute that waits for the flight controller can block startup.
 
-Parachutes are expected to follow the [Heartbeat/Connection Protocol](https://github.com/mavlink/mavlink-devguide/blob/master/en/services/heartbeat.md) and send a constant flow of heartbeats (nominally at 1Hz). Parachutes are identified via their type [MAV_TYPE_PARACHUTE](#MAV_TYPE_PARACHUTE).
-Individual parachutes are distinguished via their unique component ID, which by default should be [MAV_COMP_ID_PARACHUTE](#MAV_COMP_ID_PARACHUTE) (though this is not mandated and any ID may be used).
+A parachute should also provide [PARACHUTE_STATUS](#PARACHUTE_STATUS) and [COMPONENT_INFORMATION_BASIC](../messages/common.md#COMPONENT_INFORMATION_BASIC) when they are requested using [MAV_CMD_REQUEST_MESSAGE](../messages/common.md#MAV_CMD_REQUEST_MESSAGE).
 
-Once a heartbeat is received, the drone can then send a [MAV_CMD_REQUEST_MESSAGE](https://mavlink.io/en/messages/common.html#MAV_CMD_REQUEST_MESSAGE) command to the parachute to receive information about its status via [PARACHUTE_STATUS](#PARACHUTE_STATUS) or about its component information via [COMPONENT_INFORMATION_BASIC](.../messages/common.md#COMPONENT_INFORMATION_BASIC). 
+The overall health of the parachute is reported in `HEARTBEAT.system_status`.
+The cause of a problem is reported in `PARACHUTE_STATUS.error_status`.
 
-[MAV_CMD_SET_PARACHUTE_ARM](#MAV_CMD_SET_PARACHUTE_ARM) can also then be sent to configure the arming status of the various possible trigger mechanisms of the parachute. 
+A parachute that is connected to the flight controller over a non-MAVLink bus is treated as part of the flight controller, which emits `PARACHUTE_STATUS` on its behalf.
 
+## Trigger Sources
 
-### STATUS
-The [PARACHUTE_STATUS](#PARACHUTE_STATUS) message can be requested to receive information about the status of the parachute. This includes information such as uptime, errors, arm status, deployment status, safety status, arm altitiude, and parachute pack date.
+A parachute can be triggered from several sources.
+[PARACHUTE_TRIGGER_FLAGS](#PARACHUTE_TRIGGER_FLAGS) names them:
 
-The parameter list can be found below:
-| Parameter                | Description                                                                                                                                    |
-|--------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|
-| `time_boot_ms`           | Time since system boot up in milliseconds.                                                                                                     |
-| `error_status`           | Bitmask detailing the [PARACHUTE_ERROR_FLAGS](#PARACHUTE_ERROR_FLAGS).                                                                         |
-| `arm_status`             | Bitmask detailing the arming status via [PARACHUTE_TRIGGER_FLAGS](#PARACHUTE_TRIGGER_FLAGS).                                                   |
-| `deployment_status`      | Parachute deployment status.                                                                                                                   |
-| `safety_status`          | Parachute safety status.                                                                                                                       |
-| `ats_arm_altitude`       | Parachute Automatic Trigger System (ATS) auto-arming/disarming altitude in meters.                                                             |
-| `parachute_packed_date`  | Parachute packed date (YYYY-MM-DD) in ASCII characters, 0 terminated. All 0: field not provided.                                               |
+| Source              | Meaning                                                                                              |
+| ------------------- | ---------------------------------------------------------------------------------------------------- |
+| `MANUAL_RF_CHANNEL` | A person triggers the parachute over its own RF link, independently of the flight controller.        |
+| `ATS`               | Automatic trigger system: the parachute decides by itself, from its own sensors.                     |
+| `FC`                | The flight controller commands the release.                                                          |
+| `OFFBOARD`          | Another MAVLink system or component, such as a companion computer or ground station, commands the release. |
+| `GEOFENCE`          | The parachute evaluates a geofence by itself and triggers when it is breached.                       |
 
+A parachute attributes a commanded release to `FC` or `OFFBOARD` by its sender: a command from the autopilot component of its own system is `FC`, any other sender is `OFFBOARD`.
+A release commanded over a non-MAVLink input from the flight controller (for example a PWM signal) is `FC`.
 
-#### PARACHUTE_ERROR_FLAGS
-[PARACHUTE_ERROR_FLAGS](#PARACHUTE_ERROR_FLAGS) is a bitmask that details the various critical errors that may occur within the parachute module or within the communication between the parachute and the drone. This is published in the [PARACHUTE_STATUS](#PARACHUTE_STATUS) message.
+### Armed Sources
 
-A list of the various errors can be found below:
-| Bit | Value    | Parameter                                      | Description                                                                                                               |
-|-----|----------|------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------|
-| 0   | 1        | `PARACHUTE_ERROR_FLAGS_BAROMETER_ERROR`        | There is an error with the parachute barometer.                                                                            |
-| 1   | 2        | `PARACHUTE_ERROR_FLAGS_IMU_ERROR`              | There is an error with the parachute IMU.                                                                                  |
-| 2   | 4        | `PARACHUTE_ERROR_FLAGS_RF_CONNECTION_ERROR`    | There is an error with the parachute's RF connection that is used for manual control.                                      |
-| 3   | 8        | `PARACHUTE_ERROR_FLAGS_LOW_POWER`              | Parachute module has low power.                                                                                            |
-| 4   | 16       | `PARACHUTE_ERROR_FLAGS_FC_CONNECTION_ERROR`    | There is an error with the connection between parachute and flight controller (FC).                                        |
-| 5   | 32       | `PARACHUTE_ERROR_FLAGS_EFTS_CONNECTION_ERROR`  | There is an error with the connection between parachute and Electrical Flight Termination System (EFTS).                   |
-| 6   | 64       | `PARACHUTE_ERROR_FLAGS_POD_CONNECTION_ERROR`   | There is an error with the parachute pod.                                                                                  |
-| 7   | 128      | `PARACHUTE_ERROR_FLAGS_EFTS_DIAGNOSE`          | Parachute Electrical Flight Termination System (EFTS) diagnosis failed.                                                    |
-| 8   | 256      | `PARACHUTE_ERROR_FLAGS_CHARGING_FAILED`        | Parachute module charging failed.                                                                                          |
-| 9   | 512      | `PARACHUTE_ERROR_FLAGS_EXTERNAL_POWER_ERROR`   | There is an error with the parachute external power source.                                                                |
-| 10  | 1024     | `PARACHUTE_ERROR_FLAGS_GS_CONNECTION_ERROR`    | There is an error with the connection between parachute and Ground Station (GS).                                           |
-| 11  | 2048     | `PARACHUTE_ERROR_FLAGS_GPS_ERROR`              | There is an error with the parachute's GPS.                                                                                |
-| 12  | 4096     | `PARACHUTE_ERROR_FLAGS_SUBSYSTEM_CONNECTION_ERROR` | There is an error with the connection between parachute and subsystem (e.g. remote controller, expansion board, etc.). |
-| 13  | 8192     | `PARACHUTE_ERROR_FLAGS_SUBSYSTEM_FW_ERROR`     | There is an error with the parachute subsystem firmware (e.g. wrong firmware version).                                     |
-| 14  | 16384    | `PARACHUTE_ERROR_FLAGS_RESERVED_1`             | Reserved for future use.                                                                                                   |
-| 15  | 32768    | `PARACHUTE_ERROR_FLAGS_RESERVED_2`             | Reserved for future use.                                                                                                   |
-| 16  | 65536    | `PARACHUTE_ERROR_FLAGS_LOGGING_ERROR`          | There is an error with the parachute's internal logging system.                                                            |
-| 17  | 131072   | `PARACHUTE_ERROR_FLAGS_MODULE_RETIRED`         | This parachute module is retired (i.e. too many deployments).                                                              |
-| 18  | 262144   | `PARACHUTE_ERROR_FLAGS_GLOW_WIRE_ERROR`        | There is an error with the parachute glow wire.                                                                            |
-| 19  | 524288   | `PARACHUTE_ERROR_FLAGS_OFFBOARD_CONNECTION_ERROR` | There is an error with the MAVLink connection between parachute and offboard computer.                                 |
-| 20  | 1048576  | `PARACHUTE_ERROR_FLAGS_IMU_CALIBRATION_ERROR`  | Parachute's internal IMU calibration failed.                                                                               |
+`PARACHUTE_STATUS.arm_status` reports the sources that can currently deploy the parachute.
+A source that is not set cannot deploy it.
 
+A source is reported as armed when it is enabled, even if the parachute currently holds it back.
+In particular, a parachute may inhibit its ATS below a minimum height, which it reports in `PARACHUTE_STATUS.ats_arm_altitude`.
+The height is measured from the last landing and not from the home position.
+This check is internal to the parachute: the `ATS` flag stays set while the vehicle is on the ground, and [GROUND_CLEARED](#readiness) indicates whether the vehicle is currently high enough.
 
-[PARACHUTE_ERROR_FLAGS_IMU_ERROR](#PARACHUTE_ERROR_FLAGS_IMU_ERROR) is typically used to indicate a hardware failure of the onboard IMU, and [PARACHUTE_ERROR_FLAGS_IMU_CALIBRATION_ERROR](#PARACHUTE_ERROR_FLAGS_IMU_CALIBRATION_ERROR) may indicate that IMU has no calibration or needs re-calibration.
+### Readiness
 
-Depending on the parachute product, not all errors may be applicable. For example, [PARACHUTE_ERROR_FLAGS_LOW_POWER](#PARACHUTE_ERROR_FLAGS_LOW_POWER) would be used if there was an additional power source within the parachute module itself that has its power level monitored. 
+`PARACHUTE_STATUS.safety_status` reports conditions that hold right now, separately from what is armed:
 
-#### PARACHUTE_DEPLOYMENT_TRIGGER
-[PARACHUTE_DEPLOYMENT_TRIGGER](#PARACHUTE_DEPLOYMENT_TRIGGER) is an enum that details out the deployment status of the parachute. This enum is set to "0" when the parachute has not been deployed. All other enum values indicate that the parachute has deployed and by which source. This is published in the [PARACHUTE_STATUS](#PARACHUTE_STATUS) message.
+- `GROUND_CLEARED`: the vehicle is high enough for the parachute to deploy.
+- `ON_GROUND`: the parachute's own sensors indicate that it is on the ground.
+- `GEOFENCE_MISSION_SET`: the parachute has a geofence and can be triggered by it.
+- `TRIGGER_PENDING`: the trigger condition of a disarmed source is met.
+  Arming that source would deploy the parachute immediately, for example when the ATS is disarmed while the vehicle is outside the geofence.
+  A system should check this flag before it enables automatic release.
 
-A list of the various enum values can be found below:
+## Enabling, Disabling and Releasing
 
-| Value | Parameter                                          | Description                                                             |
-|-------|----------------------------------------------------|-------------------------------------------------------------------------|
-| 0     | `PARACHUTE_DEPLOYMENT_TRIGGER_NONE`                | None (parachute has not deployed)                                       |
-| 1     | `PARACHUTE_DEPLOYMENT_TRIGGER_MANUAL`              | Manual                                                                  |
-| 2     | `PARACHUTE_DEPLOYMENT_TRIGGER_ATS`                 | Automatic trigger system (ATS)                                          |
-| 3     | `PARACHUTE_DEPLOYMENT_TRIGGER_DRONE`               | Drone                                                                   |
-| 4     | `PARACHUTE_DEPLOYMENT_TRIGGER_MAVLINK`             | MAVLink, e.g. from an offboard computer                                 |
-| 5     | `PARACHUTE_DEPLOYMENT_TRIGGER_GEOFENCE`            | Geofence                                                                |
-| 6     | `PARACHUTE_DEPLOYMENT_TRIGGER_FTS_PRECHECKING`     | Flight Termination System (FTS) pre-checking protocol                   |
+[MAV_CMD_DO_PARACHUTE](#MAV_CMD_DO_PARACHUTE) takes a [PARACHUTE_ACTION](#PARACHUTE_ACTION):
 
+- `PARACHUTE_DISABLE` disables automatic release.
+  The `ATS` source is disarmed until `PARACHUTE_ENABLE` is received or the parachute reboots.
+- `PARACHUTE_ENABLE` enables automatic release.
+  The `ATS` source is armed.
+  The parachute may still hold back the ATS internally, for example below `ats_arm_altitude`.
+- `PARACHUTE_RELEASE` releases the parachute.
 
-#### PARACHUTE_SAFETY_FLAGS
-[PARACHUTE_SAFETY_FLAGS](#PARACHUTE_SAFETY_FLAGS) is a bitmask that details the safety status of the parachute. This is published in the [PARACHUTE_STATUS](#PARACHUTE_STATUS) message.
+The command is acknowledged with [COMMAND_ACK](../messages/common.md#COMMAND_ACK) in the normal way (see [Command Protocol](../services/command.md)).
 
-A breakdown of the bitmask can be found below:
+There is no command to disarm an individual trigger source.
+In particular the manual RF channel cannot be disabled over MAVLink.
 
-| Value | Parameter                                             | Description                                                                                                     |
-|-------|-------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------|
-| 1     | `PARACHUTE_SAFETY_FLAGS_GROUND_CLEARED`               | The parachute module has cleared a safe distance from the ground for deployment.  |
-| 2     | `PARACHUTE_SAFETY_FLAGS_ON_GROUND`                    | The parachute's own sensor has confirmed it is stably on the ground.              |
-| 4     | `PARACHUTE_SAFETY_FLAGS_GEOFENCE_MISSION_SET`         | The parachute module has downloaded geofence mission successfully and can be triggered by geofence source. |
+## Deployment Sequence
 
-[PARACHUTE_SAFETY_FLAGS_GROUND_CLEARED](#PARACHUTE_SAFETY_FLAGS_GROUND_CLEARED) flag is raised depending on the parachute and the inputs defined by the developer/user. This is typically used to block deployment until a desired altitiude is reached. 
+Parachute lines can tangle in spinning propellers, so the motors must be stopped before the parachute is ejected.
 
-### MAV_CMD_SET_PARACHUTE_ARM
-This command can be used to arm/disarm the various parachute trigger sources. By configuring the arm/disarm setting of the various trigger sources, a user is able to change the behavior of the parachute when it is being used. The operation follows the normal [Command Protocol](https://github.com/mavlink/mavlink-devguide/blob/master/en/services/command.md) rules for command/acknowledgment.
+When the flight controller initiates the deployment, it stops the motors and sends `MAV_CMD_DO_PARACHUTE` with `PARACHUTE_RELEASE`.
 
-There are two parameters for this command. The first parameter is used to indicate the arm/disarm setting. Setting a bit to "0" indicates disarm and setting a bit to "1" indicates arm. The second parameter is a bitmask that indicates which trigger source is being configured. The bits of both parameters are mapped to [PARACHUTE_TRIGGER_FLAGS](#PARACHUTE_TRIGGER_FLAGS). The parachute will ignore all bit positions in the first parameter that are set to zero in the second parameter, which allows the user to granularly arm/disarm specific sources individually.
+When the parachute initiates the deployment (manual RF channel, ATS or geofence):
 
-For example, the user wants to arm the automatic trigger system and flight controller trigger, and the user wants to disarm the manual and geofence trigger. 
-- The first parameter would be `0bxxx0x110`.
-   - Bit 0 for `PARACHUTE_TRIGGER_FLAGS_MANUAL` is set to "0" to disarm.
-   - Bit 1 for `PARACHUTE_TRIGGER_FLAGS_ATS` is set to "1" to arm.
-   - Bit 2 for `PARACHUTE_TRIGGER_FLAGS_FC` is set to "1" to arm.
-   - Bit 4 for `PARACHUTE_TRIGGER_FLAGS_GEOFENCE` is set to "0" to disarm.
-- The second parameter would be `0b00010111`.
-   - Since bit 0, 1, 2, and 4 are being configured and no other trigger sources are being configured, all of those bits are set to "1" to indicate that those specific trigger sources need their arm statuses to be updated.
-   - All other bits, such as bit 3, are ignored. The parachute should not change the arm/disarm status of the trigger source mapped to bit 3.
+1. The parachute sends [MAV_CMD_DO_FLIGHTTERMINATION](../messages/common.md#MAV_CMD_DO_FLIGHTTERMINATION) to the flight controller.
+2. The flight controller stops the motors and acknowledges the command.
+3. The parachute ejects, after the acknowledgement or after a timeout if there is none.
 
+`PARACHUTE_STATUS.deployment_status` is set to the [reason](#PARACHUTE_DEPLOY_REASON) as soon as the trigger is accepted, and stays set until the parachute is reset.
+`PARACHUTE_DEPLOY_REASON_NONE` means that the parachute has not been triggered.
 
-#### PARACHUTE_TRIGGER_FLAGS
+A flight controller that sees a deployment reason other than `NONE` should treat the flight as terminated, whether or not it has received the termination command.
 
-[PARACHUTE_TRIGGER_FLAGS](#PARACHUTE_TRIGGER_FLAGS) is a bitmask that is used in the parameters of the [MAV_CMD_SET_PARACHUTE_ARM](#MAV_CMD_SET_PARACHUTE_ARM) command and is published in the [PARACHUTE_STATUS](#PARACHUTE_STATUS) message. When published in the [PARACHUTE_STATUS](#PARACHUTE_STATUS) message, the bitmask details the various arm/disarm states of all the trigger flags. Please note that the implementation of the auto-arm and auto-disarm conditions are developer-specific.
+## Pre-flight Check
 
-A list of the various flags can be found below:
+A parachute may support a pre-check of the flight termination chain that does not eject the parachute.
+While the pre-check is active, `PARACHUTE_TRIGGER_FLAGS_FTS_PRECHECKING` is set in `arm_status`.
+A trigger from any source then runs the normal sequence up to and including the motor stop, and `deployment_status` reports `PARACHUTE_DEPLOY_REASON_FTS_PRECHECKING`.
 
-| Bit| Value  | Parameter                                      | Description                                                                                                            |
-|----|--------|------------------------------------------------|------------------------------------------------------------------------------------------------------------------------|
-| 0  | 1      | `PARACHUTE_TRIGGER_FLAGS_MANUAL`              | Manual trigger (ground based control via parachute-specific RF channel)                                                |
-| 1  | 2      | `PARACHUTE_TRIGGER_FLAGS_ATS`                 | Automatic trigger system (ATS)                                                                                         |
-| 2  | 4      | `PARACHUTE_TRIGGER_FLAGS_FC`                  | Flight controller trigger (e.g. MAVLink from FC, PWM, DroneCan, RC Control)                                            |
-| 3  | 8      | `PARACHUTE_TRIGGER_FLAGS_OFFBOARD`            | Offboard computer trigger (via MAVLink)                                                                                |
-| 4  | 16     | `PARACHUTE_TRIGGER_FLAGS_GEOFENCE`            | Geofence trigger (by parachute). Parachute uses MAVLink mission protocol to fetch geofence.                            |
-| 5  | 32     | `PARACHUTE_TRIGGER_FLAGS_FTS_PRECHECKING`     | FTS (flight termination system) pre-checking protocol trigger                                                          |
-| 6  | 64     | `PARACHUTE_TRIGGER_FLAGS_ATS_AUTO_ARM`        | Auto-arming of parachute automatic trigger system (ATS). This allows a parachute to enable ATS after reaching a desired altitude. |
-| 7  | 128    | `PARACHUTE_TRIGGER_FLAGS_ATS_AUTO_DISARM`     | Auto-disarming of parachute automatic trigger system (ATS). This allows a parachute to disable ATS after detecting that it is below a desired altitude. |
+Before arming, a flight controller or ground station should check that:
 
+- the parachute heartbeat is present and reports a healthy state,
+- `error_status` is zero, or contains only errors that the operator accepts,
+- the expected sources are set in `arm_status`,
+- `deployment_status` is `PARACHUTE_DEPLOY_REASON_NONE`.
+
+## Geofence
+
+A parachute that supports the `GEOFENCE` source obtains the geofence from the vehicle using the [Mission Protocol](../services/mission.md).
+It should fetch the geofence on startup and [monitor for changes](../services/mission.md#detecting-plan-changes).
+`GEOFENCE_MISSION_SET` indicates that a geofence has been downloaded.
+
+## Errors
+
+`PARACHUTE_STATUS.error_status` is a bitmask of [PARACHUTE_ERROR_FLAGS](#PARACHUTE_ERROR_FLAGS).
+The flags identify what is wrong; how serious it is, is reported in `HEARTBEAT.system_status`.
+Manufacturer-specific detail should be sent as [STATUSTEXT](../messages/common.md#STATUSTEXT) or [events](../services/events.md).
 
 ## Test Script
 
-#### Description
+The directory [assets/services/parachute](https://github.com/mavlink/mavlink-devguide/tree/master/assets/services/parachute) contains a parachute emulator and a test suite, which can also be used to validate a parachute implementation:
 
-The test suite `test_parachute.py` runs a script to validate the emulator and can also be used to validate your own parachute module. The script `parachute.py` will emulate a standard parachute module that uses MAVLink v2 UDP connections.
+- `parachute.py` emulates a parachute component that communicates using MAVLink 2 over UDP.
+- `test_parachute.py` checks the heartbeat, the status message, enabling and disabling of automatic release, and commanded release from the autopilot and from an offboard component.
 
-#### Instructions
-1. Run parachute emulator `python3 parachute.py`
-2. Run test `MAVLINK20=1 python3 test_parachute.py` (or `MAVLINK20=1 python3 -m unittest -v test_parachute.py` for more verbosity)
-   
-To use the test suite on other parachute modules, set the relevant environment variables `MAVLINK_DIALECT`, `MAVLINK_UDPIN`, and `MAVLINK_UDPOUT`. The format is as follows: `MAVLINK20=1 MAVLINK_DIALECT=dialect MAVLINK_UDPIN=udpin MAVLINK_UDPOUT=udpout python3 test_parachute.py`
+Both use [Pymavlink](https://github.com/ArduPilot/pymavlink) with the `development` dialect.
+The dialect must include `PARACHUTE_STATUS`: if the installed Pymavlink is older than the message, [generate the Python dialect](../getting_started/generate_libraries.md) from the current `development.xml`.
+
+To run the tests against the emulator:
+
+1. Run the parachute emulator: `python3 parachute.py`
+2. Run the tests: `MAVLINK20=1 python3 test_parachute.py` (or `MAVLINK20=1 python3 -m unittest -v test_parachute.py` for more verbose output).
+
+To test another parachute, set the environment variables `MAVLINK_UDPIN` and `MAVLINK_UDPOUT` to the connections that the test should use.
+
+In addition to the messages and commands described above, the tests require that the parachute:
+
+- has its `FC` and `OFFBOARD` sources armed, and reports `GROUND_CLEARED`.
+- resets a latched deployment when it is rebooted using [MAV_CMD_PREFLIGHT_REBOOT_SHUTDOWN](../messages/common.md#MAV_CMD_PREFLIGHT_REBOOT_SHUTDOWN) (component action `REBOOT`), which the tests send before each test case.
+
+::: warning
+The tests release the parachute.
+Run them only against the emulator, or against a parachute that is in a state where a release is safe.
+:::

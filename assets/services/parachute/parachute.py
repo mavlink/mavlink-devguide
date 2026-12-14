@@ -4,7 +4,7 @@ import threading
 import time
 
 from pymavlink import mavutil
-from pymavlink.dialects.v20 import common as mavlink
+from pymavlink.dialects.v20 import development as mavlink
 
 
 class ParachuteMavlinkUDPConnection:
@@ -16,8 +16,13 @@ class ParachuteMavlinkUDPConnection:
         os.environ["MAVLINK20"] = "1"
         os.environ["MAVLINK_DIALECT"] = dialect
         # Setting up UDP connections
-        self.udpin = mavutil.mavlink_connection(udpin_conn, dialect)
-        self.udpout = mavutil.mavlink_connection(udpout_conn, dialect)
+        self.udpin = mavutil.mavlink_connection(udpin_conn, dialect=dialect)
+        self.udpout = mavutil.mavlink_connection(
+            udpout_conn,
+            dialect=dialect,
+            source_system=1,
+            source_component=mavlink.MAV_COMP_ID_PARACHUTE,
+        )
 
     def close(self):
         """Close UDP connections"""
@@ -50,15 +55,8 @@ class Parachute:
             hardware_version=hardware_version,
             serial_number=serial_number,
         )
-        self.status = mavlink.MAVLink_parachute_status_message(
-            time_boot_ms=0,
-            error_status=0,
-            arm_status=0,
-            deployment_status=mavlink.PARACHUTE_DEPLOYMENT_TRIGGER_NONE,
-            safety_status=mavlink.PARACHUTE_SAFETY_FLAGS_GROUND_CLEARED,
-            ats_arm_altitude=50,
-            parachute_packed_date=parachute_packed_date,
-        )
+        self.parachute_packed_date = parachute_packed_date
+        self.reset()
         # Start parachute MAVLink UDP connections
         self.mavlink_udp_connection = ParachuteMavlinkUDPConnection(
             udpin_conn="udpin:localhost:14540",
@@ -81,6 +79,19 @@ class Parachute:
         )
         parachute_status_thread.start()
         self.parachute_status_thread_event.set()
+
+    def reset(self) -> None:
+        """Set the status that the parachute has after a (re)boot"""
+        self.status = mavlink.MAVLink_parachute_status_message(
+            time_boot_ms=0,
+            error_status=0,
+            # Sources that can be commanded are armed. Automatic release (ATS) is disabled.
+            arm_status=mavlink.PARACHUTE_TRIGGER_FLAGS_FC | mavlink.PARACHUTE_TRIGGER_FLAGS_OFFBOARD,
+            deployment_status=mavlink.PARACHUTE_DEPLOY_REASON_NONE,
+            safety_status=mavlink.PARACHUTE_SAFETY_FLAGS_GROUND_CLEARED,
+            ats_arm_altitude=50,
+            parachute_packed_date=self.parachute_packed_date,
+        )
 
     def stream_heartbeat(self) -> None:
         """Stream parachute heartbeat at 1Hz"""
@@ -111,8 +122,8 @@ class Parachute:
             self.handle_command_request_message(msg)
         elif msg.command == mavlink.MAV_CMD_DO_PARACHUTE:
             self.handle_command_do_parachute(msg)
-        elif msg.command == mavlink.MAV_CMD_SET_PARACHUTE_ARM:
-            self.handle_command_set_parachute_arm(msg)
+        elif msg.command == mavlink.MAV_CMD_PREFLIGHT_REBOOT_SHUTDOWN:
+            self.handle_command_reboot(msg)
         else:
             self.mavlink_udp_connection.udpout.mav.command_ack_send(
                 msg.command, result=mavlink.MAV_RESULT_UNSUPPORTED
@@ -138,39 +149,52 @@ class Parachute:
     def handle_command_do_parachute(self, msg: mavlink.MAVLink_command_long_message) -> None:
         """Handle MAVLink do parachute command"""
         result = mavlink.MAV_RESULT_DENIED
-        if msg.param1 == mavlink.PARACHUTE_RELEASE:
-            if self.status.arm_status & mavlink.PARACHUTE_TRIGGER_FLAGS_FC:
-                if self.status.safety_status & mavlink.PARACHUTE_SAFETY_FLAGS_GROUND_CLEARED:
-                    result = mavlink.MAV_RESULT_ACCEPTED
-                    self.status.deployment_status = mavlink.PARACHUTE_DEPLOYMENT_TRIGGER_DRONE
-                else:
-                    result = mavlink.MAV_RESULT_TEMPORARILY_REJECTED
+        if msg.param1 == mavlink.PARACHUTE_ENABLE:
+            # Enable automatic release
+            self.status.arm_status |= mavlink.PARACHUTE_TRIGGER_FLAGS_ATS
+            result = mavlink.MAV_RESULT_ACCEPTED
+        elif msg.param1 == mavlink.PARACHUTE_DISABLE:
+            # Disable automatic release. Commanded and manual release are not affected.
+            self.status.arm_status &= ~mavlink.PARACHUTE_TRIGGER_FLAGS_ATS
+            result = mavlink.MAV_RESULT_ACCEPTED
+        elif msg.param1 == mavlink.PARACHUTE_RELEASE:
+            # A command from the autopilot component is attributed to the flight controller,
+            # a command from any other sender to the offboard source.
+            if msg.get_srcComponent() == mavlink.MAV_COMP_ID_AUTOPILOT1:
+                source = mavlink.PARACHUTE_TRIGGER_FLAGS_FC
+                reason = mavlink.PARACHUTE_DEPLOY_REASON_FC
             else:
+                source = mavlink.PARACHUTE_TRIGGER_FLAGS_OFFBOARD
+                reason = mavlink.PARACHUTE_DEPLOY_REASON_OFFBOARD
+            if self.status.deployment_status != mavlink.PARACHUTE_DEPLOY_REASON_NONE:
+                # Already triggered: the reason is latched and is not overwritten
+                result = mavlink.MAV_RESULT_ACCEPTED
+            elif not self.status.arm_status & source:
                 result = mavlink.MAV_RESULT_FAILED
+            elif not self.status.safety_status & mavlink.PARACHUTE_SAFETY_FLAGS_GROUND_CLEARED:
+                result = mavlink.MAV_RESULT_TEMPORARILY_REJECTED
+            else:
+                result = mavlink.MAV_RESULT_ACCEPTED
+                self.status.deployment_status = reason
         self.mavlink_udp_connection.udpout.mav.command_ack_send(msg.command, result=result)
 
-    def handle_command_set_parachute_arm(self, msg: mavlink.MAVLink_command_long_message) -> None:
-        """Handle MAVLink set parachute arm command"""
-        arm_flags = int(msg.param1)
-        bitmask = int(msg.param2)
-        valid_parachute_trigger_flags = ((mavlink.PARACHUTE_TRIGGER_FLAGS_ENUM_END - 1) << 1) - 1
-        if arm_flags & ~valid_parachute_trigger_flags or bitmask & ~valid_parachute_trigger_flags:
-            self.mavlink_udp_connection.udpout.mav.command_ack_send(
-                msg.command, result=mavlink.MAV_RESULT_DENIED
-            )
+    def handle_command_reboot(self, msg: mavlink.MAVLink_command_long_message) -> None:
+        """Handle MAVLink reboot command for this component. Resets the latched status."""
+        if msg.param3 == mavlink.REBOOT_SHUTDOWN_ACTION_REBOOT and msg.param4 in (
+            0,
+            mavlink.MAV_COMP_ID_PARACHUTE,
+        ):
+            self.reset()
+            result = mavlink.MAV_RESULT_ACCEPTED
         else:
-            new_arm_status = self.status.arm_status & ~bitmask
-            new_arm_status |= arm_flags & bitmask
-            self.status.arm_status = new_arm_status
-            self.mavlink_udp_connection.udpout.mav.command_ack_send(
-                msg.command, result=mavlink.MAV_RESULT_ACCEPTED
-            )
+            result = mavlink.MAV_RESULT_DENIED
+        self.mavlink_udp_connection.udpout.mav.command_ack_send(msg.command, result=result)
 
 
 if __name__ == "__main__":
     # Create parachute object and start listening for commands
     parachute = Parachute(
-        dialect="common",
+        dialect="development",
         time_manufacture_s=int(time.time()),
         vendor_name=b"Vendor",
         model_name=b"Model",
