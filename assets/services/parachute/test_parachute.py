@@ -18,7 +18,7 @@ class UnittestMavlinkUDPConnection:
         udpout = os.getenv("MAVLINK_UDPOUT", "udpout:localhost:14540")
         self.udpin = mavutil.mavlink_connection(udpin, dialect=dialect)
         self.udpout = mavutil.mavlink_connection(
-            udpout, dialect=dialect, source_component=source_component
+            udpout, dialect=dialect, source_system=1, source_component=source_component
         )
 
     def close(self):
@@ -161,12 +161,13 @@ class MavlinkEnableDisableParachuteTestCase(ParachuteMavlinkTestCaseBase):
         self.assertTrue(msg.arm_status & mavlink.PARACHUTE_TRIGGER_FLAGS_ATS)
 
     def test_disable(self):
-        """Test PARACHUTE_DISABLE disarms the ATS source and no other source"""
+        """Test PARACHUTE_DISABLE disarms the automatic sources and no other source"""
         self.do_parachute(mavlink.PARACHUTE_ENABLE)
         armed = self.request_parachute_status().arm_status
         self.do_parachute(mavlink.PARACHUTE_DISABLE)
         msg = self.request_parachute_status()
-        self.assertEqual(msg.arm_status, armed & ~mavlink.PARACHUTE_TRIGGER_FLAGS_ATS)
+        automatic = mavlink.PARACHUTE_TRIGGER_FLAGS_ATS | mavlink.PARACHUTE_TRIGGER_FLAGS_GEOFENCE
+        self.assertEqual(msg.arm_status, armed & ~automatic)
 
     def test_enable_does_not_deploy(self):
         """Test that enabling and disabling automatic release does not deploy the parachute"""

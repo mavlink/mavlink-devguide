@@ -20,7 +20,7 @@ class ParachuteMavlinkUDPConnection:
         self.udpout = mavutil.mavlink_connection(
             udpout_conn,
             dialect=dialect,
-            source_system=1,
+            source_system=Parachute.SYSTEM_ID,
             source_component=mavlink.MAV_COMP_ID_PARACHUTE,
         )
 
@@ -32,6 +32,8 @@ class ParachuteMavlinkUDPConnection:
 
 class Parachute:
     """Parachute class that uses MAVLink v2 UDP to broadcast heartbeat/status and handle commands"""
+
+    SYSTEM_ID = 1
 
     def __init__(
         self,
@@ -98,7 +100,11 @@ class Parachute:
         while True:
             self.heartbeat_thread_event.wait()
             self.mavlink_udp_connection.udpout.mav.heartbeat_send(
-                mavlink.MAV_TYPE_PARACHUTE, mavlink.MAV_AUTOPILOT_INVALID, 0, 0, 0
+                mavlink.MAV_TYPE_PARACHUTE,
+                mavlink.MAV_AUTOPILOT_INVALID,
+                0,
+                0,
+                mavlink.MAV_STATE_ACTIVE,
             )
             time.sleep(1)
 
@@ -150,17 +156,22 @@ class Parachute:
         """Handle MAVLink do parachute command"""
         result = mavlink.MAV_RESULT_DENIED
         if msg.param1 == mavlink.PARACHUTE_ENABLE:
-            # Enable automatic release
+            # Enable automatic release. The emulator has no geofence, so only the ATS is armed.
             self.status.arm_status |= mavlink.PARACHUTE_TRIGGER_FLAGS_ATS
             result = mavlink.MAV_RESULT_ACCEPTED
         elif msg.param1 == mavlink.PARACHUTE_DISABLE:
             # Disable automatic release. Commanded and manual release are not affected.
-            self.status.arm_status &= ~mavlink.PARACHUTE_TRIGGER_FLAGS_ATS
+            self.status.arm_status &= ~(
+                mavlink.PARACHUTE_TRIGGER_FLAGS_ATS | mavlink.PARACHUTE_TRIGGER_FLAGS_GEOFENCE
+            )
             result = mavlink.MAV_RESULT_ACCEPTED
         elif msg.param1 == mavlink.PARACHUTE_RELEASE:
-            # A command from the autopilot component is attributed to the flight controller,
-            # a command from any other sender to the offboard source.
-            if msg.get_srcComponent() == mavlink.MAV_COMP_ID_AUTOPILOT1:
+            # A command from the autopilot component of the own system is attributed to the flight
+            # controller, a command from any other sender to the offboard source.
+            if (
+                msg.get_srcSystem() == self.SYSTEM_ID
+                and msg.get_srcComponent() == mavlink.MAV_COMP_ID_AUTOPILOT1
+            ):
                 source = mavlink.PARACHUTE_TRIGGER_FLAGS_FC
                 reason = mavlink.PARACHUTE_DEPLOY_REASON_FC
             else:
