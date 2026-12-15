@@ -5469,7 +5469,7 @@ Value | Name | Description
 
 ### MAV_ARM_AUTH_DENIED_REASON {#MAV_ARM_AUTH_DENIED_REASON}
 
-Reasons for denying an authorization request made with [MAV_CMD_ARM_AUTHORIZATION_REQUEST](#MAV_CMD_ARM_AUTHORIZATION_REQUEST). If the [COMMAND_ACK](#COMMAND_ACK) result is [MAV_RESULT_DENIED](#MAV_RESULT_DENIED), this is used to set the reason in the result_param2 field.
+Reasons for denying an authorization request made with [MAV_CMD_ARM_AUTHORIZATION_REQUEST](#MAV_CMD_ARM_AUTHORIZATION_REQUEST). If the [COMMAND_ACK](#COMMAND_ACK) result is [MAV_RESULT_DENIED](#MAV_RESULT_DENIED) or [MAV_RESULT_TEMPORARILY_REJECTED](#MAV_RESULT_TEMPORARILY_REJECTED), the reason is set in the [COMMAND_ACK](#COMMAND_ACK).progress field.
 
 Value | Name | Description
 --- | --- | ---
@@ -8917,8 +8917,8 @@ Param (Label) | Description | Values
 
 Request authorization to arm the vehicle to a external entity, the arm authorizer is responsible to request all data that is needs from the vehicle before authorize or deny the request.
 
-If approved the [COMMAND_ACK](#COMMAND_ACK) message progress field should be set with period of time that this authorization is valid in seconds.
-If the authorization is denied [COMMAND_ACK](#COMMAND_ACK).result_param2 should be set with one of the reasons in [MAV_ARM_AUTH_DENIED_REASON](#MAV_ARM_AUTH_DENIED_REASON).
+If approved ([MAV_RESULT_ACCEPTED](#MAV_RESULT_ACCEPTED)), [COMMAND_ACK](#COMMAND_ACK).result_param2 is set to the time in seconds for which the authorization is valid.
+If denied or temporarily rejected ([MAV_RESULT_DENIED](#MAV_RESULT_DENIED), [MAV_RESULT_TEMPORARILY_REJECTED](#MAV_RESULT_TEMPORARILY_REJECTED)), [COMMAND_ACK](#COMMAND_ACK).progress is set to a [MAV_ARM_AUTH_DENIED_REASON](#MAV_ARM_AUTH_DENIED_REASON), and [COMMAND_ACK](#COMMAND_ACK).result_param2 may contain additional information (such as the index of the waypoint that caused denial with [MAV_ARM_AUTH_DENIED_REASON_INVALID_WAYPOINT](#MAV_ARM_AUTH_DENIED_REASON_INVALID_WAYPOINT)).
 
 Param (Label) | Description | Values
 --- | --- | ---
