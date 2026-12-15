@@ -322,13 +322,13 @@ temperature | `int16_t` | | | Raw Temperature measurement (raw)
 
 ### SCALED_PRESSURE (29) {#SCALED_PRESSURE}
 
-The pressure readings for the typical setup of one absolute and differential pressure sensor. The units are as specified in each field.
+Pressure readings for a setup consisting of one absolute and one differential pressure sensor. Pressure values are 0 if not supplied.
 
 Field Name | Type | Units | Values | Description
 --- | --- | --- | --- | ---
 time_boot_ms | `uint32_t` | ms | | Timestamp (time since system boot). 
-press_abs | `float` | hPa | | Absolute pressure 
-press_diff | `float` | hPa | | Differential pressure 1 
+press_abs | `float` | hPa | invalid:0 | Absolute pressure 
+press_diff | `float` | hPa | invalid:0 | Differential pressure 
 temperature | `int16_t` | cdegC | | Absolute pressure temperature 
 <span class='ext'>temperature_press_diff</span> <a href='#mav2_extension_field'>++</a> | `int16_t` | cdegC | invalid:0 | Differential pressure temperature (0, if not available). Report values of 0 (or 1) as 1 cdegC. 
 
@@ -1855,13 +1855,13 @@ loaded | `uint16_t` | | Number of 4x4 terrain blocks in memory
 
 ### SCALED_PRESSURE2 (137) {#SCALED_PRESSURE2}
 
-Barometer readings for 2nd barometer
+Pressure readings for a second setup, consisting of one absolute and one differential pressure sensor. Pressure values are 0 if not supplied.
 
 Field Name | Type | Units | Values | Description
 --- | --- | --- | --- | ---
 time_boot_ms | `uint32_t` | ms | | Timestamp (time since system boot). 
-press_abs | `float` | hPa | | Absolute pressure 
-press_diff | `float` | hPa | | Differential pressure 
+press_abs | `float` | hPa | invalid:0 | Absolute pressure 
+press_diff | `float` | hPa | invalid:0 | Differential pressure 
 temperature | `int16_t` | cdegC | | Absolute pressure temperature 
 <span class='ext'>temperature_press_diff</span> <a href='#mav2_extension_field'>++</a> | `int16_t` | cdegC | invalid:0 | Differential pressure temperature (0, if not available). Report values of 0 (or 1) as 1 cdegC. 
 
@@ -1934,13 +1934,13 @@ storage | `uint8_t[120]` | The storage path the autopilot wants the URI to be st
 
 ### SCALED_PRESSURE3 (143) {#SCALED_PRESSURE3}
 
-Barometer readings for 3rd barometer
+Pressure readings for a third setup, consisting of one absolute and one differential pressure sensor. Pressure values are 0 if not supplied.
 
 Field Name | Type | Units | Values | Description
 --- | --- | --- | --- | ---
 time_boot_ms | `uint32_t` | ms | | Timestamp (time since system boot). 
-press_abs | `float` | hPa | | Absolute pressure 
-press_diff | `float` | hPa | | Differential pressure 
+press_abs | `float` | hPa | invalid:0 | Absolute pressure 
+press_diff | `float` | hPa | invalid:0 | Differential pressure 
 temperature | `int16_t` | cdegC | | Absolute pressure temperature 
 <span class='ext'>temperature_press_diff</span> <a href='#mav2_extension_field'>++</a> | `int16_t` | cdegC | invalid:0 | Differential pressure temperature (0, if not available). Report values of 0 (or 1) as 1 cdegC. 
 
