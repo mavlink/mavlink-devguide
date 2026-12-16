@@ -37,7 +37,7 @@ span.warning {
 Type | Defined | Included
 --- | --- | ---
 [Messages](#messages) | 15 | 235
-[Enums](#enumerated-types) | 18 | 159
+[Enums](#enumerated-types) | 16 | 159
 [Commands](#mav_commands) | 9 | 171
 
 The following sections list all entities in the dialect (both included and defined in this file).
@@ -199,43 +199,55 @@ status_flags | `uint64_t` | | [EFI_PERFORMANCE_STATUS_FLAGS](#EFI_PERFORMANCE_ST
 
 <span class="warning">**WORK IN PROGRESS**: Do not use in stable production environments (it may change).</span>
 
-Current motion information from sensors on a target
+Position and motion of a target as determined from sensors on the target.
+
+Sent by the target, or a system acting for it, to vehicles that track, follow or land on it.
+Complements [FOLLOW_TARGET](#FOLLOW_TARGET), adding a target id and velocity and acceleration uncertainty for fusion in the receiver's target estimator.
+Fields that are not measured are set to their invalid value.
 
 Field Name | Type | Units | Values | Description
 --- | --- | --- | --- | ---
-timestamp | `uint64_t` | us | | Timestamp (UNIX epoch time). 
-id | `uint8_t` | | | The ID of the target if multiple targets are present 
-sensor_capabilities | `uint8_t` | | [TARGET_ABSOLUTE_SENSOR_CAPABILITY_FLAGS](#TARGET_ABSOLUTE_SENSOR_CAPABILITY_FLAGS) | Bitmap to indicate the sensor's reporting capabilities 
-lat | `int32_t` | degE7 | | Target's latitude (WGS84) 
-lon | `int32_t` | degE7 | | Target's longitude (WGS84) 
-alt | `float` | m | | Target's altitude (AMSL) 
-vel | `float[3]` | m/s | invalid:[0] | Target's velocity in its body frame 
-acc | `float[3]` | m/s/s | invalid:[0] | Linear target's acceleration in its body frame 
-q_target | `float[4]` | | invalid:[0] | Quaternion of the target's orientation from its body frame to the vehicle's NED frame. 
-rates | `float[3]` | rad/s | invalid:[0] | Target's roll, pitch and yaw rates 
-position_std | `float[2]` | m | | Standard deviation of horizontal (eph) and vertical (epv) position errors 
-vel_std | `float[3]` | m/s | | Standard deviation of the target's velocity in its body frame 
-acc_std | `float[3]` | m/s/s | | Standard deviation of the target's acceleration in its body frame 
+time_usec | `uint64_t` | us | | Timestamp (UNIX Epoch time or time since system boot). The receiving end can infer timestamp format (since 1.1.1970 or since system boot) by checking for the magnitude of the number. 
+id | `uint8_t` | | | Target ID, unique within the sender (system and component). 0 if the sender only has one target. The receiver decides which [TARGET_ABSOLUTE](#TARGET_ABSOLUTE) and [TARGET_RELATIVE](#TARGET_RELATIVE) streams describe the same target.<br>[Instance field]: Uniquely identifies a device/subcomponent within a single source/target MAVLink component. 
+frame | `uint8_t` | | [MAV_FRAME](#MAV_FRAME) | Frame of alt. Valid options are: [MAV_FRAME_GLOBAL](#MAV_FRAME_GLOBAL) = 0 (AMSL), [MAV_FRAME_GLOBAL_RELATIVE_ALT](#MAV_FRAME_GLOBAL_RELATIVE_ALT) = 3 (relative to the home position; the sender and receiver must share a home position), [MAV_FRAME_GLOBAL_TERRAIN_ALT](#MAV_FRAME_GLOBAL_TERRAIN_ALT) = 10 (relative to the terrain under the target). 
+lat | `int32_t` | degE7 | invalid:INT32_MAX | Target's latitude (WGS84). INT32_MAX if unknown. 
+lon | `int32_t` | degE7 | invalid:INT32_MAX | Target's longitude (WGS84). INT32_MAX if unknown. 
+alt | `float` | m | invalid:NaN | Target's altitude (AMSL, relative to home or relative to terrain, depending on frame). NaN if unknown. 
+vel | `float[3]` | m/s | invalid:[NaN] | Target's velocity in [MAV_FRAME_LOCAL_NED](#MAV_FRAME_LOCAL_NED). NaN for unknown components. 
+acc | `float[3]` | m/s/s | invalid:[NaN] | Target's linear acceleration in [MAV_FRAME_LOCAL_NED](#MAV_FRAME_LOCAL_NED). NaN for unknown components. 
+q_target | `float[4]` | | invalid:[0] | Target's orientation as a quaternion rotating from the target's body frame (FRD) to [MAV_FRAME_LOCAL_NED](#MAV_FRAME_LOCAL_NED) (w, x, y, z order, zero-rotation is 1, 0, 0, 0). Set to [0, 0, 0, 0] if unknown. 
+rates | `float[3]` | rad/s | invalid:[NaN] | Target's angular rates (roll, pitch, yaw) in the target's body frame (FRD). NaN for unknown components. 
+position_std | `float[2]` | m | invalid:[NaN] | Standard deviation of horizontal (eph) and vertical (epv) position errors. NaN if unknown. 
+vel_std | `float[3]` | m/s | invalid:[NaN] | Standard deviation of the target's velocity, in the same frame as vel. NaN if unknown. 
+acc_std | `float[3]` | m/s/s | invalid:[NaN] | Standard deviation of the target's acceleration, in the same frame as acc. NaN if unknown. 
 
 
 ### TARGET_RELATIVE (511) — [WIP] {#TARGET_RELATIVE}
 
 <span class="warning">**WORK IN PROGRESS**: Do not use in stable production environments (it may change).</span>
 
-The location of a target measured by MAV's onboard sensors.
+Position, velocity and orientation of a target, as measured by the vehicle's onboard sensors.
+
+Sent by the onboard sensor or vision pipeline (e.g. a companion computer) to the autopilot, one message per observation.
+Complements [LANDING_TARGET](#LANDING_TARGET), adding the relative velocity, the uncertainties and the sensor orientation (q_sensor) for fusion in the autopilot's target estimator.
+Sensors that report only angles to the target should use [LANDING_TARGET](#LANDING_TARGET).
+The fields x, y, z, vel, q_target, position_std and vel_std are expressed in the observation frame: the sensor frame if q_sensor is set, otherwise the frame given by frame.
+The sender must correct for the sensor's mounting position (lever arm) on the vehicle: the receiver applies no translation, only the rotation from q_sensor or frame.
 
 Field Name | Type | Units | Values | Description
 --- | --- | --- | --- | ---
-timestamp | `uint64_t` | us | | Timestamp (UNIX epoch time) 
-id | `uint8_t` | | | The ID of the target if multiple targets are present<br>[Instance field]: Uniquely identifies a device/subcomponent within a single source/target MAVLink component. 
-frame | `uint8_t` | | [TARGET_OBS_FRAME](#TARGET_OBS_FRAME) | Coordinate frame used for following fields. 
-x | `float` | m | | X Position of the target in [TARGET_OBS_FRAME](#TARGET_OBS_FRAME) 
-y | `float` | m | | Y Position of the target in [TARGET_OBS_FRAME](#TARGET_OBS_FRAME) 
-z | `float` | m | | Z Position of the target in [TARGET_OBS_FRAME](#TARGET_OBS_FRAME) 
-pos_std | `float[3]` | m | | Standard deviation of the target's position in [TARGET_OBS_FRAME](#TARGET_OBS_FRAME) 
-yaw_std | `float` | rad | | Standard deviation of the target's orientation in [TARGET_OBS_FRAME](#TARGET_OBS_FRAME) 
-q_target | `float[4]` | | | Quaternion of the target's orientation from the target's frame to the [TARGET_OBS_FRAME](#TARGET_OBS_FRAME) (w, x, y, z order, zero-rotation is 1, 0, 0, 0) 
-q_sensor | `float[4]` | | | Quaternion of the sensor's orientation from [TARGET_OBS_FRAME](#TARGET_OBS_FRAME) to vehicle-carried NED. (Ignored if set to (0,0,0,0)) (w, x, y, z order, zero-rotation is 1, 0, 0, 0) 
+time_usec | `uint64_t` | us | | Timestamp (UNIX Epoch time or time since system boot). The receiving end can infer timestamp format (since 1.1.1970 or since system boot) by checking for the magnitude of the number. 
+id | `uint8_t` | | | Target ID, unique within the sender (system and component). 0 if the sender only has one target. The receiver decides which [TARGET_ABSOLUTE](#TARGET_ABSOLUTE) and [TARGET_RELATIVE](#TARGET_RELATIVE) streams describe the same target.<br>[Instance field]: Uniquely identifies a device/subcomponent within a single source/target MAVLink component. 
+frame | `uint8_t` | | [MAV_FRAME](#MAV_FRAME) | Observation frame, used when q_sensor is [0, 0, 0, 0]. Valid options are: [MAV_FRAME_LOCAL_NED](#MAV_FRAME_LOCAL_NED) = 1, [MAV_FRAME_LOCAL_OFFSET_NED](#MAV_FRAME_LOCAL_OFFSET_NED) = 7, [MAV_FRAME_BODY_FRD](#MAV_FRAME_BODY_FRD) = 12. If q_sensor is set, the observation frame is the sensor frame and this field is ignored: send 0 (meaning "not used" in this context). 
+x | `float` | m | | X Position of the target in the observation frame 
+y | `float` | m | | Y Position of the target in the observation frame 
+z | `float` | m | | Z Position of the target in the observation frame 
+position_std | `float[3]` | m | invalid:[NaN] | Standard deviation of the target's position (x, y, z) in the observation frame. NaN if unknown. 
+vel | `float[3]` | m/s | invalid:[NaN] | Target's velocity minus the vehicle's velocity, both relative to the earth, rotated into the observation frame. When that frame rotates ([MAV_FRAME_BODY_FRD](#MAV_FRAME_BODY_FRD) or the sensor frame), this is not the rate of change of x, y, z. Relative also when frame is [MAV_FRAME_LOCAL_NED](#MAV_FRAME_LOCAL_NED). NaN for unknown components. 
+vel_std | `float[3]` | m/s | invalid:[NaN] | Standard deviation of the target's relative velocity (vel) in the observation frame. NaN if unknown. 
+yaw_std | `float` | rad | invalid:NaN | Standard deviation of the yaw of q_target after rotation to NED (the target's heading). NaN if unknown. 
+q_target | `float[4]` | | invalid:[0] | Target's orientation as a quaternion rotating from the target's body frame (FRD) to the observation frame (w, x, y, z order, zero-rotation is 1, 0, 0, 0). Set to [0, 0, 0, 0] if unknown. 
+q_sensor | `float[4]` | | invalid:[0] | Sensor's orientation as a quaternion rotating from the sensor frame to [MAV_FRAME_LOCAL_OFFSET_NED](#MAV_FRAME_LOCAL_OFFSET_NED) (w, x, y, z order, zero-rotation is 1, 0, 0, 0). Set to [0, 0, 0, 0] if not used (frame then applies). 
 type | `uint8_t` | | [LANDING_TARGET_TYPE](#LANDING_TARGET_TYPE) | Type of target 
 
 
@@ -413,33 +425,6 @@ Value | Name | Description
 --- | --- | ---
 <a id='GCS_CONTROL_STATUS_FLAGS_SYSTEM_MANAGER'></a>1 | [GCS_CONTROL_STATUS_FLAGS_SYSTEM_MANAGER](#GCS_CONTROL_STATUS_FLAGS_SYSTEM_MANAGER) | If set, this [CONTROL_STATUS](#CONTROL_STATUS) publishes the controlling GCS(s) of the whole system.<br>If unset, the [CONTROL_STATUS](#CONTROL_STATUS) indicates the controlling GCS(s) for just the component emitting the message.<br>Note that to request control of the system a GCS should send [MAV_CMD_REQUEST_OPERATOR_CONTROL](#MAV_CMD_REQUEST_OPERATOR_CONTROL) to the component emitting [CONTROL_STATUS](#CONTROL_STATUS) with this flag set. 
 <a id='GCS_CONTROL_STATUS_FLAGS_TAKEOVER_ALLOWED'></a>2 | [GCS_CONTROL_STATUS_FLAGS_TAKEOVER_ALLOWED](#GCS_CONTROL_STATUS_FLAGS_TAKEOVER_ALLOWED) | Takeover allowed (requests for control will be granted). If not set requests for control will be rejected, but the controlling GCS will be notified (and may release control or allow takeover). 
-
-### TARGET_ABSOLUTE_SENSOR_CAPABILITY_FLAGS — [WIP] {#TARGET_ABSOLUTE_SENSOR_CAPABILITY_FLAGS}
-
-<span class="warning">**WORK IN PROGRESS**: Do not use in stable production environments (it may change).</span>
-
-(Bitmask) These flags indicate the sensor reporting capabilities for [TARGET_ABSOLUTE](#TARGET_ABSOLUTE).
-
-Value | Name | Description
---- | --- | ---
-<a id='TARGET_ABSOLUTE_SENSOR_CAPABILITY_POSITION'></a>1 | [TARGET_ABSOLUTE_SENSOR_CAPABILITY_POSITION](#TARGET_ABSOLUTE_SENSOR_CAPABILITY_POSITION) |  
-<a id='TARGET_ABSOLUTE_SENSOR_CAPABILITY_VELOCITY'></a>2 | [TARGET_ABSOLUTE_SENSOR_CAPABILITY_VELOCITY](#TARGET_ABSOLUTE_SENSOR_CAPABILITY_VELOCITY) |  
-<a id='TARGET_ABSOLUTE_SENSOR_CAPABILITY_ACCELERATION'></a>4 | [TARGET_ABSOLUTE_SENSOR_CAPABILITY_ACCELERATION](#TARGET_ABSOLUTE_SENSOR_CAPABILITY_ACCELERATION) |  
-<a id='TARGET_ABSOLUTE_SENSOR_CAPABILITY_ATTITUDE'></a>8 | [TARGET_ABSOLUTE_SENSOR_CAPABILITY_ATTITUDE](#TARGET_ABSOLUTE_SENSOR_CAPABILITY_ATTITUDE) |  
-<a id='TARGET_ABSOLUTE_SENSOR_CAPABILITY_RATES'></a>16 | [TARGET_ABSOLUTE_SENSOR_CAPABILITY_RATES](#TARGET_ABSOLUTE_SENSOR_CAPABILITY_RATES) |  
-
-### TARGET_OBS_FRAME — [WIP] {#TARGET_OBS_FRAME}
-
-<span class="warning">**WORK IN PROGRESS**: Do not use in stable production environments (it may change).</span>
-
-The frame of a target observation from an onboard sensor.
-
-Value | Name | Description
---- | --- | ---
-<a id='TARGET_OBS_FRAME_LOCAL_NED'></a>0 | [TARGET_OBS_FRAME_LOCAL_NED](#TARGET_OBS_FRAME_LOCAL_NED) | NED local tangent frame (x: North, y: East, z: Down) with origin fixed relative to earth. 
-<a id='TARGET_OBS_FRAME_BODY_FRD'></a>1 | [TARGET_OBS_FRAME_BODY_FRD](#TARGET_OBS_FRAME_BODY_FRD) | FRD local frame aligned to the vehicle's attitude (x: Forward, y: Right, z: Down) with an origin that travels with vehicle. 
-<a id='TARGET_OBS_FRAME_LOCAL_OFFSET_NED'></a>2 | [TARGET_OBS_FRAME_LOCAL_OFFSET_NED](#TARGET_OBS_FRAME_LOCAL_OFFSET_NED) | NED local tangent frame (x: North, y: East, z: Down) with an origin that travels with vehicle. 
-<a id='TARGET_OBS_FRAME_OTHER'></a>3 | [TARGET_OBS_FRAME_OTHER](#TARGET_OBS_FRAME_OTHER) | Other sensor frame for target observations neither in local NED nor in body FRD. 
 
 ### GPS_SYSTEM_ERROR_FLAGS — [WIP] {#GPS_SYSTEM_ERROR_FLAGS}
 
