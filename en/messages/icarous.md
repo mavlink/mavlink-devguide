@@ -48,7 +48,7 @@ ICAROUS heartbeat
 
 Field Name | Type | Values | Description
 --- | --- | --- | ---
-status | `uint8_t` | [ICAROUS_FMS_STATE](#ICAROUS_FMS_STATE) | See the [FMS_STATE](#FMS_STATE) enum. 
+status | `uint8_t` | [ICAROUS_FMS_STATE](#ICAROUS_FMS_STATE) | See the FMS_STATE enum. 
 
 
 ### ICAROUS_KINEMATIC_BANDS (42001) {#ICAROUS_KINEMATIC_BANDS}
@@ -58,19 +58,19 @@ Kinematic multi bands (track) output from Daidalus
 Field Name | Type | Units | Values | Description
 --- | --- | --- | --- | ---
 numBands | `int8_t` | | | Number of track bands 
-type1 | `uint8_t` | | [ICAROUS_TRACK_BAND_TYPES](#ICAROUS_TRACK_BAND_TYPES) | See the [TRACK_BAND_TYPES](#TRACK_BAND_TYPES) enum. 
+type1 | `uint8_t` | | [ICAROUS_TRACK_BAND_TYPES](#ICAROUS_TRACK_BAND_TYPES) | See the TRACK_BAND_TYPES enum. 
 min1 | `float` | deg | | min angle (degrees) 
 max1 | `float` | deg | | max angle (degrees) 
-type2 | `uint8_t` | | [ICAROUS_TRACK_BAND_TYPES](#ICAROUS_TRACK_BAND_TYPES) | See the [TRACK_BAND_TYPES](#TRACK_BAND_TYPES) enum. 
+type2 | `uint8_t` | | [ICAROUS_TRACK_BAND_TYPES](#ICAROUS_TRACK_BAND_TYPES) | See the TRACK_BAND_TYPES enum. 
 min2 | `float` | deg | | min angle (degrees) 
 max2 | `float` | deg | | max angle (degrees) 
-type3 | `uint8_t` | | [ICAROUS_TRACK_BAND_TYPES](#ICAROUS_TRACK_BAND_TYPES) | See the [TRACK_BAND_TYPES](#TRACK_BAND_TYPES) enum. 
+type3 | `uint8_t` | | [ICAROUS_TRACK_BAND_TYPES](#ICAROUS_TRACK_BAND_TYPES) | See the TRACK_BAND_TYPES enum. 
 min3 | `float` | deg | | min angle (degrees) 
 max3 | `float` | deg | | max angle (degrees) 
-type4 | `uint8_t` | | [ICAROUS_TRACK_BAND_TYPES](#ICAROUS_TRACK_BAND_TYPES) | See the [TRACK_BAND_TYPES](#TRACK_BAND_TYPES) enum. 
+type4 | `uint8_t` | | [ICAROUS_TRACK_BAND_TYPES](#ICAROUS_TRACK_BAND_TYPES) | See the TRACK_BAND_TYPES enum. 
 min4 | `float` | deg | | min angle (degrees) 
 max4 | `float` | deg | | max angle (degrees) 
-type5 | `uint8_t` | | [ICAROUS_TRACK_BAND_TYPES](#ICAROUS_TRACK_BAND_TYPES) | See the [TRACK_BAND_TYPES](#TRACK_BAND_TYPES) enum. 
+type5 | `uint8_t` | | [ICAROUS_TRACK_BAND_TYPES](#ICAROUS_TRACK_BAND_TYPES) | See the TRACK_BAND_TYPES enum. 
 min5 | `float` | deg | | min angle (degrees) 
 max5 | `float` | deg | | max angle (degrees) 
 

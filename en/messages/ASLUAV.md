@@ -52,7 +52,7 @@ utc_time | `uint32_t` | | UTC time, seconds elapsed since 01.01.1970
 vehicle_timestamp | `uint64_t` | | Microseconds elapsed since vehicle boot 
 target_system | `uint8_t` | | System ID 
 target_component | `uint8_t` | | Component ID 
-frame | `uint8_t` | [MAV_FRAME](#MAV_FRAME) | The coordinate system of the COMMAND, as defined by [MAV_FRAME](#MAV_FRAME) enum 
+frame | `uint8_t` | [MAV_FRAME](common.md#MAV_FRAME) | The coordinate system of the COMMAND, as defined by [MAV_FRAME](common.md#MAV_FRAME) enum 
 command | `uint16_t` | [MAV_CMD](#mav_commands) | The scheduled action for the mission item, as defined by [MAV_CMD](#mav_commands) enum 
 current | `uint8_t` | | false:0, true:1 
 autocontinue | `uint8_t` | | autocontinue to next wp 
@@ -392,8 +392,8 @@ Param (Label) | Description
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](common.md#COMMAND_INT)/[MISSION_ITEM_INT](common.md#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](common.md#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](common.md#COMMAND_INT)/[MISSION_ITEM_INT](common.md#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](common.md#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 
 
@@ -407,8 +407,8 @@ Param (Label) | Description
 2 | VISensor power cycle 
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](common.md#COMMAND_INT)/[MISSION_ITEM_INT](common.md#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](common.md#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](common.md#COMMAND_INT)/[MISSION_ITEM_INT](common.md#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](common.md#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 
 

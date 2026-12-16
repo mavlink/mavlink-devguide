@@ -50,7 +50,7 @@ Field Name | Type | Units | Values | Description
 --- | --- | --- | --- | ---
 ICAO | `uint32_t` | | | Vehicle address (24 bit) 
 callsign | `char[9]` | | | Vehicle identifier (8 characters, null terminated, valid characters are A-Z, 0-9, " " only) 
-emitterType | `uint8_t` | | [ADSB_EMITTER_TYPE](#ADSB_EMITTER_TYPE) | Transmitting vehicle type. See [ADSB_EMITTER_TYPE](#ADSB_EMITTER_TYPE) enum 
+emitterType | `uint8_t` | | [ADSB_EMITTER_TYPE](common.md#ADSB_EMITTER_TYPE) | Transmitting vehicle type. See [ADSB_EMITTER_TYPE](common.md#ADSB_EMITTER_TYPE) enum 
 aircraftSize | `uint8_t` | | [UAVIONIX_ADSB_OUT_CFG_AIRCRAFT_SIZE](#UAVIONIX_ADSB_OUT_CFG_AIRCRAFT_SIZE) | Aircraft length and width encoding (table 2-35 of DO-282B) 
 gpsOffsetLat | `uint8_t` | | [UAVIONIX_ADSB_OUT_CFG_GPS_OFFSET_LAT](#UAVIONIX_ADSB_OUT_CFG_GPS_OFFSET_LAT) | GPS antenna lateral offset (table 2-36 of DO-282B) 
 gpsOffsetLon | `uint8_t` | | [UAVIONIX_ADSB_OUT_CFG_GPS_OFFSET_LON](#UAVIONIX_ADSB_OUT_CFG_GPS_OFFSET_LON) | GPS antenna longitudinal offset from nose [if non-zero, take position (in meters) divide by 2 and add one] (table 2-37 DO-282B) 

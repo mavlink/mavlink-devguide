@@ -50,7 +50,7 @@ The following sections list all entities in the dialect (both included and defin
 
 <span class="warning">**WORK IN PROGRESS**: Do not use in stable production environments (it may change).</span>
 
-Addition to message [AUTOPILOT_STATE_FOR_GIMBAL_DEVICE](#AUTOPILOT_STATE_FOR_GIMBAL_DEVICE).
+Addition to message [AUTOPILOT_STATE_FOR_GIMBAL_DEVICE](common.md#AUTOPILOT_STATE_FOR_GIMBAL_DEVICE).
 
 Field Name | Type | Units | Values | Description
 --- | --- | --- | --- | ---
@@ -64,12 +64,12 @@ wind_correction_angle | `float` | rad | invalid:NaN | Correction angle due to wi
 
 ### STORM32_GIMBAL_MANAGER_INFORMATION (60010) {#STORM32_GIMBAL_MANAGER_INFORMATION}
 
-Information about a gimbal manager. This message should be requested by a ground station using [MAV_CMD_REQUEST_MESSAGE](#MAV_CMD_REQUEST_MESSAGE). It mirrors some fields of the [GIMBAL_DEVICE_INFORMATION](#GIMBAL_DEVICE_INFORMATION) message, but not all. If the additional information is desired, also [GIMBAL_DEVICE_INFORMATION](#GIMBAL_DEVICE_INFORMATION) should be requested.
+Information about a gimbal manager. This message should be requested by a ground station using [MAV_CMD_REQUEST_MESSAGE](common.md#MAV_CMD_REQUEST_MESSAGE). It mirrors some fields of the [GIMBAL_DEVICE_INFORMATION](common.md#GIMBAL_DEVICE_INFORMATION) message, but not all. If the additional information is desired, also [GIMBAL_DEVICE_INFORMATION](common.md#GIMBAL_DEVICE_INFORMATION) should be requested.
 
 Field Name | Type | Units | Values | Description
 --- | --- | --- | --- | ---
 gimbal_id | `uint8_t` | | | Gimbal ID (component ID or 1-6 for non-MAVLink gimbal) that this gimbal manager is responsible for.<br>[Instance field]: Uniquely identifies a device/subcomponent within a single source/target MAVLink component. 
-device_cap_flags | `uint32_t` | | [GIMBAL_DEVICE_CAP_FLAGS](#GIMBAL_DEVICE_CAP_FLAGS) | Gimbal device capability flags. Same flags as reported by [GIMBAL_DEVICE_INFORMATION](#GIMBAL_DEVICE_INFORMATION). The flag is only 16 bit wide, but stored in 32 bit, for backwards compatibility (high word is zero). 
+device_cap_flags | `uint32_t` | | [GIMBAL_DEVICE_CAP_FLAGS](common.md#GIMBAL_DEVICE_CAP_FLAGS) | Gimbal device capability flags. Same flags as reported by [GIMBAL_DEVICE_INFORMATION](common.md#GIMBAL_DEVICE_INFORMATION). The flag is only 16 bit wide, but stored in 32 bit, for backwards compatibility (high word is zero). 
 manager_cap_flags | `uint32_t` | | [MAV_STORM32_GIMBAL_MANAGER_CAP_FLAGS](#MAV_STORM32_GIMBAL_MANAGER_CAP_FLAGS) | Gimbal manager capability flags. 
 roll_min | `float` | rad | invalid:NaN | Hardware minimum roll angle (positive: roll to the right). NaN if unknown. 
 roll_max | `float` | rad | invalid:NaN | Hardware maximum roll angle (positive: roll to the right). NaN if unknown. 
@@ -87,7 +87,7 @@ Field Name | Type | Values | Description
 --- | --- | --- | ---
 gimbal_id | `uint8_t` | | Gimbal ID (component ID or 1-6 for non-MAVLink gimbal) that this gimbal manager is responsible for.<br>[Instance field]: Uniquely identifies a device/subcomponent within a single source/target MAVLink component. 
 supervisor | `uint8_t` | [MAV_STORM32_GIMBAL_MANAGER_CLIENT](#MAV_STORM32_GIMBAL_MANAGER_CLIENT) | Client who is currently supervisor (0 = none). 
-device_flags | `uint16_t` | [GIMBAL_DEVICE_FLAGS](#GIMBAL_DEVICE_FLAGS) | Gimbal device flags currently applied. Same flags as reported by [GIMBAL_DEVICE_ATTITUDE_STATUS](#GIMBAL_DEVICE_ATTITUDE_STATUS). 
+device_flags | `uint16_t` | [GIMBAL_DEVICE_FLAGS](common.md#GIMBAL_DEVICE_FLAGS) | Gimbal device flags currently applied. Same flags as reported by [GIMBAL_DEVICE_ATTITUDE_STATUS](common.md#GIMBAL_DEVICE_ATTITUDE_STATUS). 
 manager_flags | `uint16_t` | [MAV_STORM32_GIMBAL_MANAGER_FLAGS](#MAV_STORM32_GIMBAL_MANAGER_FLAGS) | Gimbal manager flags currently applied. 
 profile | `uint8_t` | [MAV_STORM32_GIMBAL_MANAGER_PROFILE](#MAV_STORM32_GIMBAL_MANAGER_PROFILE) | Profile currently applied (0 = default). 
 
@@ -102,7 +102,7 @@ target_system | `uint8_t` | | | System ID
 target_component | `uint8_t` | | | Component ID 
 gimbal_id | `uint8_t` | | | Gimbal ID of the gimbal manager to address (component ID or 1-6 for non-MAVLink gimbal, 0 for all gimbals). Send command multiple times for more than one but not all gimbals.<br>[Instance field]: Uniquely identifies a device/subcomponent within a single source/target MAVLink component. 
 client | `uint8_t` | | [MAV_STORM32_GIMBAL_MANAGER_CLIENT](#MAV_STORM32_GIMBAL_MANAGER_CLIENT) | Client which is contacting the gimbal manager (must be set). 
-device_flags | `uint16_t` | | invalid:UINT16_MAX [GIMBAL_DEVICE_FLAGS](#GIMBAL_DEVICE_FLAGS) | Gimbal device flags to be applied (UINT16_MAX to be ignored). Same flags as used in [GIMBAL_DEVICE_SET_ATTITUDE](#GIMBAL_DEVICE_SET_ATTITUDE). 
+device_flags | `uint16_t` | | invalid:UINT16_MAX [GIMBAL_DEVICE_FLAGS](common.md#GIMBAL_DEVICE_FLAGS) | Gimbal device flags to be applied (UINT16_MAX to be ignored). Same flags as used in [GIMBAL_DEVICE_SET_ATTITUDE](common.md#GIMBAL_DEVICE_SET_ATTITUDE). 
 manager_flags | `uint16_t` | | invalid:0 [MAV_STORM32_GIMBAL_MANAGER_FLAGS](#MAV_STORM32_GIMBAL_MANAGER_FLAGS) | Gimbal manager flags to be applied (0 to be ignored). 
 q | `float[4]` | | invalid:[NaN:] | Quaternion components, w, x, y, z (1 0 0 0 is the null-rotation). Set first element to NaN to be ignored. The frame is determined by the GIMBAL_DEVICE_FLAGS_YAW_IN_xxx_FRAME flags. 
 angular_velocity_x | `float` | rad/s | invalid:NaN | X component of angular velocity (positive: roll to the right). NaN to be ignored. 
@@ -120,7 +120,7 @@ target_system | `uint8_t` | | | System ID
 target_component | `uint8_t` | | | Component ID 
 gimbal_id | `uint8_t` | | | Gimbal ID of the gimbal manager to address (component ID or 1-6 for non-MAVLink gimbal, 0 for all gimbals). Send command multiple times for more than one but not all gimbals.<br>[Instance field]: Uniquely identifies a device/subcomponent within a single source/target MAVLink component. 
 client | `uint8_t` | | [MAV_STORM32_GIMBAL_MANAGER_CLIENT](#MAV_STORM32_GIMBAL_MANAGER_CLIENT) | Client which is contacting the gimbal manager (must be set). 
-device_flags | `uint16_t` | | invalid:UINT16_MAX [GIMBAL_DEVICE_FLAGS](#GIMBAL_DEVICE_FLAGS) | Gimbal device flags to be applied (UINT16_MAX to be ignored). Same flags as used in [GIMBAL_DEVICE_SET_ATTITUDE](#GIMBAL_DEVICE_SET_ATTITUDE). 
+device_flags | `uint16_t` | | invalid:UINT16_MAX [GIMBAL_DEVICE_FLAGS](common.md#GIMBAL_DEVICE_FLAGS) | Gimbal device flags to be applied (UINT16_MAX to be ignored). Same flags as used in [GIMBAL_DEVICE_SET_ATTITUDE](common.md#GIMBAL_DEVICE_SET_ATTITUDE). 
 manager_flags | `uint16_t` | | invalid:0 [MAV_STORM32_GIMBAL_MANAGER_FLAGS](#MAV_STORM32_GIMBAL_MANAGER_FLAGS) | Gimbal manager flags to be applied (0 to be ignored). 
 pitch | `float` | rad | invalid:NaN | Pitch/tilt angle (positive: tilt up). NaN to be ignored. 
 yaw | `float` | rad | invalid:NaN | Yaw/pan angle (positive: pan the right). NaN to be ignored. The frame is determined by the GIMBAL_DEVICE_FLAGS_YAW_IN_xxx_FRAME flags. 
@@ -184,9 +184,9 @@ packet_buf | `uint8_t[248]` | Parameters buffer. Contains a series of variable l
 Radio link statistics for a MAVLink RC receiver or transmitter and other links. Tx: ground-side device, Rx: vehicle-side device.
 
 The message is normally emitted in regular time intervals upon each actual or expected reception of an over-the-air data packet on the link.
-A MAVLink RC receiver should emit it shortly after it emits a [RADIO_RC_CHANNELS](#RADIO_RC_CHANNELS) message (if it is emitting that message).
+A MAVLink RC receiver should emit it shortly after it emits a [RADIO_RC_CHANNELS](common.md#RADIO_RC_CHANNELS) message (if it is emitting that message).
 Per default, rssi values are in MAVLink units: 0 represents weakest signal, 254 represents maximum signal, UINT8_MAX represents unknown.
-The [RADIO_LINK_STATS_FLAGS_RSSI_DBM](#RADIO_LINK_STATS_FLAGS_RSSI_DBM) flag is set if the rssi units are negative dBm: 1..254 correspond to -1..-254 dBm, 0 represents no reception, UINT8_MAX represents unknown.
+The RADIO_LINK_STATS_FLAGS_RSSI_DBM flag is set if the rssi units are negative dBm: 1..254 correspond to -1..-254 dBm, 0 represents no reception, UINT8_MAX represents unknown.
 The target_system field should normally be set to the system id of the system the link is connected to, typically the flight controller.
 The target_component field can normally be set to 0, so that all components of the system can receive the message.
 Note: The frequency fields are extensions to ensure that they are located at the end of the serialized payload and subject to MAVLink's trailing-zero trimming.
@@ -242,7 +242,7 @@ rx_receive_sensitivity | `uint8_t` | | invalid:0 | Receive sensitivity of Rx in 
 
 <span class="warning">**WORK IN PROGRESS**: Do not use in stable production environments (it may change).</span>
 
-Injected by a radio link endpoint into the MAVLink stream for purposes of flow control. Should be emitted only by components with component id [MAV_COMP_ID_TELEMETRY_RADIO](#MAV_COMP_ID_TELEMETRY_RADIO).
+Injected by a radio link endpoint into the MAVLink stream for purposes of flow control. Should be emitted only by components with component id [MAV_COMP_ID_TELEMETRY_RADIO](minimal.md#MAV_COMP_ID_TELEMETRY_RADIO).
 
 Field Name | Type | Units | Values | Description
 --- | --- | --- | --- | ---
@@ -276,7 +276,7 @@ Value | Name | Description
 
 ### MAV_STORM32_GIMBAL_MANAGER_FLAGS {#MAV_STORM32_GIMBAL_MANAGER_FLAGS}
 
-(Bitmask) Flags for gimbal manager operation. Used for setting and reporting, unless specified otherwise. If a setting has been accepted by the gimbal manager is reported in the STORM32_GIMBAL_MANAGER_STATUS message.
+(Bitmask) Flags for gimbal manager operation. Used for setting and reporting, unless specified otherwise. If a setting has been accepted by the gimbal manager is reported in the [STORM32_GIMBAL_MANAGER_STATUS](#STORM32_GIMBAL_MANAGER_STATUS) message.
 
 Value | Name | Description
 --- | --- | ---
@@ -340,11 +340,11 @@ Value | Name | Description
 
 ### MLRS_RADIO_LINK_STATS_FLAGS {#MLRS_RADIO_LINK_STATS_FLAGS}
 
-(Bitmask) [RADIO_LINK_STATS](#RADIO_LINK_STATS) flags (bitmask).
+(Bitmask) RADIO_LINK_STATS flags (bitmask).
 
-The [RX_RECEIVE](#RX_RECEIVE) and [TX_RECEIVE](#TX_RECEIVE) flags indicate from which antenna the received data are taken for processing.
+The RX_RECEIVE and TX_RECEIVE flags indicate from which antenna the received data are taken for processing.
 If a flag is set then the data received on antenna2 is processed, else the data received on antenna1 is used.
-The [RX_TRANSMIT](#RX_TRANSMIT) and [TX_TRANSMIT](#TX_TRANSMIT) flags specify which antenna are transmitting data.
+The RX_TRANSMIT and TX_TRANSMIT flags specify which antenna are transmitting data.
 Both antenna 1 and antenna 2 transmit flags can be set simultaneously, e.g., in case of dual-band or dual-frequency systems.
 If neither flag is set then antenna 1 should be assumed.
 
@@ -360,7 +360,7 @@ Value | Name | Description
 
 ### MLRS_RADIO_LINK_TYPE {#MLRS_RADIO_LINK_TYPE}
 
-[RADIO_LINK_TYPE](#RADIO_LINK_TYPE) enum.
+RADIO_LINK_TYPE enum.
 
 Value | Name | Description
 --- | --- | ---
@@ -384,7 +384,7 @@ Param (Label) | Description | Values | Units
 2 (Yaw angle) | Yaw/pan angle (positive: pan to the right). NaN to be ignored. The frame is determined by the GIMBAL_DEVICE_FLAGS_YAW_IN_xxx_FRAME flags. | min: -180 max: 180 | deg 
 3 (Pitch rate) | Pitch/tilt rate (positive: tilt up). NaN to be ignored. |   | deg/s 
 4 (Yaw rate) | Yaw/pan rate (positive: pan to the right). NaN to be ignored. The frame is determined by the GIMBAL_DEVICE_FLAGS_YAW_IN_xxx_FRAME flags. |   | deg/s 
-5 (Gimbal device flags) | Gimbal device flags to be applied. | [GIMBAL_DEVICE_FLAGS](#GIMBAL_DEVICE_FLAGS) |   
+5 (Gimbal device flags) | Gimbal device flags to be applied. | [GIMBAL_DEVICE_FLAGS](common.md#GIMBAL_DEVICE_FLAGS) |   
 6 (Gimbal manager flags) | Gimbal manager flags to be applied. | [MAV_STORM32_GIMBAL_MANAGER_FLAGS](#MAV_STORM32_GIMBAL_MANAGER_FLAGS) |   
 7 (Gimbal ID and client) | Gimbal ID of the gimbal manager to address (component ID or 1-6 for non-MAVLink gimbal, 0 for all gimbals). Send command multiple times for more than one but not all gimbals. The client is copied into bits 8-15. |   |   
 
@@ -393,7 +393,7 @@ Param (Label) | Description | Values | Units
 
 <span class="warning">**WORK IN PROGRESS**: Do not use in stable production environments (it may change).</span>
 
-Command to configure a gimbal manager. A gimbal device is never to react to this command. The selected profile is reported in the STORM32_GIMBAL_MANAGER_STATUS message.
+Command to configure a gimbal manager. A gimbal device is never to react to this command. The selected profile is reported in the [STORM32_GIMBAL_MANAGER_STATUS](#STORM32_GIMBAL_MANAGER_STATUS) message.
 
 Param (Label) | Description | Values
 --- | --- | ---
@@ -401,8 +401,8 @@ Param (Label) | Description | Values
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](common.md#COMMAND_INT)/[MISSION_ITEM_INT](common.md#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](common.md#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](common.md#COMMAND_INT)/[MISSION_ITEM_INT](common.md#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](common.md#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 (Gimbal ID) | Gimbal ID of the gimbal manager to address (component ID or 1-6 for non-MAVLink gimbal, 0 for all gimbals). Send command multiple times for more than one but not all gimbals. |   
 
 
@@ -418,8 +418,8 @@ Param (Label) | Description | Values
 2 (Shot state or command) | Set shot state or command. The allowed values are specific to the selected shot mode. |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](common.md#COMMAND_INT)/[MISSION_ITEM_INT](common.md#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](common.md#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](common.md#COMMAND_INT)/[MISSION_ITEM_INT](common.md#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](common.md#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 

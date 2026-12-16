@@ -4,7 +4,7 @@
 
 The MAVLink *common* message set contains *standard* definitions that are managed by the MAVLink project.
 The definitions cover functionality that is considered useful to most ground control stations and autopilots.
-MAVLink-compatible systems are expected to use these definitions where possible (if an appropriate message exists) rather than rolling out variants in their own [dialects](../messages/README.md).
+MAVLink-compatible systems are expected to use these definitions where possible (if an appropriate message exists) rather than rolling out variants in their own [dialects](dialects.md).
 
 The original definitions are defined in [common.xml](https://github.com/mavlink/mavlink/blob/master/message_definitions/v1.0/common.xml).
 
@@ -90,7 +90,7 @@ The system time is the time of the sender's master clock.
 This can be emitted by flight controllers, onboard computers, or other components in the MAVLink network.
 Components that are using a less reliable time source, such as a battery-backed real time clock, can choose to match their system clock to that of a system that indicates a more recent time.
 This allows more broadly accurate date stamping of logs, and so on.
-If precise time synchronization is needed then use TIMESYNC instead.
+If precise time synchronization is needed then use [TIMESYNC](#TIMESYNC) instead.
 
 Field Name | Type | Units | Description
 --- | --- | --- | ---
@@ -100,14 +100,14 @@ time_boot_ms | `uint32_t` | ms | Timestamp (time since system boot).
 
 ### PING (4) — [SUP] {#PING}
 
-<span class="warning">**SUPERSEDED:** Replaced By TIMESYNC (2011-08) — To be removed / merged with TIMESYNC)</span>
+<span class="warning">**SUPERSEDED:** Replaced By [TIMESYNC](#TIMESYNC) (2011-08) — To be removed / merged with [TIMESYNC](#TIMESYNC)</span>
 
 A ping message either requesting or responding to a ping. This allows to measure the system latencies, including serial port, radio modem and UDP connections. The ping microservice is documented at https://mavlink.io/en/services/ping.html
 
 Field Name | Type | Units | Description
 --- | --- | --- | ---
 time_usec | `uint64_t` | us | Timestamp (UNIX Epoch time or time since system boot). The receiving end can infer timestamp format (since 1.1.1970 or since system boot) by checking for the magnitude of the number. 
-seq | `uint32_t` | | PING sequence 
+seq | `uint32_t` | | [PING](#PING) sequence 
 target_system | `uint8_t` | | 0: request ping from all receiving systems. If greater than 0: message is a ping response and number is the system id of the requesting system 
 target_component | `uint8_t` | | 0: request ping from all receiving components. If greater than 0: message is a ping response and number is the component id of the requesting component. 
 
@@ -146,7 +146,7 @@ key | `char[32]` | key
 
 ### LINK_NODE_STATUS (8) — [DEP] {#LINK_NODE_STATUS}
 
-<span class="warning">**DEPRECATED:** Replaced By Nothing (2026-09) — Partially implemented PX4 v1.15 to v1.18 but no consumers and not fit for purpose.)</span>
+<span class="warning">**DEPRECATED:** Replaced By Nothing (2026-09) — Partially implemented PX4 v1.15 to v1.18 but no consumers and not fit for purpose.</span>
 
 Status generated in each node in the communication chain and injected into MAVLink stream.
 
@@ -167,7 +167,7 @@ messages_lost | `uint32_t` | | Messages lost (estimated from counting seq)
 
 ### SET_MODE (11) — [SUP] {#SET_MODE}
 
-<span class="warning">**SUPERSEDED:** Replaced By [MAV_CMD_DO_SET_MODE](#MAV_CMD_DO_SET_MODE) (2015-12) — Use [COMMAND_LONG](#COMMAND_LONG) with [MAV_CMD_DO_SET_MODE](#MAV_CMD_DO_SET_MODE) instead)</span>
+<span class="warning">**SUPERSEDED:** Replaced By [MAV_CMD_DO_SET_MODE](#MAV_CMD_DO_SET_MODE) (2015-12) — Use [COMMAND_LONG](#COMMAND_LONG) with [MAV_CMD_DO_SET_MODE](#MAV_CMD_DO_SET_MODE) instead</span>
 
 Set the system mode, as defined by enum [MAV_MODE_FLAG](#MAV_MODE_FLAG). There is no target component id as the mode is by definition for the overall aircraft, not only for one component.
 
@@ -517,7 +517,7 @@ z | `float` | | PARAM7 / local: Z coordinate, global: altitude (relative or abso
 
 ### MISSION_REQUEST (40) — [DEP] {#MISSION_REQUEST}
 
-<span class="warning">**DEPRECATED:** Replaced By [MISSION_REQUEST_INT](#MISSION_REQUEST_INT) (2020-06) — A system that gets this request should respond with [MISSION_ITEM_INT](#MISSION_ITEM_INT) (as though [MISSION_REQUEST_INT](#MISSION_REQUEST_INT) was received).)</span>
+<span class="warning">**DEPRECATED:** Replaced By [MISSION_REQUEST_INT](#MISSION_REQUEST_INT) (2020-06) — A system that gets this request should respond with [MISSION_ITEM_INT](#MISSION_ITEM_INT) (as though [MISSION_REQUEST_INT](#MISSION_REQUEST_INT) was received).</span>
 
 Request the information of the mission item with the sequence number seq. The response of the system to this message should be a [MISSION_ITEM](#MISSION_ITEM) message. https://mavlink.io/en/services/mission.html
 
@@ -586,7 +586,7 @@ target_system | `uint8_t` | | System ID
 target_component | `uint8_t` | | Component ID 
 count | `uint16_t` | | Number of mission items in the sequence 
 <span class='ext'>mission_type</span> <a href='#mav2_extension_field'>++</a> | `uint8_t` | [MAV_MISSION_TYPE](#MAV_MISSION_TYPE) | Mission type. 
-<span class='ext'>opaque_id</span> <a href='#mav2_extension_field'>++</a> | `uint32_t` | invalid:0 | Id of current on-vehicle mission, fence, or rally point plan (on download from vehicle).<br>This field is used when downloading a plan from a vehicle to a GCS.<br>0 on upload to the vehicle from GCS.<br>0 if plan ids are not supported.<br>The current on-vehicle plan ids are streamed in `[MISSION_CURRENT](#MISSION_CURRENT)`, allowing a GCS to determine if any part of the plan has changed and needs to be re-uploaded.<br>The ids are recalculated by the vehicle when any part of the on-vehicle plan changes (when a new plan is uploaded, the vehicle returns the new id to the GCS in [MISSION_ACK](#MISSION_ACK)). 
+<span class='ext'>opaque_id</span> <a href='#mav2_extension_field'>++</a> | `uint32_t` | invalid:0 | Id of current on-vehicle mission, fence, or rally point plan (on download from vehicle).<br>This field is used when downloading a plan from a vehicle to a GCS.<br>0 on upload to the vehicle from GCS.<br>0 if plan ids are not supported.<br>The current on-vehicle plan ids are streamed in [`MISSION_CURRENT`](#MISSION_CURRENT), allowing a GCS to determine if any part of the plan has changed and needs to be re-uploaded.<br>The ids are recalculated by the vehicle when any part of the on-vehicle plan changes (when a new plan is uploaded, the vehicle returns the new id to the GCS in [MISSION_ACK](#MISSION_ACK)). 
 
 
 ### MISSION_CLEAR_ALL (45) {#MISSION_CLEAR_ALL}
@@ -619,7 +619,7 @@ target_system | `uint8_t` | | System ID
 target_component | `uint8_t` | | Component ID 
 type | `uint8_t` | [MAV_MISSION_RESULT](#MAV_MISSION_RESULT) | Mission result. 
 <span class='ext'>mission_type</span> <a href='#mav2_extension_field'>++</a> | `uint8_t` | [MAV_MISSION_TYPE](#MAV_MISSION_TYPE) | Mission type. 
-<span class='ext'>opaque_id</span> <a href='#mav2_extension_field'>++</a> | `uint32_t` | invalid:0 | Id of new on-vehicle mission, fence, or rally point plan (on upload to vehicle).<br>The id is calculated and returned by a vehicle when a new plan is uploaded by a GCS.<br>The only requirement on the id is that it must change when there is any change to the on-vehicle plan type (there is no requirement that the id be globally unique).<br>0 on download from the vehicle to the GCS (on download the ID is set in [MISSION_COUNT](#MISSION_COUNT)).<br>0 if plan ids are not supported.<br>The current on-vehicle plan ids are streamed in `[MISSION_CURRENT](#MISSION_CURRENT)`, allowing a GCS to determine if any part of the plan has changed and needs to be re-uploaded. 
+<span class='ext'>opaque_id</span> <a href='#mav2_extension_field'>++</a> | `uint32_t` | invalid:0 | Id of new on-vehicle mission, fence, or rally point plan (on upload to vehicle).<br>The id is calculated and returned by a vehicle when a new plan is uploaded by a GCS.<br>The only requirement on the id is that it must change when there is any change to the on-vehicle plan type (there is no requirement that the id be globally unique).<br>0 on download from the vehicle to the GCS (on download the ID is set in [MISSION_COUNT](#MISSION_COUNT)).<br>0 if plan ids are not supported.<br>The current on-vehicle plan ids are streamed in [`MISSION_CURRENT`](#MISSION_CURRENT), allowing a GCS to determine if any part of the plan has changed and needs to be re-uploaded. 
 
 
 ### SET_GPS_GLOBAL_ORIGIN (48) — [SUP] {#SET_GPS_GLOBAL_ORIGIN}
@@ -986,7 +986,7 @@ result | `uint8_t` | | [MAV_RESULT](#MAV_RESULT) | Result of command.
 
 <span class="warning">**WORK IN PROGRESS**: Do not use in stable production environments (it may change).</span>
 
-Cancel a long running command. The target system should respond with a [COMMAND_ACK](#COMMAND_ACK) to the original command with result=MAV_RESULT_CANCELLED if the long running process was cancelled. If it has already completed, the cancel action can be ignored. The cancel action can be retried until some sort of acknowledgement to the original command has been received. The command microservice is documented at https://mavlink.io/en/services/command.html
+Cancel a long running command. The target system should respond with a [COMMAND_ACK](#COMMAND_ACK) to the original command with result=[MAV_RESULT_CANCELLED](#MAV_RESULT_CANCELLED) if the long running process was cancelled. If it has already completed, the cancel action can be ignored. The cancel action can be retried until some sort of acknowledgement to the original command has been received. The command microservice is documented at https://mavlink.io/en/services/command.html
 
 Field Name | Type | Values | Description
 --- | --- | --- | ---
@@ -1152,7 +1152,7 @@ yaw | `float` | rad | Yaw
 
 ### HIL_STATE (90) — [SUP] {#HIL_STATE}
 
-<span class="warning">**SUPERSEDED:** Replaced By [HIL_STATE_QUATERNION](#HIL_STATE_QUATERNION) (2013-07) — Suffers from missing airspeed fields and singularities due to Euler angles)</span>
+<span class="warning">**SUPERSEDED:** Replaced By [HIL_STATE_QUATERNION](#HIL_STATE_QUATERNION) (2013-07) — Suffers from missing airspeed fields and singularities due to Euler angles</span>
 
 Sent from simulation to autopilot. This packet is useful for high throughput applications such as hardware in the loop simulations.
 
@@ -1192,7 +1192,7 @@ aux2 | `float` | | | Aux 2, -1 .. 1
 aux3 | `float` | | | Aux 3, -1 .. 1 
 aux4 | `float` | | | Aux 4, -1 .. 1 
 mode | `uint8_t` | | [MAV_MODE](#MAV_MODE) | System mode. 
-nav_mode | `uint8_t` | | | Navigation mode ([MAV_NAV_MODE](#MAV_NAV_MODE)) 
+nav_mode | `uint8_t` | | | Navigation mode (MAV_NAV_MODE) 
 
 
 ### HIL_RC_INPUTS_RAW (92) {#HIL_RC_INPUTS_RAW}
@@ -1795,7 +1795,7 @@ max_distance | `uint16_t` | cm | | Maximum distance the sensor can measure
 current_distance | `uint16_t` | cm | | Current distance reading 
 type | `uint8_t` | | [MAV_DISTANCE_SENSOR](#MAV_DISTANCE_SENSOR) | Type of distance sensor. 
 id | `uint8_t` | | | Onboard ID of the sensor<br>[Instance field]: Uniquely identifies a device/subcomponent within a single source/target MAVLink component. 
-orientation | `uint8_t` | | [MAV_SENSOR_ORIENTATION](#MAV_SENSOR_ORIENTATION) | Direction the sensor faces. downward-facing: [ROTATION_PITCH_270](#ROTATION_PITCH_270), upward-facing: [ROTATION_PITCH_90](#ROTATION_PITCH_90), backward-facing: [ROTATION_PITCH_180](#ROTATION_PITCH_180), forward-facing: [ROTATION_NONE](#ROTATION_NONE), left-facing: [ROTATION_YAW_90](#ROTATION_YAW_90), right-facing: [ROTATION_YAW_270](#ROTATION_YAW_270) 
+orientation | `uint8_t` | | [MAV_SENSOR_ORIENTATION](#MAV_SENSOR_ORIENTATION) | Direction the sensor faces. downward-facing: ROTATION_PITCH_270, upward-facing: ROTATION_PITCH_90, backward-facing: ROTATION_PITCH_180, forward-facing: ROTATION_NONE, left-facing: ROTATION_YAW_90, right-facing: ROTATION_YAW_270 
 covariance | `uint8_t` | cm^2 | invalid:UINT8_MAX | Measurement variance. Max standard deviation is 6cm. UINT8_MAX if unknown. 
 <span class='ext'>horizontal_fov</span> <a href='#mav2_extension_field'>++</a> | `float` | rad | invalid:0 | Horizontal Field of View (angle) where the distance measurement is valid and the field of view is known. Otherwise this is set to 0. 
 <span class='ext'>vertical_fov</span> <a href='#mav2_extension_field'>++</a> | `float` | rad | invalid:0 | Vertical Field of View (angle) where the distance measurement is valid and the field of view is known. Otherwise this is set to 0. 
@@ -2068,14 +2068,14 @@ breach_time | `uint32_t` | ms | | Time (since boot) of last breach.
 
 ### MAG_CAL_REPORT (192) {#MAG_CAL_REPORT}
 
-Reports results of completed compass calibration. Sent until [MAG_CAL_ACK](#MAG_CAL_ACK) received.
+Reports results of completed compass calibration. Sent until MAG_CAL_ACK received.
 
 Field Name | Type | Units | Values | Description
 --- | --- | --- | --- | ---
 compass_id | `uint8_t` | | | Compass being calibrated.<br>[Instance field]: Uniquely identifies a device/subcomponent within a single source/target MAVLink component. 
 cal_mask | `uint8_t` | | | Bitmask of compasses being calibrated. 
 cal_status | `uint8_t` | | [MAG_CAL_STATUS](#MAG_CAL_STATUS) | Calibration Status. 
-autosaved | `uint8_t` | | | 0=requires a [MAV_CMD_DO_ACCEPT_MAG_CAL](#MAV_CMD_DO_ACCEPT_MAG_CAL), 1=saved to parameters. 
+autosaved | `uint8_t` | | | 0=requires a [MAV_CMD_DO_ACCEPT_MAG_CAL](ardupilotmega.md#MAV_CMD_DO_ACCEPT_MAG_CAL), 1=saved to parameters. 
 fitness | `float` | mgauss | | RMS milligauss residuals. 
 ofs_x | `float` | | | X offset. 
 ofs_y | `float` | | | Y offset. 
@@ -2306,7 +2306,7 @@ approach_z | `float` | m | | Local Z position of the end of the approach vector.
 
 ### SET_HOME_POSITION (243) — [SUP] {#SET_HOME_POSITION}
 
-<span class="warning">**SUPERSEDED:** Replaced By [MAV_CMD_DO_SET_HOME](#MAV_CMD_DO_SET_HOME) (2022-02) — The command protocol version ([MAV_CMD_DO_SET_HOME](#MAV_CMD_DO_SET_HOME)) allows a GCS to detect when setting the home position has failed.)</span>
+<span class="warning">**SUPERSEDED:** Replaced By [MAV_CMD_DO_SET_HOME](#MAV_CMD_DO_SET_HOME) (2022-02) — The command protocol version ([MAV_CMD_DO_SET_HOME](#MAV_CMD_DO_SET_HOME)) allows a GCS to detect when setting the home position has failed.</span>
 
 Sets the home position.
 The home position is the default position that the system will return to and land on.
@@ -2626,7 +2626,7 @@ flight_uuid | `uint64_t` | | invalid:0 | Flight number. Note, field is misnamed 
 
 ### MOUNT_ORIENTATION (265) — [SUP] {#MOUNT_ORIENTATION}
 
-<span class="warning">**SUPERSEDED:** Replaced By [MAV_CMD_DO_GIMBAL_MANAGER_PITCHYAW](#MAV_CMD_DO_GIMBAL_MANAGER_PITCHYAW) (2020-01) — This message is being superseded by [MAV_CMD_DO_GIMBAL_MANAGER_PITCHYAW](#MAV_CMD_DO_GIMBAL_MANAGER_PITCHYAW). The message can still be used to communicate with legacy gimbals implementing it.)</span>
+<span class="warning">**SUPERSEDED:** Replaced By [MAV_CMD_DO_GIMBAL_MANAGER_PITCHYAW](#MAV_CMD_DO_GIMBAL_MANAGER_PITCHYAW) (2020-01) — This message is being superseded by [MAV_CMD_DO_GIMBAL_MANAGER_PITCHYAW](#MAV_CMD_DO_GIMBAL_MANAGER_PITCHYAW). The message can still be used to communicate with legacy gimbals implementing it.</span>
 
 Orientation of a mount
 
@@ -3063,7 +3063,7 @@ password | `char[64]` | | Password. Blank for an open AP. MD5 hash when message 
 
 ### PROTOCOL_VERSION (300) — [DEP] {#PROTOCOL_VERSION}
 
-<span class="warning">**DEPRECATED:** Replaced By Nothing (2025-11) — No longer needed. Support is being removed from flight stacks.)</span>
+<span class="warning">**DEPRECATED:** Replaced By Nothing (2025-11) — No longer needed. Support is being removed from flight stacks.</span>
 
 Version and capability of protocol version. This message can be requested with [MAV_CMD_REQUEST_MESSAGE](#MAV_CMD_REQUEST_MESSAGE) and is used as part of the handshaking to establish which MAVLink version should be used on the network. Every node should respond to a request for [PROTOCOL_VERSION](#PROTOCOL_VERSION) to enable the handshaking. Library implementers should consider adding this into the default decoding state machine to allow the protocol core to respond directly.
 
@@ -3243,7 +3243,7 @@ velocity_covariance | `float[21]` | | invalid:[NaN:] | Row-major representation 
 
 ### TRAJECTORY_REPRESENTATION_WAYPOINTS (332) — [DEP] {#TRAJECTORY_REPRESENTATION_WAYPOINTS}
 
-<span class="warning">**DEPRECATED:** Replaced By Nothing (2025-03) — Implemented PX4 v1.11 to v1.14. Not used in current flight stacks.)</span>
+<span class="warning">**DEPRECATED:** Replaced By Nothing (2025-03) — Implemented PX4 v1.11 to v1.14. Not used in current flight stacks.</span>
 
 Describe a trajectory using an array of up-to 5 waypoints in the local frame ([MAV_FRAME_LOCAL_NED](#MAV_FRAME_LOCAL_NED)).
 
@@ -3267,7 +3267,7 @@ command | `uint16_t[5]` | | invalid:[UINT16_MAX] [MAV_CMD](#mav_commands) | [MAV
 
 ### TRAJECTORY_REPRESENTATION_BEZIER (333) — [DEP] {#TRAJECTORY_REPRESENTATION_BEZIER}
 
-<span class="warning">**DEPRECATED:** Replaced By Nothing (2025-03) — Implemented PX4 v1.11 to v1.14. Not used in current flight stacks.)</span>
+<span class="warning">**DEPRECATED:** Replaced By Nothing (2025-03) — Implemented PX4 v1.11 to v1.14. Not used in current flight stacks.</span>
 
 Describe a trajectory using an array of up-to 5 bezier control points in the local frame ([MAV_FRAME_LOCAL_NED](#MAV_FRAME_LOCAL_NED)).
 
@@ -3307,10 +3307,10 @@ lac | `uint16_t` | | invalid:0 | Location area code. If unknown, set to 0
 <span class='ext'>cell_tower_id</span> <a href='#mav2_extension_field'>++</a> | `char[9]` | | invalid:0 | ID of the currently connected cell tower. This must be NULL terminated if the length is less than 9 human-readable chars, and without the null termination (NULL) byte if the length is exactly 9 chars. 
 <span class='ext'>band_number</span> <a href='#mav2_extension_field'>++</a> | `uint8_t` | | invalid:0 | LTE frequency band number. 
 <span class='ext'>band_frequency</span> <a href='#mav2_extension_field'>++</a> | `float` | MHz | invalid:0 | LTE radio frequency. 
-<span class='ext'>channel_number</span> <a href='#mav2_extension_field'>++</a> | `uint32_t` | | invalid:0 | The channel number (CN). Absolute radio-frequency (ARFCN) / E-UTRA (EARFCN) / UTRA (UARFCN) / New radio ([NR_CH](#NR_CH)). 
-<span class='ext'>rx_level</span> <a href='#mav2_extension_field'>++</a> | `float` | dBm | invalid:0 | On 3G is Received Signal Code Power (RSCP). On LTE is Reference Signal Received Power (RSRP). On 5G is New Radio Reference Signal Received Power ([NR_RSRP](#NR_RSRP)). 
+<span class='ext'>channel_number</span> <a href='#mav2_extension_field'>++</a> | `uint32_t` | | invalid:0 | The channel number (CN). Absolute radio-frequency (ARFCN) / E-UTRA (EARFCN) / UTRA (UARFCN) / New radio (NR_CH). 
+<span class='ext'>rx_level</span> <a href='#mav2_extension_field'>++</a> | `float` | dBm | invalid:0 | On 3G is Received Signal Code Power (RSCP). On LTE is Reference Signal Received Power (RSRP). On 5G is New Radio Reference Signal Received Power (NR_RSRP). 
 <span class='ext'>tx_level</span> <a href='#mav2_extension_field'>++</a> | `float` | dBm | invalid:0 | Transmitter (modem) signal absolute power level. 
-<span class='ext'>rx_quality</span> <a href='#mav2_extension_field'>++</a> | `float` | dBm | invalid:0 | On 3G is Receiver Quality (RxQual). On LTE is Reference Signal Received Quality (RSRQ). On 5G is New Radio Reference Signal Received Quality ([NR_RSRQ](#NR_RSRQ)). 
+<span class='ext'>rx_quality</span> <a href='#mav2_extension_field'>++</a> | `float` | dBm | invalid:0 | On 3G is Receiver Quality (RxQual). On LTE is Reference Signal Received Quality (RSRQ). On 5G is New Radio Reference Signal Received Quality (NR_RSRQ). 
 <span class='ext'>sinr</span> <a href='#mav2_extension_field'>++</a> | `float` | dB | invalid:0 | Signal to interference plus noise ratio (SINR). 
 
 
@@ -3443,7 +3443,7 @@ z | `float` | m | | Altitude of center point. Coordinate system depends on frame
 
 ### SMART_BATTERY_INFO (370) — [SUP] {#SMART_BATTERY_INFO}
 
-<span class="warning">**SUPERSEDED:** Replaced By [BATTERY_INFO](#BATTERY_INFO) (2024-02) — The [BATTERY_INFO](#BATTERY_INFO) message is better aligned with UAVCAN messages, and in any case is useful even if a battery is not "smart".)</span>
+<span class="warning">**SUPERSEDED:** Replaced By [BATTERY_INFO](#BATTERY_INFO) (2024-02) — The [BATTERY_INFO](#BATTERY_INFO) message is better aligned with UAVCAN messages, and in any case is useful even if a battery is not "smart".</span>
 
 Smart Battery information (static/infrequent update). Use for updates from: smart battery to flight stack, flight stack to GCS. Use [BATTERY_STATUS](#BATTERY_STATUS) for the frequent battery updates.
 
@@ -3480,14 +3480,14 @@ A recipient can assume that if these fields are supplied they are accurate.
 If not provided, the recipient can infer `remaining_fuel` from `maximum_fuel` and `consumed_fuel` on the assumption that the fuel was initially at its maximum (this is what battery monitors assume).
 Note however that this is an assumption, and the UI should prompt the user appropriately (i.e. notify user that they should fill the tank before boot).
 
-This kind of information may also be sent in fuel-specific messages such as [BATTERY_STATUS_V2](#BATTERY_STATUS_V2).
+This kind of information may also be sent in fuel-specific messages such as [BATTERY_STATUS_V2](development.md#BATTERY_STATUS_V2).
 If both messages are sent for the same fuel system, the ids and corresponding information must match.
 
 This should be streamed (nominally at 0.1 Hz).
 
 Field Name | Type | Units | Values | Description
 --- | --- | --- | --- | ---
-id | `uint8_t` | | | Fuel ID. Must match ID of other messages for same fuel system, such as [BATTERY_STATUS_V2](#BATTERY_STATUS_V2).<br>[Instance field]: Uniquely identifies a device/subcomponent within a single source/target MAVLink component. 
+id | `uint8_t` | | | Fuel ID. Must match ID of other messages for same fuel system, such as [BATTERY_STATUS_V2](development.md#BATTERY_STATUS_V2).<br>[Instance field]: Uniquely identifies a device/subcomponent within a single source/target MAVLink component. 
 maximum_fuel | `float` | | | Capacity when full. Must be provided. 
 consumed_fuel | `float` | | invalid:NaN | Consumed fuel (measured). This value should not be inferred: if not measured set to NaN. NaN: field not provided. 
 remaining_fuel | `float` | | invalid:NaN | Remaining fuel until empty (measured). The value should not be inferred: if not measured set to NaN. NaN: field not provided. 
@@ -3503,7 +3503,7 @@ fuel_type | `uint32_t` | | [MAV_FUEL_TYPE](#MAV_FUEL_TYPE) | Fuel type. Defines 
 
 Battery information that is static, or requires infrequent update.
 This message should requested using [MAV_CMD_REQUEST_MESSAGE](#MAV_CMD_REQUEST_MESSAGE) and/or streamed at very low rate.
-[BATTERY_STATUS_V2](#BATTERY_STATUS_V2) is used for higher-rate battery status information.
+[BATTERY_STATUS_V2](development.md#BATTERY_STATUS_V2) is used for higher-rate battery status information.
 
 Field Name | Type | Units | Values | Description
 --- | --- | --- | --- | ---
@@ -3725,7 +3725,7 @@ uri | `char[100]` | | MAVLink FTP URI for the general metadata file ([COMP_METAD
 
 ### PLAY_TUNE_V2 (400) — [DEP] {#PLAY_TUNE_V2}
 
-<span class="warning">**DEPRECATED:** Replaced By [PLAY_TUNE](#PLAY_TUNE) (2026-12) — [PLAY_TUNE](#PLAY_TUNE) now has a standard tune format, so the main justification for [PLAY_TUNE_V2](#PLAY_TUNE_V2) is no longer valid.)</span>
+<span class="warning">**DEPRECATED:** Replaced By [PLAY_TUNE](#PLAY_TUNE) (2026-12) — [PLAY_TUNE](#PLAY_TUNE) now has a standard tune format, so the main justification for [PLAY_TUNE_V2](#PLAY_TUNE_V2) is no longer valid.</span>
 
 Play vehicle tone/tune (buzzer). Supported tunes can be determined using [SUPPORTED_TUNES](#SUPPORTED_TUNES). The tune microservice is documented at https://mavlink.io/en/services/tune.html
 
@@ -3739,7 +3739,7 @@ tune | `char[248]` | | Tune definition as a NULL-terminated string.
 
 ### SUPPORTED_TUNES (401) — [DEP] {#SUPPORTED_TUNES}
 
-<span class="warning">**DEPRECATED:** Replaced By [PLAY_TUNE](#PLAY_TUNE) (2026-12) — Only used by the deprecated message [PLAY_TUNE_V2](#PLAY_TUNE_V2).)</span>
+<span class="warning">**DEPRECATED:** Replaced By [PLAY_TUNE](#PLAY_TUNE) (2026-12) — Only used by the deprecated message [PLAY_TUNE_V2](#PLAY_TUNE_V2).</span>
 
 Tune formats supported by vehicle, i.e. via [PLAY_TUNE_V2](#PLAY_TUNE_V2). This should be emitted as response to [MAV_CMD_REQUEST_MESSAGE](#MAV_CMD_REQUEST_MESSAGE).
 
@@ -3777,7 +3777,7 @@ flags | `uint8_t` | [MAV_EVENT_CURRENT_SEQUENCE_FLAGS](#MAV_EVENT_CURRENT_SEQUEN
 
 ### REQUEST_EVENT (412) {#REQUEST_EVENT}
 
-Request one or more events to be (re-)sent. If first_sequence==last_sequence, only a single event is requested. Note that first_sequence can be larger than last_sequence (because the sequence number can wrap). Each sequence will trigger an EVENT or [RESPONSE_EVENT_ERROR](#RESPONSE_EVENT_ERROR) response.
+Request one or more events to be (re-)sent. If first_sequence==last_sequence, only a single event is requested. Note that first_sequence can be larger than last_sequence (because the sequence number can wrap). Each sequence will trigger an [EVENT](#EVENT) or [RESPONSE_EVENT_ERROR](#RESPONSE_EVENT_ERROR) response.
 
 Field Name | Type | Description
 --- | --- | ---
@@ -4106,7 +4106,7 @@ Value | Name | Description
 
 ### MAV_MODE — [DEP] {#MAV_MODE}
 
-<span class="warning">**DEPRECATED:** Replaced By [MAV_MODE_FLAG](#MAV_MODE_FLAG) (2025-02) — Using [MAV_MODE](#MAV_MODE) to set modes is less predictable than using standard modes ([MAV_STANDARD_MODE](#MAV_STANDARD_MODE)) or custom modes ([MAV_MODE_FLAG_CUSTOM_MODE_ENABLED](#MAV_MODE_FLAG_CUSTOM_MODE_ENABLED)).)</span>
+<span class="warning">**DEPRECATED:** Replaced By [MAV_MODE_FLAG](#MAV_MODE_FLAG) (2025-02) — Using [MAV_MODE](#MAV_MODE) to set modes is less predictable than using standard modes ([MAV_STANDARD_MODE](#MAV_STANDARD_MODE)) or custom modes ([MAV_MODE_FLAG_CUSTOM_MODE_ENABLED](#MAV_MODE_FLAG_CUSTOM_MODE_ENABLED)).</span>
 
 Predefined OR-combined [MAV_MODE_FLAG](#MAV_MODE_FLAG) values. These can simplify using the flags when setting modes. Note that manual input is enabled in all modes as a safety override.
 
@@ -4122,7 +4122,7 @@ Value | Name | Description
 <a id='MAV_MODE_TEST_ARMED'></a>194 | [MAV_MODE_TEST_ARMED](#MAV_MODE_TEST_ARMED) | UNDEFINED mode. This solely depends on the autopilot - use with caution, intended for developers only ([MAV_MODE_FLAG_SAFETY_ARMED](#MAV_MODE_FLAG_SAFETY_ARMED), [MAV_MODE_FLAG_MANUAL_INPUT_ENABLED](#MAV_MODE_FLAG_MANUAL_INPUT_ENABLED), [MAV_MODE_FLAG_TEST_ENABLED](#MAV_MODE_FLAG_TEST_ENABLED)) 
 <a id='MAV_MODE_STABILIZE_ARMED'></a>208 | [MAV_MODE_STABILIZE_ARMED](#MAV_MODE_STABILIZE_ARMED) | System is allowed to be active, under assisted RC control ([MAV_MODE_FLAG_SAFETY_ARMED](#MAV_MODE_FLAG_SAFETY_ARMED), [MAV_MODE_FLAG_MANUAL_INPUT_ENABLED](#MAV_MODE_FLAG_MANUAL_INPUT_ENABLED), [MAV_MODE_FLAG_STABILIZE_ENABLED](#MAV_MODE_FLAG_STABILIZE_ENABLED)) 
 <a id='MAV_MODE_GUIDED_ARMED'></a>216 | [MAV_MODE_GUIDED_ARMED](#MAV_MODE_GUIDED_ARMED) | System is allowed to be active, under autonomous control, manual setpoint ([MAV_MODE_FLAG_SAFETY_ARMED](#MAV_MODE_FLAG_SAFETY_ARMED), [MAV_MODE_FLAG_MANUAL_INPUT_ENABLED](#MAV_MODE_FLAG_MANUAL_INPUT_ENABLED), [MAV_MODE_FLAG_STABILIZE_ENABLED](#MAV_MODE_FLAG_STABILIZE_ENABLED), [MAV_MODE_FLAG_GUIDED_ENABLED](#MAV_MODE_FLAG_GUIDED_ENABLED)) 
-<a id='MAV_MODE_AUTO_ARMED'></a>220 | [MAV_MODE_AUTO_ARMED](#MAV_MODE_AUTO_ARMED) | System is allowed to be active, under autonomous control and navigation (the trajectory is decided onboard and not pre-programmed by waypoints). ([MAV_MODE_FLAG_SAFETY_ARMED](#MAV_MODE_FLAG_SAFETY_ARMED), [MAV_MODE_FLAG_MANUAL_INPUT_ENABLED](#MAV_MODE_FLAG_MANUAL_INPUT_ENABLED), [MAV_MODE_FLAG_STABILIZE_ENABLED](#MAV_MODE_FLAG_STABILIZE_ENABLED), [MAV_MODE_FLAG_GUIDED_ENABLED](#MAV_MODE_FLAG_GUIDED_ENABLED),MAV_MODE_FLAG_AUTO_ENABLED). 
+<a id='MAV_MODE_AUTO_ARMED'></a>220 | [MAV_MODE_AUTO_ARMED](#MAV_MODE_AUTO_ARMED) | System is allowed to be active, under autonomous control and navigation (the trajectory is decided onboard and not pre-programmed by waypoints). ([MAV_MODE_FLAG_SAFETY_ARMED](#MAV_MODE_FLAG_SAFETY_ARMED), [MAV_MODE_FLAG_MANUAL_INPUT_ENABLED](#MAV_MODE_FLAG_MANUAL_INPUT_ENABLED), [MAV_MODE_FLAG_STABILIZE_ENABLED](#MAV_MODE_FLAG_STABILIZE_ENABLED), [MAV_MODE_FLAG_GUIDED_ENABLED](#MAV_MODE_FLAG_GUIDED_ENABLED),[MAV_MODE_FLAG_AUTO_ENABLED](#MAV_MODE_FLAG_AUTO_ENABLED)). 
 
 ### MAV_SYS_STATUS_SENSOR {#MAV_SYS_STATUS_SENSOR}
 
@@ -4204,21 +4204,21 @@ Value | Name | Description
 <a id='MAV_FRAME_MISSION'></a>2 | [MAV_FRAME_MISSION](#MAV_FRAME_MISSION) | NOT a coordinate frame, indicates a mission command. 
 <a id='MAV_FRAME_GLOBAL_RELATIVE_ALT'></a>3 | [MAV_FRAME_GLOBAL_RELATIVE_ALT](#MAV_FRAME_GLOBAL_RELATIVE_ALT) | Global (WGS84) coordinate frame + altitude relative to the home position. 
 <a id='MAV_FRAME_LOCAL_ENU'></a>4 | [MAV_FRAME_LOCAL_ENU](#MAV_FRAME_LOCAL_ENU) | ENU local tangent frame (x: East, y: North, z: Up) with origin fixed relative to earth. 
-<a id='MAV_FRAME_GLOBAL_INT'></a>5 | [MAV_FRAME_GLOBAL_INT](#MAV_FRAME_GLOBAL_INT) | Global (WGS84) coordinate frame (scaled) + altitude relative to mean sea level (MSL).<br><span class="warning">**SUPERSEDED:** Replaced By [MAV_FRAME_GLOBAL](#MAV_FRAME_GLOBAL) (2024-03) — Use [MAV_FRAME_GLOBAL](#MAV_FRAME_GLOBAL) in [COMMAND_INT](#COMMAND_INT) (and elsewhere) as a synonymous replacement.)</span> 
-<a id='MAV_FRAME_GLOBAL_RELATIVE_ALT_INT'></a>6 | [MAV_FRAME_GLOBAL_RELATIVE_ALT_INT](#MAV_FRAME_GLOBAL_RELATIVE_ALT_INT) | Global (WGS84) coordinate frame (scaled) + altitude relative to the home position.<br><span class="warning">**SUPERSEDED:** Replaced By [MAV_FRAME_GLOBAL_RELATIVE_ALT](#MAV_FRAME_GLOBAL_RELATIVE_ALT) (2024-03) — Use [MAV_FRAME_GLOBAL_RELATIVE_ALT](#MAV_FRAME_GLOBAL_RELATIVE_ALT) in [COMMAND_INT](#COMMAND_INT) (and elsewhere) as a synonymous replacement.)</span> 
+<a id='MAV_FRAME_GLOBAL_INT'></a>5 | [MAV_FRAME_GLOBAL_INT](#MAV_FRAME_GLOBAL_INT) | Global (WGS84) coordinate frame (scaled) + altitude relative to mean sea level (MSL).<br><span class="warning">**SUPERSEDED:** Replaced By [MAV_FRAME_GLOBAL](#MAV_FRAME_GLOBAL) (2024-03) — Use [MAV_FRAME_GLOBAL](#MAV_FRAME_GLOBAL) in [COMMAND_INT](#COMMAND_INT) (and elsewhere) as a synonymous replacement.</span> 
+<a id='MAV_FRAME_GLOBAL_RELATIVE_ALT_INT'></a>6 | [MAV_FRAME_GLOBAL_RELATIVE_ALT_INT](#MAV_FRAME_GLOBAL_RELATIVE_ALT_INT) | Global (WGS84) coordinate frame (scaled) + altitude relative to the home position.<br><span class="warning">**SUPERSEDED:** Replaced By [MAV_FRAME_GLOBAL_RELATIVE_ALT](#MAV_FRAME_GLOBAL_RELATIVE_ALT) (2024-03) — Use [MAV_FRAME_GLOBAL_RELATIVE_ALT](#MAV_FRAME_GLOBAL_RELATIVE_ALT) in [COMMAND_INT](#COMMAND_INT) (and elsewhere) as a synonymous replacement.</span> 
 <a id='MAV_FRAME_LOCAL_OFFSET_NED'></a>7 | [MAV_FRAME_LOCAL_OFFSET_NED](#MAV_FRAME_LOCAL_OFFSET_NED) | NED local tangent frame (x: North, y: East, z: Down) with origin that travels with the vehicle. 
 <a id='MAV_FRAME_BODY_NED'></a>8 | [MAV_FRAME_BODY_NED](#MAV_FRAME_BODY_NED) | Same as [MAV_FRAME_LOCAL_NED](#MAV_FRAME_LOCAL_NED) when used to represent position values. Same as [MAV_FRAME_BODY_FRD](#MAV_FRAME_BODY_FRD) when used with velocity/acceleration values.<br><span class="warning">**SUPERSEDED:** Replaced By [MAV_FRAME_BODY_FRD](#MAV_FRAME_BODY_FRD) (2019-08)</span> 
 <a id='MAV_FRAME_BODY_OFFSET_NED'></a>9 | [MAV_FRAME_BODY_OFFSET_NED](#MAV_FRAME_BODY_OFFSET_NED) | This is the same as [MAV_FRAME_BODY_FRD](#MAV_FRAME_BODY_FRD).<br><span class="warning">**SUPERSEDED:** Replaced By [MAV_FRAME_BODY_FRD](#MAV_FRAME_BODY_FRD) (2019-08)</span> 
 <a id='MAV_FRAME_GLOBAL_TERRAIN_ALT'></a>10 | [MAV_FRAME_GLOBAL_TERRAIN_ALT](#MAV_FRAME_GLOBAL_TERRAIN_ALT) | Global (WGS84) coordinate frame with AGL altitude (altitude at ground level). 
-<a id='MAV_FRAME_GLOBAL_TERRAIN_ALT_INT'></a>11 | [MAV_FRAME_GLOBAL_TERRAIN_ALT_INT](#MAV_FRAME_GLOBAL_TERRAIN_ALT_INT) | Global (WGS84) coordinate frame (scaled) with AGL altitude (altitude at ground level).<br><span class="warning">**SUPERSEDED:** Replaced By [MAV_FRAME_GLOBAL_TERRAIN_ALT](#MAV_FRAME_GLOBAL_TERRAIN_ALT) (2024-03) — Use [MAV_FRAME_GLOBAL_TERRAIN_ALT](#MAV_FRAME_GLOBAL_TERRAIN_ALT) in [COMMAND_INT](#COMMAND_INT) (and elsewhere) as a synonymous replacement.)</span> 
+<a id='MAV_FRAME_GLOBAL_TERRAIN_ALT_INT'></a>11 | [MAV_FRAME_GLOBAL_TERRAIN_ALT_INT](#MAV_FRAME_GLOBAL_TERRAIN_ALT_INT) | Global (WGS84) coordinate frame (scaled) with AGL altitude (altitude at ground level).<br><span class="warning">**SUPERSEDED:** Replaced By [MAV_FRAME_GLOBAL_TERRAIN_ALT](#MAV_FRAME_GLOBAL_TERRAIN_ALT) (2024-03) — Use [MAV_FRAME_GLOBAL_TERRAIN_ALT](#MAV_FRAME_GLOBAL_TERRAIN_ALT) in [COMMAND_INT](#COMMAND_INT) (and elsewhere) as a synonymous replacement.</span> 
 <a id='MAV_FRAME_BODY_FRD'></a>12 | [MAV_FRAME_BODY_FRD](#MAV_FRAME_BODY_FRD) | FRD local frame aligned to the vehicle's attitude (x: Forward, y: Right, z: Down) with an origin that travels with vehicle. 
-<a id='MAV_FRAME_RESERVED_13'></a>13 | [MAV_FRAME_RESERVED_13](#MAV_FRAME_RESERVED_13) | [MAV_FRAME_BODY_FLU](#MAV_FRAME_BODY_FLU) - Body fixed frame of reference, Z-up (x: Forward, y: Left, z: Up).<br><span class="warning">**DEPRECATED:**(2019-04)</span> 
-<a id='MAV_FRAME_RESERVED_14'></a>14 | [MAV_FRAME_RESERVED_14](#MAV_FRAME_RESERVED_14) | [MAV_FRAME_MOCAP_NED](#MAV_FRAME_MOCAP_NED) - Odometry local coordinate frame of data given by a motion capture system, Z-down (x: North, y: East, z: Down).<br><span class="warning">**DEPRECATED:** Replaced By [MAV_FRAME_LOCAL_FRD](#MAV_FRAME_LOCAL_FRD) (2019-04)</span> 
-<a id='MAV_FRAME_RESERVED_15'></a>15 | [MAV_FRAME_RESERVED_15](#MAV_FRAME_RESERVED_15) | [MAV_FRAME_MOCAP_ENU](#MAV_FRAME_MOCAP_ENU) - Odometry local coordinate frame of data given by a motion capture system, Z-up (x: East, y: North, z: Up).<br><span class="warning">**DEPRECATED:** Replaced By [MAV_FRAME_LOCAL_FLU](#MAV_FRAME_LOCAL_FLU) (2019-04)</span> 
-<a id='MAV_FRAME_RESERVED_16'></a>16 | [MAV_FRAME_RESERVED_16](#MAV_FRAME_RESERVED_16) | [MAV_FRAME_VISION_NED](#MAV_FRAME_VISION_NED) - Odometry local coordinate frame of data given by a vision estimation system, Z-down (x: North, y: East, z: Down).<br><span class="warning">**DEPRECATED:** Replaced By [MAV_FRAME_LOCAL_FRD](#MAV_FRAME_LOCAL_FRD) (2019-04)</span> 
-<a id='MAV_FRAME_RESERVED_17'></a>17 | [MAV_FRAME_RESERVED_17](#MAV_FRAME_RESERVED_17) | [MAV_FRAME_VISION_ENU](#MAV_FRAME_VISION_ENU) - Odometry local coordinate frame of data given by a vision estimation system, Z-up (x: East, y: North, z: Up).<br><span class="warning">**DEPRECATED:** Replaced By [MAV_FRAME_LOCAL_FLU](#MAV_FRAME_LOCAL_FLU) (2019-04)</span> 
-<a id='MAV_FRAME_RESERVED_18'></a>18 | [MAV_FRAME_RESERVED_18](#MAV_FRAME_RESERVED_18) | [MAV_FRAME_ESTIM_NED](#MAV_FRAME_ESTIM_NED) - Odometry local coordinate frame of data given by an estimator running onboard the vehicle, Z-down (x: North, y: East, z: Down).<br><span class="warning">**DEPRECATED:** Replaced By [MAV_FRAME_LOCAL_FRD](#MAV_FRAME_LOCAL_FRD) (2019-04)</span> 
-<a id='MAV_FRAME_RESERVED_19'></a>19 | [MAV_FRAME_RESERVED_19](#MAV_FRAME_RESERVED_19) | [MAV_FRAME_ESTIM_ENU](#MAV_FRAME_ESTIM_ENU) - Odometry local coordinate frame of data given by an estimator running onboard the vehicle, Z-up (x: East, y: North, z: Up).<br><span class="warning">**DEPRECATED:** Replaced By [MAV_FRAME_LOCAL_FLU](#MAV_FRAME_LOCAL_FLU) (2019-04)</span> 
+<a id='MAV_FRAME_RESERVED_13'></a>13 | [MAV_FRAME_RESERVED_13](#MAV_FRAME_RESERVED_13) | MAV_FRAME_BODY_FLU - Body fixed frame of reference, Z-up (x: Forward, y: Left, z: Up).<br><span class="warning">**DEPRECATED:**(2019-04)</span> 
+<a id='MAV_FRAME_RESERVED_14'></a>14 | [MAV_FRAME_RESERVED_14](#MAV_FRAME_RESERVED_14) | MAV_FRAME_MOCAP_NED - Odometry local coordinate frame of data given by a motion capture system, Z-down (x: North, y: East, z: Down).<br><span class="warning">**DEPRECATED:** Replaced By [MAV_FRAME_LOCAL_FRD](#MAV_FRAME_LOCAL_FRD) (2019-04)</span> 
+<a id='MAV_FRAME_RESERVED_15'></a>15 | [MAV_FRAME_RESERVED_15](#MAV_FRAME_RESERVED_15) | MAV_FRAME_MOCAP_ENU - Odometry local coordinate frame of data given by a motion capture system, Z-up (x: East, y: North, z: Up).<br><span class="warning">**DEPRECATED:** Replaced By [MAV_FRAME_LOCAL_FLU](#MAV_FRAME_LOCAL_FLU) (2019-04)</span> 
+<a id='MAV_FRAME_RESERVED_16'></a>16 | [MAV_FRAME_RESERVED_16](#MAV_FRAME_RESERVED_16) | MAV_FRAME_VISION_NED - Odometry local coordinate frame of data given by a vision estimation system, Z-down (x: North, y: East, z: Down).<br><span class="warning">**DEPRECATED:** Replaced By [MAV_FRAME_LOCAL_FRD](#MAV_FRAME_LOCAL_FRD) (2019-04)</span> 
+<a id='MAV_FRAME_RESERVED_17'></a>17 | [MAV_FRAME_RESERVED_17](#MAV_FRAME_RESERVED_17) | MAV_FRAME_VISION_ENU - Odometry local coordinate frame of data given by a vision estimation system, Z-up (x: East, y: North, z: Up).<br><span class="warning">**DEPRECATED:** Replaced By [MAV_FRAME_LOCAL_FLU](#MAV_FRAME_LOCAL_FLU) (2019-04)</span> 
+<a id='MAV_FRAME_RESERVED_18'></a>18 | [MAV_FRAME_RESERVED_18](#MAV_FRAME_RESERVED_18) | MAV_FRAME_ESTIM_NED - Odometry local coordinate frame of data given by an estimator running onboard the vehicle, Z-down (x: North, y: East, z: Down).<br><span class="warning">**DEPRECATED:** Replaced By [MAV_FRAME_LOCAL_FRD](#MAV_FRAME_LOCAL_FRD) (2019-04)</span> 
+<a id='MAV_FRAME_RESERVED_19'></a>19 | [MAV_FRAME_RESERVED_19](#MAV_FRAME_RESERVED_19) | MAV_FRAME_ESTIM_ENU - Odometry local coordinate frame of data given by an estimator running onboard the vehicle, Z-up (x: East, y: North, z: Up).<br><span class="warning">**DEPRECATED:** Replaced By [MAV_FRAME_LOCAL_FLU](#MAV_FRAME_LOCAL_FLU) (2019-04)</span> 
 <a id='MAV_FRAME_LOCAL_FRD'></a>20 | [MAV_FRAME_LOCAL_FRD](#MAV_FRAME_LOCAL_FRD) | FRD local tangent frame (x: Forward, y: Right, z: Down) with origin fixed relative to earth. The forward axis is aligned to the front of the vehicle in the horizontal plane. 
 <a id='MAV_FRAME_LOCAL_FLU'></a>21 | [MAV_FRAME_LOCAL_FLU](#MAV_FRAME_LOCAL_FLU) | FLU local tangent frame (x: Forward, y: Left, z: Up) with origin fixed relative to earth. The forward axis is aligned to the front of the vehicle in the horizontal plane. 
 
@@ -4701,18 +4701,18 @@ the recommended messages.
 Value | Name | Description
 --- | --- | ---
 <a id='MAV_DATA_STREAM_ALL'></a>0 | [MAV_DATA_STREAM_ALL](#MAV_DATA_STREAM_ALL) | Enable all data streams 
-<a id='MAV_DATA_STREAM_RAW_SENSORS'></a>1 | [MAV_DATA_STREAM_RAW_SENSORS](#MAV_DATA_STREAM_RAW_SENSORS) | Enable [IMU_RAW](#IMU_RAW), [GPS_RAW](#GPS_RAW), [GPS_STATUS](#GPS_STATUS) packets. 
-<a id='MAV_DATA_STREAM_EXTENDED_STATUS'></a>2 | [MAV_DATA_STREAM_EXTENDED_STATUS](#MAV_DATA_STREAM_EXTENDED_STATUS) | Enable [GPS_STATUS](#GPS_STATUS), [CONTROL_STATUS](#CONTROL_STATUS), [AUX_STATUS](#AUX_STATUS) 
+<a id='MAV_DATA_STREAM_RAW_SENSORS'></a>1 | [MAV_DATA_STREAM_RAW_SENSORS](#MAV_DATA_STREAM_RAW_SENSORS) | Enable IMU_RAW, GPS_RAW, [GPS_STATUS](#GPS_STATUS) packets. 
+<a id='MAV_DATA_STREAM_EXTENDED_STATUS'></a>2 | [MAV_DATA_STREAM_EXTENDED_STATUS](#MAV_DATA_STREAM_EXTENDED_STATUS) | Enable [GPS_STATUS](#GPS_STATUS), [CONTROL_STATUS](development.md#CONTROL_STATUS), AUX_STATUS 
 <a id='MAV_DATA_STREAM_RC_CHANNELS'></a>3 | [MAV_DATA_STREAM_RC_CHANNELS](#MAV_DATA_STREAM_RC_CHANNELS) | Enable [RC_CHANNELS_SCALED](#RC_CHANNELS_SCALED), [RC_CHANNELS_RAW](#RC_CHANNELS_RAW), [SERVO_OUTPUT_RAW](#SERVO_OUTPUT_RAW) 
-<a id='MAV_DATA_STREAM_RAW_CONTROLLER'></a>4 | [MAV_DATA_STREAM_RAW_CONTROLLER](#MAV_DATA_STREAM_RAW_CONTROLLER) | Enable [ATTITUDE_CONTROLLER_OUTPUT](#ATTITUDE_CONTROLLER_OUTPUT), [POSITION_CONTROLLER_OUTPUT](#POSITION_CONTROLLER_OUTPUT), [NAV_CONTROLLER_OUTPUT](#NAV_CONTROLLER_OUTPUT). 
-<a id='MAV_DATA_STREAM_POSITION'></a>6 | [MAV_DATA_STREAM_POSITION](#MAV_DATA_STREAM_POSITION) | Enable [LOCAL_POSITION](#LOCAL_POSITION), [GLOBAL_POSITION_INT](#GLOBAL_POSITION_INT) messages. 
+<a id='MAV_DATA_STREAM_RAW_CONTROLLER'></a>4 | [MAV_DATA_STREAM_RAW_CONTROLLER](#MAV_DATA_STREAM_RAW_CONTROLLER) | Enable ATTITUDE_CONTROLLER_OUTPUT, POSITION_CONTROLLER_OUTPUT, [NAV_CONTROLLER_OUTPUT](#NAV_CONTROLLER_OUTPUT). 
+<a id='MAV_DATA_STREAM_POSITION'></a>6 | [MAV_DATA_STREAM_POSITION](#MAV_DATA_STREAM_POSITION) | Enable LOCAL_POSITION, [GLOBAL_POSITION_INT](#GLOBAL_POSITION_INT) messages. 
 <a id='MAV_DATA_STREAM_EXTRA1'></a>10 | [MAV_DATA_STREAM_EXTRA1](#MAV_DATA_STREAM_EXTRA1) | Dependent on the autopilot 
 <a id='MAV_DATA_STREAM_EXTRA2'></a>11 | [MAV_DATA_STREAM_EXTRA2](#MAV_DATA_STREAM_EXTRA2) | Dependent on the autopilot 
 <a id='MAV_DATA_STREAM_EXTRA3'></a>12 | [MAV_DATA_STREAM_EXTRA3](#MAV_DATA_STREAM_EXTRA3) | Dependent on the autopilot 
 
 ### MAV_ROI — [SUP] {#MAV_ROI}
 
-<span class="warning">**SUPERSEDED:** Replaced By `MAV_CMD_DO_SET_ROI_*` (2018-01)</span>
+<span class="warning">**SUPERSEDED:** Replaced By [`MAV_CMD_DO_SET_ROI_*`](#MAV_CMD_DO_SET_ROI_LOCATION) (2018-01)</span>
 
 The ROI (region of interest) for the vehicle. This can be used by the vehicle for camera/vehicle attitude alignment (see [MAV_CMD_NAV_ROI](#MAV_CMD_NAV_ROI)).
 
@@ -5043,7 +5043,7 @@ Value | Name | Description
 
 ### MAV_FUEL_TYPE {#MAV_FUEL_TYPE}
 
-Fuel types for use in [FUEL_TYPE](#FUEL_TYPE). Fuel types specify the units for the maximum, available and consumed fuel, and for the flow rates.
+Fuel types for use in FUEL_TYPE. Fuel types specify the units for the maximum, available and consumed fuel, and for the flow rates.
 
 Value | Name | Description
 --- | --- | ---
@@ -5344,7 +5344,7 @@ Value | Name | Description
 <a id='CAMERA_CAP_FLAGS_HAS_TRACKING_RECTANGLE'></a>1024 | [CAMERA_CAP_FLAGS_HAS_TRACKING_RECTANGLE](#CAMERA_CAP_FLAGS_HAS_TRACKING_RECTANGLE) | Camera supports tracking of a selection rectangle on the camera view. 
 <a id='CAMERA_CAP_FLAGS_HAS_TRACKING_GEO_STATUS'></a>2048 | [CAMERA_CAP_FLAGS_HAS_TRACKING_GEO_STATUS](#CAMERA_CAP_FLAGS_HAS_TRACKING_GEO_STATUS) | Camera supports tracking geo status ([CAMERA_TRACKING_GEO_STATUS](#CAMERA_TRACKING_GEO_STATUS)). 
 <a id='CAMERA_CAP_FLAGS_HAS_THERMAL_RANGE'></a>4096 | [CAMERA_CAP_FLAGS_HAS_THERMAL_RANGE](#CAMERA_CAP_FLAGS_HAS_THERMAL_RANGE) | Camera supports absolute thermal range (request [CAMERA_THERMAL_RANGE](#CAMERA_THERMAL_RANGE) with [MAV_CMD_REQUEST_MESSAGE](#MAV_CMD_REQUEST_MESSAGE)). 
-<a id='CAMERA_CAP_FLAGS_HAS_MTI'></a>8192 | [CAMERA_CAP_FLAGS_HAS_MTI](#CAMERA_CAP_FLAGS_HAS_MTI) | Camera supports Moving Target Indicators (MTI) on the camera view (using [MAV_CMD_CAMERA_START_MTI](#MAV_CMD_CAMERA_START_MTI)).<br><span class="warning">**WORK IN PROGRESS**: Do not use in stable production environments (it may change).</span> 
+<a id='CAMERA_CAP_FLAGS_HAS_MTI'></a>8192 | [CAMERA_CAP_FLAGS_HAS_MTI](#CAMERA_CAP_FLAGS_HAS_MTI) | Camera supports Moving Target Indicators (MTI) on the camera view (using [MAV_CMD_CAMERA_START_MTI](development.md#MAV_CMD_CAMERA_START_MTI)).<br><span class="warning">**WORK IN PROGRESS**: Do not use in stable production environments (it may change).</span> 
 
 ### VIDEO_STREAM_STATUS_FLAGS {#VIDEO_STREAM_STATUS_FLAGS}
 
@@ -5367,7 +5367,7 @@ Value | Name | Description
 <a id='VIDEO_STREAM_TYPE_TCP_MPEG'></a>2 | [VIDEO_STREAM_TYPE_TCP_MPEG](#VIDEO_STREAM_TYPE_TCP_MPEG) | Stream is MPEG on TCP 
 <a id='VIDEO_STREAM_TYPE_MPEG_TS'></a>3 | [VIDEO_STREAM_TYPE_MPEG_TS](#VIDEO_STREAM_TYPE_MPEG_TS) | Stream is MPEG TS (URI gives the port number) 
 <a id='VIDEO_STREAM_TYPE_WHEP'></a>4 | [VIDEO_STREAM_TYPE_WHEP](#VIDEO_STREAM_TYPE_WHEP) | Stream is WHEP (WebRTC-HTTP Egress Protocol) 
-<a id='VIDEO_STREAM_TYPE_SRT'></a>5 | [VIDEO_STREAM_TYPE_SRT](#VIDEO_STREAM_TYPE_SRT) | Stream is SRT (Secure Reliable Transport).<br>The payload is MPEG-TS (as for [VIDEO_STREAM_TYPE_MPEG_TS](#VIDEO_STREAM_TYPE_MPEG_TS)); streams other than video (e.g. KLV metadata, audio) may be ignored.<br>VIDEO_STREAM_INFORMATION.uri is a full URI with the prefix `srt://host:port` followed by query parameters.<br>Recognised parameters include: mode (caller, listener or rendezvous), latency (ms), streamid (opaque string, e.g. for hub access control).<br>Encryption passphrases should be exchanged out of band rather than in the URI, as MAVLink messages are not encrypted. 
+<a id='VIDEO_STREAM_TYPE_SRT'></a>5 | [VIDEO_STREAM_TYPE_SRT](#VIDEO_STREAM_TYPE_SRT) | Stream is SRT (Secure Reliable Transport).<br>The payload is MPEG-TS (as for [VIDEO_STREAM_TYPE_MPEG_TS](#VIDEO_STREAM_TYPE_MPEG_TS)); streams other than video (e.g. KLV metadata, audio) may be ignored.<br>[VIDEO_STREAM_INFORMATION](#VIDEO_STREAM_INFORMATION).uri is a full URI with the prefix `srt://host:port` followed by query parameters.<br>Recognised parameters include: mode (caller, listener or rendezvous), latency (ms), streamid (opaque string, e.g. for hub access control).<br>Encryption passphrases should be exchanged out of band rather than in the URI, as MAVLink messages are not encrypted. 
 
 ### VIDEO_STREAM_ENCODING {#VIDEO_STREAM_ENCODING}
 
@@ -5839,7 +5839,7 @@ Value | Name | Description
 
 ### TUNE_FORMAT — [DEP] {#TUNE_FORMAT}
 
-<span class="warning">**DEPRECATED:** Replaced By [PLAY_TUNE](#PLAY_TUNE) (2026-12) — Only used by deprecated messages: [PLAY_TUNE_V2](#PLAY_TUNE_V2) and [SUPPORTED_TUNES](#SUPPORTED_TUNES).)</span>
+<span class="warning">**DEPRECATED:** Replaced By [PLAY_TUNE](#PLAY_TUNE) (2026-12) — Only used by deprecated messages: [PLAY_TUNE_V2](#PLAY_TUNE_V2) and [SUPPORTED_TUNES](#SUPPORTED_TUNES).</span>
 
 (Bitmask) Tune formats (used for vehicle buzzer/tone generation).
 
@@ -6303,7 +6303,7 @@ Value | Name | Description
 
 ### GLOBAL_POSITION_SRC {#GLOBAL_POSITION_SRC}
 
-Source for [GLOBAL_POSITION](#GLOBAL_POSITION) measurement or estimate.
+Source for GLOBAL_POSITION measurement or estimate.
 
 Value | Name | Description
 --- | --- | ---
@@ -6318,7 +6318,7 @@ Value | Name | Description
 
 ### GLOBAL_POSITION_FLAGS {#GLOBAL_POSITION_FLAGS}
 
-(Bitmask) Status flags for [GLOBAL_POSITION](#GLOBAL_POSITION)
+(Bitmask) Status flags for GLOBAL_POSITION
 
 Value | Name | Description
 --- | --- | ---
@@ -6370,7 +6370,7 @@ Value | Name | Description
 <a id='MAV_PROTOCOL_CAPABILITY_RESERVED2'></a>65536 | [MAV_PROTOCOL_CAPABILITY_RESERVED2](#MAV_PROTOCOL_CAPABILITY_RESERVED2) | Reserved for future use. 
 <a id='MAV_PROTOCOL_CAPABILITY_PARAM_ENCODE_C_CAST'></a>131072 | [MAV_PROTOCOL_CAPABILITY_PARAM_ENCODE_C_CAST](#MAV_PROTOCOL_CAPABILITY_PARAM_ENCODE_C_CAST) | Parameter protocol uses C-cast of parameter values to set the param_value (float) fields: https://mavlink.io/en/services/parameter.html#parameter-encoding.<br>Note that either this flag or [MAV_PROTOCOL_CAPABILITY_PARAM_ENCODE_BYTEWISE](#MAV_PROTOCOL_CAPABILITY_PARAM_ENCODE_BYTEWISE) should be set if the parameter protocol is supported. 
 <a id='MAV_PROTOCOL_CAPABILITY_COMPONENT_IMPLEMENTS_GIMBAL_MANAGER'></a>262144 | [MAV_PROTOCOL_CAPABILITY_COMPONENT_IMPLEMENTS_GIMBAL_MANAGER](#MAV_PROTOCOL_CAPABILITY_COMPONENT_IMPLEMENTS_GIMBAL_MANAGER) | This component implements/is a gimbal manager. This means the [GIMBAL_MANAGER_INFORMATION](#GIMBAL_MANAGER_INFORMATION), and other messages can be requested. 
-<a id='MAV_PROTOCOL_CAPABILITY_COMPONENT_ACCEPTS_GCS_CONTROL'></a>524288 | [MAV_PROTOCOL_CAPABILITY_COMPONENT_ACCEPTS_GCS_CONTROL](#MAV_PROTOCOL_CAPABILITY_COMPONENT_ACCEPTS_GCS_CONTROL) | Component supports locking control to a particular GCS independent of its system (via [MAV_CMD_REQUEST_OPERATOR_CONTROL](#MAV_CMD_REQUEST_OPERATOR_CONTROL)).<br><span class="warning">**WORK IN PROGRESS**: Do not use in stable production environments (it may change).</span> 
+<a id='MAV_PROTOCOL_CAPABILITY_COMPONENT_ACCEPTS_GCS_CONTROL'></a>524288 | [MAV_PROTOCOL_CAPABILITY_COMPONENT_ACCEPTS_GCS_CONTROL](#MAV_PROTOCOL_CAPABILITY_COMPONENT_ACCEPTS_GCS_CONTROL) | Component supports locking control to a particular GCS independent of its system (via [MAV_CMD_REQUEST_OPERATOR_CONTROL](development.md#MAV_CMD_REQUEST_OPERATOR_CONTROL)).<br><span class="warning">**WORK IN PROGRESS**: Do not use in stable production environments (it may change).</span> 
 <a id='MAV_PROTOCOL_CAPABILITY_GRIPPER'></a>1048576 | [MAV_PROTOCOL_CAPABILITY_GRIPPER](#MAV_PROTOCOL_CAPABILITY_GRIPPER) | Autopilot has a connected gripper. MAVLink Grippers would set [MAV_TYPE_GRIPPER](#MAV_TYPE_GRIPPER) instead.<br><span class="warning">**WORK IN PROGRESS**: Do not use in stable production environments (it may change).</span> 
 
 ### FIRMWARE_VERSION_TYPE — \[from: [standard](../messages/standard.md#FIRMWARE_VERSION_TYPE)\] {#FIRMWARE_VERSION_TYPE}
@@ -6417,7 +6417,7 @@ Value | Name | Description
 
 ### MAV_TYPE — \[from: [minimal](../messages/minimal.md#MAV_TYPE)\] {#MAV_TYPE}
 
-MAVLINK component type reported in HEARTBEAT message. Flight controllers must report the type of the vehicle on which they are mounted (e.g. [MAV_TYPE_OCTOROTOR](#MAV_TYPE_OCTOROTOR)). All other components must report a value appropriate for their type (e.g. a camera must use [MAV_TYPE_CAMERA](#MAV_TYPE_CAMERA)).
+MAVLINK component type reported in [HEARTBEAT](#HEARTBEAT) message. Flight controllers must report the type of the vehicle on which they are mounted (e.g. [MAV_TYPE_OCTOROTOR](#MAV_TYPE_OCTOROTOR)). All other components must report a value appropriate for their type (e.g. a camera must use [MAV_TYPE_CAMERA](#MAV_TYPE_CAMERA)).
 
 Value | Name | Description
 --- | --- | ---
@@ -6440,8 +6440,8 @@ Value | Name | Description
 <a id='MAV_TYPE_FLAPPING_WING'></a>16 | [MAV_TYPE_FLAPPING_WING](#MAV_TYPE_FLAPPING_WING) | Flapping wing 
 <a id='MAV_TYPE_KITE'></a>17 | [MAV_TYPE_KITE](#MAV_TYPE_KITE) | Kite 
 <a id='MAV_TYPE_ONBOARD_CONTROLLER'></a>18 | [MAV_TYPE_ONBOARD_CONTROLLER](#MAV_TYPE_ONBOARD_CONTROLLER) | Onboard companion controller 
-<a id='MAV_TYPE_VTOL_TAILSITTER_DUOROTOR'></a>19 | [MAV_TYPE_VTOL_TAILSITTER_DUOROTOR](#MAV_TYPE_VTOL_TAILSITTER_DUOROTOR) | Two-rotor Tailsitter VTOL that additionally uses control surfaces in vertical operation. Note, value previously named [MAV_TYPE_VTOL_DUOROTOR](#MAV_TYPE_VTOL_DUOROTOR). 
-<a id='MAV_TYPE_VTOL_TAILSITTER_QUADROTOR'></a>20 | [MAV_TYPE_VTOL_TAILSITTER_QUADROTOR](#MAV_TYPE_VTOL_TAILSITTER_QUADROTOR) | Quad-rotor Tailsitter VTOL using a V-shaped quad config in vertical operation. Note: value previously named [MAV_TYPE_VTOL_QUADROTOR](#MAV_TYPE_VTOL_QUADROTOR). 
+<a id='MAV_TYPE_VTOL_TAILSITTER_DUOROTOR'></a>19 | [MAV_TYPE_VTOL_TAILSITTER_DUOROTOR](#MAV_TYPE_VTOL_TAILSITTER_DUOROTOR) | Two-rotor Tailsitter VTOL that additionally uses control surfaces in vertical operation. Note, value previously named MAV_TYPE_VTOL_DUOROTOR. 
+<a id='MAV_TYPE_VTOL_TAILSITTER_QUADROTOR'></a>20 | [MAV_TYPE_VTOL_TAILSITTER_QUADROTOR](#MAV_TYPE_VTOL_TAILSITTER_QUADROTOR) | Quad-rotor Tailsitter VTOL using a V-shaped quad config in vertical operation. Note: value previously named MAV_TYPE_VTOL_QUADROTOR. 
 <a id='MAV_TYPE_VTOL_TILTROTOR'></a>21 | [MAV_TYPE_VTOL_TILTROTOR](#MAV_TYPE_VTOL_TILTROTOR) | Tiltrotor VTOL. Fuselage and wings stay (nominally) horizontal in all flight phases. It able to tilt (some) rotors to provide thrust in cruise flight. 
 <a id='MAV_TYPE_VTOL_FIXEDROTOR'></a>22 | [MAV_TYPE_VTOL_FIXEDROTOR](#MAV_TYPE_VTOL_FIXEDROTOR) | VTOL with separate fixed rotors for hover and cruise flight. Fuselage and wings stay (nominally) horizontal in all flight phases. 
 <a id='MAV_TYPE_VTOL_TAILSITTER'></a>23 | [MAV_TYPE_VTOL_TAILSITTER](#MAV_TYPE_VTOL_TAILSITTER) | Tailsitter VTOL. Fuselage and wings orientation changes depending on flight phase: vertical for hover, horizontal for cruise. Use more specific VTOL [MAV_TYPE_VTOL_TAILSITTER_DUOROTOR](#MAV_TYPE_VTOL_TAILSITTER_DUOROTOR) or [MAV_TYPE_VTOL_TAILSITTER_QUADROTOR](#MAV_TYPE_VTOL_TAILSITTER_QUADROTOR) if appropriate. 
@@ -6529,7 +6529,7 @@ Component IDs are used for addressing messages to a particular component within 
 A component can use any unique ID between 1 and 255 ([MAV_COMP_ID_ALL](#MAV_COMP_ID_ALL) value is the broadcast address, used to send to all components).
 
 Historically component ID were also used for identifying the type of component.
-New code must not use component IDs to infer the component type, but instead check the [MAV_TYPE](#MAV_TYPE) in the HEARTBEAT message!
+New code must not use component IDs to infer the component type, but instead check the [MAV_TYPE](#MAV_TYPE) in the [HEARTBEAT](#HEARTBEAT) message!
 
 Value | Name | Description
 --- | --- | ---
@@ -6638,7 +6638,7 @@ Value | Name | Description
 <a id='MAV_COMP_ID_ADSB'></a>156 | [MAV_COMP_ID_ADSB](#MAV_COMP_ID_ADSB) | Automatic Dependent Surveillance-Broadcast (ADS-B) component. 
 <a id='MAV_COMP_ID_OSD'></a>157 | [MAV_COMP_ID_OSD](#MAV_COMP_ID_OSD) | On Screen Display (OSD) devices for video links. 
 <a id='MAV_COMP_ID_PERIPHERAL'></a>158 | [MAV_COMP_ID_PERIPHERAL](#MAV_COMP_ID_PERIPHERAL) | Generic autopilot peripheral component ID. Meant for devices that do not implement the parameter microservice. 
-<a id='MAV_COMP_ID_QX1_GIMBAL'></a>159 | [MAV_COMP_ID_QX1_GIMBAL](#MAV_COMP_ID_QX1_GIMBAL) | Gimbal ID for QX1.<br><span class="warning">**DEPRECATED:** Replaced By [MAV_COMP_ID_GIMBAL](#MAV_COMP_ID_GIMBAL) (2018-11) — All gimbals should use [MAV_COMP_ID_GIMBAL](#MAV_COMP_ID_GIMBAL).)</span> 
+<a id='MAV_COMP_ID_QX1_GIMBAL'></a>159 | [MAV_COMP_ID_QX1_GIMBAL](#MAV_COMP_ID_QX1_GIMBAL) | Gimbal ID for QX1.<br><span class="warning">**DEPRECATED:** Replaced By [MAV_COMP_ID_GIMBAL](#MAV_COMP_ID_GIMBAL) (2018-11) — All gimbals should use [MAV_COMP_ID_GIMBAL](#MAV_COMP_ID_GIMBAL).</span> 
 <a id='MAV_COMP_ID_FLARM'></a>160 | [MAV_COMP_ID_FLARM](#MAV_COMP_ID_FLARM) | FLARM collision alert component. 
 <a id='MAV_COMP_ID_PARACHUTE'></a>161 | [MAV_COMP_ID_PARACHUTE](#MAV_COMP_ID_PARACHUTE) | Parachute component. 
 <a id='MAV_COMP_ID_WINCH'></a>169 | [MAV_COMP_ID_WINCH](#MAV_COMP_ID_WINCH) | Winch component. 
@@ -6669,9 +6669,9 @@ Value | Name | Description
 <a id='MAV_COMP_ID_ODID_TXRX_3'></a>238 | [MAV_COMP_ID_ODID_TXRX_3](#MAV_COMP_ID_ODID_TXRX_3) | Open Drone ID transmitter/receiver (Bluetooth/WiFi/Internet). 
 <a id='MAV_COMP_ID_UDP_BRIDGE'></a>240 | [MAV_COMP_ID_UDP_BRIDGE](#MAV_COMP_ID_UDP_BRIDGE) | Component to bridge MAVLink to UDP (i.e. from a UART). 
 <a id='MAV_COMP_ID_UART_BRIDGE'></a>241 | [MAV_COMP_ID_UART_BRIDGE](#MAV_COMP_ID_UART_BRIDGE) | Component to bridge to UART (i.e. from UDP). 
-<a id='MAV_COMP_ID_TUNNEL_NODE'></a>242 | [MAV_COMP_ID_TUNNEL_NODE](#MAV_COMP_ID_TUNNEL_NODE) | Component handling TUNNEL messages (e.g. vendor specific GUI of a component). 
+<a id='MAV_COMP_ID_TUNNEL_NODE'></a>242 | [MAV_COMP_ID_TUNNEL_NODE](#MAV_COMP_ID_TUNNEL_NODE) | Component handling [TUNNEL](#TUNNEL) messages (e.g. vendor specific GUI of a component). 
 <a id='MAV_COMP_ID_ILLUMINATOR'></a>243 | [MAV_COMP_ID_ILLUMINATOR](#MAV_COMP_ID_ILLUMINATOR) | Illuminator 
-<a id='MAV_COMP_ID_SYSTEM_CONTROL'></a>250 | [MAV_COMP_ID_SYSTEM_CONTROL](#MAV_COMP_ID_SYSTEM_CONTROL) | Deprecated, don't use. Component for handling system messages (e.g. to ARM, takeoff, etc.).<br><span class="warning">**DEPRECATED:** Replaced By [MAV_COMP_ID_ALL](#MAV_COMP_ID_ALL) (2018-11) — System control does not require a separate component ID. Instead, system commands should be sent with target_component=MAV_COMP_ID_ALL allowing the target component to use any appropriate component id.)</span> 
+<a id='MAV_COMP_ID_SYSTEM_CONTROL'></a>250 | [MAV_COMP_ID_SYSTEM_CONTROL](#MAV_COMP_ID_SYSTEM_CONTROL) | Deprecated, don't use. Component for handling system messages (e.g. to ARM, takeoff, etc.).<br><span class="warning">**DEPRECATED:** Replaced By [MAV_COMP_ID_ALL](#MAV_COMP_ID_ALL) (2018-11) — System control does not require a separate component ID. Instead, system commands should be sent with target_component=[MAV_COMP_ID_ALL](#MAV_COMP_ID_ALL) allowing the target component to use any appropriate component id.</span> 
 
 ## Commands (MAV_CMD) {#mav_commands}
 
@@ -6690,9 +6690,9 @@ Param (Label) | Description | Values | Units
 2 (Accept Radius) | Acceptance radius (if the sphere with this radius is hit, the waypoint counts as reached) | min: 0 | m 
 3 (Pass Radius) | 0 to pass through the WP, if > 0 radius to pass by WP. Positive value for clockwise orbit, negative value for counter-clockwise orbit. Allows trajectory control. |   | m 
 4 (Yaw) | Desired yaw angle at waypoint (rotary wing). NaN to use the current system yaw heading mode (e.g. yaw towards next waypoint, yaw to home, etc.). |   | deg 
-5 (Latitude/X) | Latitude (global frame) or X coordinate (local frame), according to MAV_FRAME. |   |   
-6 (Longitude/Y) | Longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME. |   |   
-7 (Altitude/Z) | Altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME. |   | m 
+5 (Latitude/X) | Latitude (global frame) or X coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). |   |   
+6 (Longitude/Y) | Longitude (global frame) or Y coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). |   |   
+7 (Altitude/Z) | Altitude (global frame) or Z coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). |   | m 
 
 
 ### MAV_CMD_NAV_LOITER_UNLIM (17) <span class="VPBadge tip" title="Can be used as a mission item">Mission</span> <span class="VPBadge info" title="Can be sent as a command (COMMAND_INT/COMMAND_LONG)">Command</span> {#MAV_CMD_NAV_LOITER_UNLIM}
@@ -6710,9 +6710,9 @@ Param (Label) | Description | Units
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 3 (Radius) | Loiter radius around waypoint for forward-only moving vehicles (not multicopters). If positive loiter clockwise, else counter-clockwise | m 
 4 (Yaw) | Desired yaw angle. NaN to use the current system yaw heading mode (e.g. yaw towards next waypoint, yaw to home, etc.). | deg 
-5 (Latitude/X) | Latitude (global frame) or X coordinate (local frame), according to MAV_FRAME. |   
-6 (Longitude/Y) | Longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME. |   
-7 (Altitude/Z) | Altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME. | m 
+5 (Latitude/X) | Latitude (global frame) or X coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). |   
+6 (Longitude/Y) | Longitude (global frame) or Y coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). |   
+7 (Altitude/Z) | Altitude (global frame) or Z coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). | m 
 
 
 ### MAV_CMD_NAV_LOITER_TURNS (18) <span class="VPBadge tip" title="Can be used as a mission item">Mission</span> {#MAV_CMD_NAV_LOITER_TURNS}
@@ -6727,12 +6727,12 @@ Use [COMMAND_INT](common.md#COMMAND_INT)/[MISSION_ITEM_INT](common.md#MISSION_IT
 Param (Label) | Description | Values | Units
 --- | --- | --- | ---
 1 (Turns) | Number of turns. | min: 0 |   
-2 (Heading Required) | Leave loiter circle only when track heads towards the next waypoint (MAV_BOOL_TRUE). A value of MAV_BOOL_FALSE causes leaving when turns complete. Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) |   
+2 (Heading Required) | Leave loiter circle only when track heads towards the next waypoint ([MAV_BOOL_TRUE](#MAV_BOOL_TRUE)). A value of [MAV_BOOL_FALSE](#MAV_BOOL_FALSE) causes leaving when turns complete. Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) |   
 3 (Radius) | Loiter radius around waypoint for forward-only moving vehicles (not multicopters). If positive loiter clockwise, else counter-clockwise |   | m 
 4 (Xtrack Location) | Loiter circle exit location and/or path to next waypoint ("xtrack") for forward-only moving vehicles (not multicopters). 0 for the vehicle to converge towards the center xtrack when it leaves the loiter (the line between the centers of the current and next waypoint), 1 to converge to the direct line between the location that the vehicle exits the loiter radius and the next waypoint. NaN to use the current system default xtrack behaviour. |   |   
-5 (Latitude/X) | Latitude (global frame) or X coordinate (local frame), according to MAV_FRAME. |   |   
-6 (Longitude/Y) | Longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME. |   |   
-7 (Altitude/Z) | Altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME. |   | m 
+5 (Latitude/X) | Latitude (global frame) or X coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). |   |   
+6 (Longitude/Y) | Longitude (global frame) or Y coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). |   |   
+7 (Altitude/Z) | Altitude (global frame) or Z coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). |   | m 
 
 
 ### MAV_CMD_NAV_LOITER_TIME (19) <span class="VPBadge tip" title="Can be used as a mission item">Mission</span> {#MAV_CMD_NAV_LOITER_TIME}
@@ -6747,12 +6747,12 @@ Use [COMMAND_INT](common.md#COMMAND_INT)/[MISSION_ITEM_INT](common.md#MISSION_IT
 Param (Label) | Description | Values | Units
 --- | --- | --- | ---
 1 (Time) | Loiter time (only starts once the position is reached). | min: 0 | s 
-2 (Heading Required) | Leave loiter circle only when track heading towards the next waypoint (MAV_BOOL_TRUE). A value of MAV_BOOL_FALSE causes leaving on time expiry. Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) |   
+2 (Heading Required) | Leave loiter circle only when track heading towards the next waypoint ([MAV_BOOL_TRUE](#MAV_BOOL_TRUE)). A value of [MAV_BOOL_FALSE](#MAV_BOOL_FALSE) causes leaving on time expiry. Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) |   
 3 (Radius) | Loiter radius around waypoint for forward-only moving vehicles (not multicopters). If positive loiter clockwise, else counter-clockwise. |   | m 
 4 (Xtrack Location) | Loiter circle exit location and/or path to next waypoint ("xtrack") for forward-only moving vehicles (not multicopters). 0 for the vehicle to converge towards the center xtrack when it leaves the loiter (the line between the centers of the current and next waypoint), 1 to converge to the direct line between the location that the vehicle exits the loiter radius and the next waypoint. NaN to use the current system default xtrack behaviour. |   |   
-5 (Latitude/X) | Latitude (global frame) or X coordinate (local frame), according to MAV_FRAME. |   |   
-6 (Longitude/Y) | Longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME. |   |   
-7 (Altitude/Z) | Altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME. |   | m 
+5 (Latitude/X) | Latitude (global frame) or X coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). |   |   
+6 (Longitude/Y) | Longitude (global frame) or Y coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). |   |   
+7 (Altitude/Z) | Altitude (global frame) or Z coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). |   | m 
 
 
 ### MAV_CMD_NAV_RETURN_TO_LAUNCH (20) <span class="VPBadge tip" title="Can be used as a mission item">Mission</span> <span class="VPBadge info" title="Can be sent as a command (COMMAND_INT/COMMAND_LONG)">Command</span> {#MAV_CMD_NAV_RETURN_TO_LAUNCH}
@@ -6765,8 +6765,8 @@ Param (Label) | Description
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 
 
@@ -6785,9 +6785,9 @@ Param (Label) | Description | Values | Units
 2 (Land Mode) | Precision land mode. | [PRECISION_LAND_MODE](#PRECISION_LAND_MODE) |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 4 (Yaw Angle) | Desired yaw angle. NaN to use the current system yaw heading mode (e.g. yaw towards next waypoint, yaw to home, etc.). |   | deg 
-5 (Latitude/X) | Latitude (global frame) or X coordinate (local frame), according to MAV_FRAME. |   |   
-6 (Longitude/Y) | Longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME. |   |   
-7 (Altitude/Z) | Landing altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME. |   | m 
+5 (Latitude/X) | Latitude (global frame) or X coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). |   |   
+6 (Longitude/Y) | Longitude (global frame) or Y coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). |   |   
+7 (Altitude/Z) | Landing altitude (global frame) or Z coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). |   | m 
 
 
 ### MAV_CMD_NAV_TAKEOFF (22) <span class="VPBadge tip" title="Can be used as a mission item">Mission</span> <span class="VPBadge info" title="Can be sent as a command (COMMAND_INT/COMMAND_LONG)">Command</span> {#MAV_CMD_NAV_TAKEOFF}
@@ -6805,14 +6805,14 @@ Param (Label) | Description | Values | Units
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 3 (Flags) | Bitmask of options flags. | [NAV_TAKEOFF_FLAGS](#NAV_TAKEOFF_FLAGS) |   
 4 (Yaw) | Yaw angle (if magnetometer present), ignored without magnetometer. NaN to use the current system yaw heading mode (e.g. yaw towards next waypoint, yaw to home, etc.). |   | deg 
-5 (Latitude/X) | Latitude (global frame) or X coordinate (local frame), according to MAV_FRAME. |   |   
-6 (Longitude/Y) | Longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME. |   |   
-7 (Altitude/Z) | Altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME. |   | m 
+5 (Latitude/X) | Latitude (global frame) or X coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). |   |   
+6 (Longitude/Y) | Longitude (global frame) or Y coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). |   |   
+7 (Altitude/Z) | Altitude (global frame) or Z coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). |   | m 
 
 
 ### MAV_CMD_NAV_LAND_LOCAL (23) — [SUP] <span class="VPBadge tip" title="Can be used as a mission item">Mission</span> <span class="VPBadge info" title="Can be sent as a command (COMMAND_INT/COMMAND_LONG)">Command</span> {#MAV_CMD_NAV_LAND_LOCAL}
 
-<span class="warning">**SUPERSEDED:** Replaced By [MAV_CMD_NAV_LAND](#MAV_CMD_NAV_LAND) (2026-11) — Use [MAV_CMD_NAV_LAND](#MAV_CMD_NAV_LAND) in [COMMAND_INT](#COMMAND_INT) or [MISSION_ITEM_INT](#MISSION_ITEM_INT) with a local [MAV_FRAME](#MAV_FRAME) (e.g. [MAV_FRAME_LOCAL_NED](#MAV_FRAME_LOCAL_NED)). Note that its params 5/6 are X/Y (swapped relative to this command) and yaw is in degrees. Set descent rate with [MAV_CMD_DO_CHANGE_SPEED](#MAV_CMD_DO_CHANGE_SPEED) ([SPEED_TYPE_DESCENT_SPEED](#SPEED_TYPE_DESCENT_SPEED)). Landing target number and maximum offset have no equivalent.)</span>
+<span class="warning">**SUPERSEDED:** Replaced By [MAV_CMD_NAV_LAND](#MAV_CMD_NAV_LAND) (2026-11) — Use [MAV_CMD_NAV_LAND](#MAV_CMD_NAV_LAND) in [COMMAND_INT](#COMMAND_INT) or [MISSION_ITEM_INT](#MISSION_ITEM_INT) with a local [MAV_FRAME](#MAV_FRAME) (e.g. [MAV_FRAME_LOCAL_NED](#MAV_FRAME_LOCAL_NED)). Note that its params 5/6 are X/Y (swapped relative to this command) and yaw is in degrees. Set descent rate with [MAV_CMD_DO_CHANGE_SPEED](#MAV_CMD_DO_CHANGE_SPEED) ([SPEED_TYPE_DESCENT_SPEED](#SPEED_TYPE_DESCENT_SPEED)). Landing target number and maximum offset have no equivalent.</span>
 
 Land at local position (local frame only)
 
@@ -6834,7 +6834,7 @@ Param (Label) | Description | Values | Units
 
 ### MAV_CMD_NAV_TAKEOFF_LOCAL (24) — [SUP] <span class="VPBadge tip" title="Can be used as a mission item">Mission</span> <span class="VPBadge info" title="Can be sent as a command (COMMAND_INT/COMMAND_LONG)">Command</span> {#MAV_CMD_NAV_TAKEOFF_LOCAL}
 
-<span class="warning">**SUPERSEDED:** Replaced By [MAV_CMD_NAV_TAKEOFF](#MAV_CMD_NAV_TAKEOFF) (2026-11) — Use [MAV_CMD_NAV_TAKEOFF](#MAV_CMD_NAV_TAKEOFF) in [COMMAND_INT](#COMMAND_INT) or [MISSION_ITEM_INT](#MISSION_ITEM_INT) with a local [MAV_FRAME](#MAV_FRAME) (e.g. [MAV_FRAME_LOCAL_NED](#MAV_FRAME_LOCAL_NED)). Note that its params 5/6 are X/Y (swapped relative to this command) and pitch/yaw are in degrees. Set ascent rate with [MAV_CMD_DO_CHANGE_SPEED](#MAV_CMD_DO_CHANGE_SPEED) ([SPEED_TYPE_CLIMB_SPEED](#SPEED_TYPE_CLIMB_SPEED)).)</span>
+<span class="warning">**SUPERSEDED:** Replaced By [MAV_CMD_NAV_TAKEOFF](#MAV_CMD_NAV_TAKEOFF) (2026-11) — Use [MAV_CMD_NAV_TAKEOFF](#MAV_CMD_NAV_TAKEOFF) in [COMMAND_INT](#COMMAND_INT) or [MISSION_ITEM_INT](#MISSION_ITEM_INT) with a local [MAV_FRAME](#MAV_FRAME) (e.g. [MAV_FRAME_LOCAL_NED](#MAV_FRAME_LOCAL_NED)). Note that its params 5/6 are X/Y (swapped relative to this command) and pitch/yaw are in degrees. Set ascent rate with [MAV_CMD_DO_CHANGE_SPEED](#MAV_CMD_DO_CHANGE_SPEED) ([SPEED_TYPE_CLIMB_SPEED](#SPEED_TYPE_CLIMB_SPEED)).</span>
 
 Takeoff from local position (local frame only)
 
@@ -6864,8 +6864,8 @@ Param (Label) | Description | Values | Units
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 7 (Altitude) | Desired altitude |   | m 
 
 
@@ -6880,13 +6880,13 @@ Use [COMMAND_INT](common.md#COMMAND_INT)/[MISSION_ITEM_INT](common.md#MISSION_IT
 
 Param (Label) | Description | Values | Units
 --- | --- | --- | ---
-1 (Heading Required) | Leave loiter circle only when track heading towards the next waypoint (MAV_BOOL_TRUE). A value of MAV_BOOL_FALSE causes leaving when altitude is reached. Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) |   
+1 (Heading Required) | Leave loiter circle only when track heading towards the next waypoint ([MAV_BOOL_TRUE](#MAV_BOOL_TRUE)). A value of [MAV_BOOL_FALSE](#MAV_BOOL_FALSE) causes leaving when altitude is reached. Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) |   
 2 (Radius) | Loiter radius around waypoint for forward-only moving vehicles (not multicopters). If positive loiter clockwise, negative counter-clockwise, 0 means no change to standard loiter. |   | m 
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 4 (Xtrack Location) | Loiter circle exit location and/or path to next waypoint ("xtrack") for forward-only moving vehicles (not multicopters). 0 for the vehicle to converge towards the center xtrack when it leaves the loiter (the line between the centers of the current and next waypoint), 1 to converge to the direct line between the location that the vehicle exits the loiter radius and the next waypoint. NaN to use the current system default xtrack behaviour. | min: 0 max: 1 inc: 1 |   
-5 (Latitude/X) | Latitude (global frame) or X coordinate (local frame), according to MAV_FRAME. |   |   
-6 (Longitude/Y) | Longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME. |   |   
-7 (Altitude/Z) | Altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME. |   | m 
+5 (Latitude/X) | Latitude (global frame) or X coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). |   |   
+6 (Longitude/Y) | Longitude (global frame) or Y coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). |   |   
+7 (Altitude/Z) | Altitude (global frame) or Z coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). |   | m 
 
 
 ### MAV_CMD_DO_FOLLOW (32) <span class="VPBadge info" title="Can be sent as a command (COMMAND_INT/COMMAND_LONG)">Command</span> {#MAV_CMD_DO_FOLLOW}
@@ -6895,12 +6895,12 @@ Begin following a target
 
 Param (Label) | Description | Values | Units
 --- | --- | --- | ---
-1 (System ID) | System ID (of the FOLLOW_TARGET beacon). Send 0 to disable follow-me and return to the default position hold mode. | min: 0 max: 255 inc: 1 |   
+1 (System ID) | System ID (of the [FOLLOW_TARGET](#FOLLOW_TARGET) beacon). Send 0 to disable follow-me and return to the default position hold mode. | min: 0 max: 255 inc: 1 |   
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 4 (Altitude Mode) | Altitude mode: 0: Keep current altitude, 1: keep altitude difference to target, 2: go to a fixed altitude above home. | min: 0 max: 2 inc: 1 |   
 5 (Altitude) | Altitude above home. (used if mode=2) |   | m 
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 7 (Time to Land) | Time to land in which the MAV should go to the default position hold mode after a message RX timeout. | min: 0 | s 
 
 
@@ -6934,9 +6934,9 @@ Param (Label) | Description | Values | Units
 2 (Velocity) | Tangential Velocity. NaN: Use vehicle default velocity, or current velocity if already orbiting. |   | m/s 
 3 (Yaw Behavior) | Yaw behavior of the vehicle. | [ORBIT_YAW_BEHAVIOUR](#ORBIT_YAW_BEHAVIOUR) |   
 4 (Orbits) | Orbit around the centre point for this many radians (i.e. for a three-quarter orbit set 270*Pi/180). 0: Orbit forever. NaN: Use vehicle default, or current value if already orbiting. | min: 0 | rad 
-5 (Latitude/X) | Center point latitude (global frame) or X coordinate (local frame), according to MAV_FRAME. If no MAV_FRAME specified, MAV_FRAME_GLOBAL is assumed. INT32_MAX (COMMAND_INT) or NaN (COMMAND_LONG): Use current vehicle position, or current center if already orbiting. |   |   
-6 (Longitude/Y) | Center point longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME. If no MAV_FRAME specified, MAV_FRAME_GLOBAL is assumed. INT32_MAX (COMMAND_INT) or NaN (COMMAND_LONG): Use current vehicle position, or current center if already orbiting. |   |   
-7 (Altitude/Z) | Center point altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME. If no MAV_FRAME specified, MAV_FRAME_GLOBAL is assumed. NaN: Use current vehicle altitude. |   |   
+5 (Latitude/X) | Center point latitude (global frame) or X coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). If no [MAV_FRAME](#MAV_FRAME) specified, [MAV_FRAME_GLOBAL](#MAV_FRAME_GLOBAL) is assumed. INT32_MAX ([COMMAND_INT](#COMMAND_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)): Use current vehicle position, or current center if already orbiting. |   |   
+6 (Longitude/Y) | Center point longitude (global frame) or Y coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). If no [MAV_FRAME](#MAV_FRAME) specified, [MAV_FRAME_GLOBAL](#MAV_FRAME_GLOBAL) is assumed. INT32_MAX ([COMMAND_INT](#COMMAND_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)): Use current vehicle position, or current center if already orbiting. |   |   
+7 (Altitude/Z) | Center point altitude (global frame) or Z coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). If no [MAV_FRAME](#MAV_FRAME) specified, [MAV_FRAME_GLOBAL](#MAV_FRAME_GLOBAL) is assumed. NaN: Use current vehicle altitude. |   |   
 
 
 ### MAV_CMD_DO_FIGURE_EIGHT (35) <span class="VPBadge tip" title="Can be used as a mission item">Mission</span> <span class="VPBadge info" title="Can be sent as a command (COMMAND_INT/COMMAND_LONG)">Command</span> {#MAV_CMD_DO_FIGURE_EIGHT}
@@ -6959,9 +6959,9 @@ Param (Label) | Description | Units
 2 (Minor Radius) | Minor axis radius of the figure eight. Defines the radius of the two circles that make up the figure. Negative value has no effect.<br>NaN: The radius will be set to the default loiter radius. | m 
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 (Orientation) | Orientation of the figure eight major axis with respect to true north (range: [-pi,pi]). NaN: use default orientation aligned to true north. | rad 
-5 (Latitude/X) | Center point latitude (global frame) or X coordinate (local frame), according to MAV_FRAME. If no MAV_FRAME specified, MAV_FRAME_GLOBAL is assumed.<br>INT32_MAX (COMMAND_INT) or NaN (COMMAND_LONG): Use current vehicle position, or current center if already loitering. |   
-6 (Longitude/Y) | Center point longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME. If no MAV_FRAME specified, MAV_FRAME_GLOBAL is assumed.<br>INT32_MAX (COMMAND_INT) or NaN (COMMAND_LONG): Use current vehicle position, or current center if already loitering. |   
-7 (Altitude/Z) | Center point altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME. If no MAV_FRAME specified, MAV_FRAME_GLOBAL is assumed.<br>INT32_MAX or NaN: Use current vehicle altitude. |   
+5 (Latitude/X) | Center point latitude (global frame) or X coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). If no [MAV_FRAME](#MAV_FRAME) specified, [MAV_FRAME_GLOBAL](#MAV_FRAME_GLOBAL) is assumed.<br>INT32_MAX ([COMMAND_INT](#COMMAND_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)): Use current vehicle position, or current center if already loitering. |   
+6 (Longitude/Y) | Center point longitude (global frame) or Y coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). If no [MAV_FRAME](#MAV_FRAME) specified, [MAV_FRAME_GLOBAL](#MAV_FRAME_GLOBAL) is assumed.<br>INT32_MAX ([COMMAND_INT](#COMMAND_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)): Use current vehicle position, or current center if already loitering. |   
+7 (Altitude/Z) | Center point altitude (global frame) or Z coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). If no [MAV_FRAME](#MAV_FRAME) specified, [MAV_FRAME_GLOBAL](#MAV_FRAME_GLOBAL) is assumed.<br>INT32_MAX or NaN: Use current vehicle altitude. |   
 
 
 ### MAV_CMD_NAV_ARC_WAYPOINT (36) <span class="VPBadge tip" title="Can be used as a mission item">Mission</span> {#MAV_CMD_NAV_ARC_WAYPOINT}
@@ -6982,14 +6982,14 @@ Param (Label) | Description | Values | Units
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-5 (Latitude/X) | Latitude (global frame) or X coordinate (local frame), according to MAV_FRAME. |   |   
-6 (Longitude/Y) | Longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME. |   |   
-7 (Altitude/Z) | Altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME. |   | m 
+5 (Latitude/X) | Latitude (global frame) or X coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). |   |   
+6 (Longitude/Y) | Longitude (global frame) or Y coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). |   |   
+7 (Altitude/Z) | Altitude (global frame) or Z coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). |   | m 
 
 
 ### MAV_CMD_NAV_ROI (80) — [SUP] <span class="VPBadge tip" title="Can be used as a mission item">Mission</span> <span class="VPBadge info" title="Can be sent as a command (COMMAND_INT/COMMAND_LONG)">Command</span> {#MAV_CMD_NAV_ROI}
 
-<span class="warning">**SUPERSEDED:** Replaced By `MAV_CMD_DO_SET_ROI_*` (2018-01)</span>
+<span class="warning">**SUPERSEDED:** Replaced By [`MAV_CMD_DO_SET_ROI_*`](#MAV_CMD_DO_SET_ROI_LOCATION) (2018-01)</span>
 
 Sets the region of interest (ROI) for a sensor set or the vehicle itself. This can then be used by the vehicle's control system to control the vehicle attitude and the attitude of various sensors such as cameras.
 
@@ -7001,10 +7001,10 @@ Use [COMMAND_INT](common.md#COMMAND_INT)/[MISSION_ITEM_INT](common.md#MISSION_IT
 Param (Label) | Description | Values
 --- | --- | ---
 1 (ROI Mode) | Region of interest mode. | [MAV_ROI](#MAV_ROI) 
-2 (WP Index) | Waypoint index/ target ID. (see MAV_ROI enum) | min: 0 inc: 1 
+2 (WP Index) | Waypoint index/ target ID. (see [MAV_ROI](#MAV_ROI) enum) | min: 0 inc: 1 
 3 (ROI Index) | ROI index (allows a vehicle to manage multiple ROI's) | min: 0 inc: 1 
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 (X) | x the location of the fixed ROI (see MAV_FRAME) |   
+5 (X) | x the location of the fixed ROI (see [MAV_FRAME](#MAV_FRAME)) |   
 6 (Y) | y |   
 7 (Z) | z |   
 
@@ -7024,9 +7024,9 @@ Param (Label) | Description | Values | Units
 2 (Global Ctrl) | 0: Disable full path planning (without resetting map), 1: Enable, 2: Enable and reset map/occupancy grid, 3: Enable and reset planned route, but not occupancy grid | min: 0 max: 3 inc: 1 |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 4 (Yaw) | Yaw angle at goal |   | deg 
-5 (Latitude/X) | Goal latitude (global frame) or X coordinate (local frame), according to MAV_FRAME. |   |   
-6 (Longitude/Y) | Goal longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME. |   |   
-7 (Altitude/Z) | Goal altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME. |   |   
+5 (Latitude/X) | Goal latitude (global frame) or X coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). |   |   
+6 (Longitude/Y) | Goal longitude (global frame) or Y coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). |   |   
+7 (Altitude/Z) | Goal altitude (global frame) or Z coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). |   |   
 
 
 ### MAV_CMD_NAV_SPLINE_WAYPOINT (82) <span class="VPBadge tip" title="Can be used as a mission item">Mission</span> {#MAV_CMD_NAV_SPLINE_WAYPOINT}
@@ -7044,9 +7044,9 @@ Param (Label) | Description | Values | Units
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-5 (Latitude/X) | Goal latitude (global frame) or X coordinate (local frame), according to MAV_FRAME. |   |   
-6 (Longitude/Y) | Goal longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME. |   |   
-7 (Altitude/Z) | Goal altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME. |   |   
+5 (Latitude/X) | Goal latitude (global frame) or X coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). |   |   
+6 (Longitude/Y) | Goal longitude (global frame) or Y coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). |   |   
+7 (Altitude/Z) | Goal altitude (global frame) or Z coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). |   |   
 
 
 ### MAV_CMD_NAV_VTOL_TAKEOFF (84) <span class="VPBadge tip" title="Can be used as a mission item">Mission</span> <span class="VPBadge info" title="Can be sent as a command (COMMAND_INT/COMMAND_LONG)">Command</span> {#MAV_CMD_NAV_VTOL_TAKEOFF}
@@ -7064,9 +7064,9 @@ Param (Label) | Description | Values | Units
 2 (Transition Heading) | Front transition heading. | [VTOL_TRANSITION_HEADING](#VTOL_TRANSITION_HEADING) |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 4 (Yaw Angle) | Yaw angle. NaN to use the current system yaw heading mode (e.g. yaw towards next waypoint, yaw to home, etc.). |   | deg 
-5 (Latitude/X) | Latitude (global frame) or X coordinate (local frame), according to MAV_FRAME. |   |   
-6 (Longitude/Y) | Longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME. |   |   
-7 (Altitude/Z) | Altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME. |   | m 
+5 (Latitude/X) | Latitude (global frame) or X coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). |   |   
+6 (Longitude/Y) | Longitude (global frame) or Y coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). |   |   
+7 (Altitude/Z) | Altitude (global frame) or Z coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). |   | m 
 
 
 ### MAV_CMD_NAV_VTOL_LAND (85) <span class="VPBadge tip" title="Can be used as a mission item">Mission</span> <span class="VPBadge info" title="Can be sent as a command (COMMAND_INT/COMMAND_LONG)">Command</span> {#MAV_CMD_NAV_VTOL_LAND}
@@ -7084,9 +7084,9 @@ Param (Label) | Description | Values | Units
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 3 (Approach Altitude) | Approach altitude (with the same reference as the Altitude field). NaN if unspecified. |   | m 
 4 (Yaw) | Yaw angle. NaN to use the current system yaw heading mode (e.g. yaw towards next waypoint, yaw to home, etc.). |   | deg 
-5 (Latitude/X) | Latitude (global frame) or X coordinate (local frame), according to MAV_FRAME. |   |   
-6 (Longitude/Y) | Longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME. |   |   
-7 (Altitude/Z) | Landing altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME. NaN to use system default landing altitude (ignore value). |   | m 
+5 (Latitude/X) | Latitude (global frame) or X coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). |   |   
+6 (Longitude/Y) | Longitude (global frame) or Y coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). |   |   
+7 (Altitude/Z) | Landing altitude (global frame) or Z coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). NaN to use system default landing altitude (ignore value). |   | m 
 
 
 ### MAV_CMD_NAV_GUIDED_ENABLE (92) <span class="VPBadge tip" title="Can be used as a mission item">Mission</span> <span class="VPBadge info" title="Can be sent as a command (COMMAND_INT/COMMAND_LONG)">Command</span> {#MAV_CMD_NAV_GUIDED_ENABLE}
@@ -7095,12 +7095,12 @@ Hand control over to an external controller
 
 Param (Label) | Description | Values
 --- | --- | ---
-1 (Enable) | Guided mode on (MAV_BOOL_TRUE). A value of MAV_BOOL_FALSE turns guided mode off. Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
+1 (Enable) | Guided mode on ([MAV_BOOL_TRUE](#MAV_BOOL_TRUE)). A value of [MAV_BOOL_FALSE](#MAV_BOOL_FALSE) turns guided mode off. Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -7114,8 +7114,8 @@ Param (Label) | Description | Values | Units
 2 (Hour) | hour (24h format, UTC, -1 to ignore) | min: -1 max: 23 inc: 1 |   
 3 (Minute) | minute (24h format, UTC, -1 to ignore) | min: -1 max: 59 inc: 1 |   
 4 (Second) | second (24h format, UTC, -1 to ignore) | min: -1 max: 59 inc: 1 |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 
 
@@ -7134,9 +7134,9 @@ Param (Label) | Description | Values | Units
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-5 (Latitude/X) | Latitude (global frame) or X coordinate (local frame), according to MAV_FRAME. |   |   
-6 (Longitude/Y) | Longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME. |   |   
-7 (Altitude/Z) | Altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME. |   | m 
+5 (Latitude/X) | Latitude (global frame) or X coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). |   |   
+6 (Longitude/Y) | Longitude (global frame) or Y coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). |   |   
+7 (Altitude/Z) | Altitude (global frame) or Z coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). |   | m 
 
 
 ### MAV_CMD_NAV_LAST (95) {#MAV_CMD_NAV_LAST}
@@ -7149,8 +7149,8 @@ Param (Label) | Description
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 
 
@@ -7164,8 +7164,8 @@ Param (Label) | Description | Values | Units
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 
 
@@ -7179,8 +7179,8 @@ Param (Label) | Description | Units
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 (Altitude) | Target Altitude | m 
 
 
@@ -7194,8 +7194,8 @@ Param (Label) | Description | Values | Units
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 
 
@@ -7208,9 +7208,9 @@ Param (Label) | Description | Values | Units
 1 (Angle) | target angle [0-360]. Absolute angles: 0 is north. Relative angle: 0 is initial yaw. Direction set by param3. | min: 0 max: 360 | deg 
 2 (Angular Speed) | angular speed | min: 0 | deg/s 
 3 (Direction) | direction: -1: counter clockwise, 0: shortest direction, 1: clockwise | min: -1 max: 1 inc: 1 |   
-4 (Relative) | Relative offset (MAV_BOOL_TRUE). A value of MAV_BOOL_FALSE specifies an absolute angle. Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+4 (Relative) | Relative offset ([MAV_BOOL_TRUE](#MAV_BOOL_TRUE)). A value of [MAV_BOOL_FALSE](#MAV_BOOL_FALSE) specifies an absolute angle. Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 
 
@@ -7224,8 +7224,8 @@ Param (Label) | Description
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 
 
@@ -7235,12 +7235,12 @@ Set system mode.
 
 Param (Label) | Description | Values
 --- | --- | ---
-1 (Mode) | Mode flags. MAV_MODE values can be used to set some mode flag combinations. | [MAV_MODE_FLAG](#MAV_MODE_FLAG) 
-2 (Custom Mode) | Custom system-specific mode (see target autopilot specifications for mode information). If MAV_MODE_FLAG_CUSTOM_MODE_ENABLED is set in param1 (mode) this mode is used: otherwise the field is ignored. |   
+1 (Mode) | Mode flags. [MAV_MODE](#MAV_MODE) values can be used to set some mode flag combinations. | [MAV_MODE_FLAG](#MAV_MODE_FLAG) 
+2 (Custom Mode) | Custom system-specific mode (see target autopilot specifications for mode information). If [MAV_MODE_FLAG_CUSTOM_MODE_ENABLED](#MAV_MODE_FLAG_CUSTOM_MODE_ENABLED) is set in param1 (mode) this mode is used: otherwise the field is ignored. |   
 3 (Custom Submode) | Custom sub mode - this is system specific, please refer to the individual autopilot specifications for details. |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -7254,8 +7254,8 @@ Param (Label) | Description | Values
 2 (Repeat) | Repeat count | min: 0 inc: 1 
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -7269,8 +7269,8 @@ Param (Label) | Description | Values | Units
 2 (Speed) | Speed (-1 indicates no change, -2 indicates return to default vehicle speed) | min: -2 | m/s 
 3 (Throttle) | Throttle (-1 indicates no change, -2 indicates return to default vehicle throttle value) | min: -2 | % 
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 
 
@@ -7288,7 +7288,7 @@ Use [COMMAND_INT](common.md#COMMAND_INT)/[MISSION_ITEM_INT](common.md#MISSION_IT
 
 Param (Label) | Description | Values | Units
 --- | --- | --- | ---
-1 (Use Current) | Use current location (MAV_BOOL_TRUE). A value of MAV_BOOL_FALSE uses the specified location. Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) |   
+1 (Use Current) | Use current location ([MAV_BOOL_TRUE](#MAV_BOOL_TRUE)). A value of [MAV_BOOL_FALSE](#MAV_BOOL_FALSE) uses the specified location. Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) |   
 2 (Roll) | Roll angle (of surface). Range: -180..180 degrees. NAN or 0 means value not set. 0.01 indicates zero roll. | min: -180 max: 180 | deg 
 3 (Pitch) | Pitch angle (of surface). Range: -90..90 degrees. NAN or 0 means value not set. 0.01 means zero pitch. | min: -90 max: 90 | deg 
 4 (Yaw) | Yaw angle. NaN to use default heading. Range: -180..180 degrees. | min: -180 max: 180 | deg 
@@ -7309,8 +7309,8 @@ Param (Label) | Description | Values
 2 (Value) | Parameter value |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -7324,8 +7324,8 @@ Param (Label) | Description | Values
 2 (Setting) | Setting. (1=on, 0=off, others possible depending on system hardware) | min: 0 inc: 1 
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -7339,8 +7339,8 @@ Param (Label) | Description | Values | Units
 2 (Count) | Cycle count. | min: 1 inc: 1 |   
 3 (Time) | Cycle time. | min: 0 | s 
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 
 
@@ -7354,8 +7354,8 @@ Param (Label) | Description | Values | Units
 2 (PWM) | Pulse Width Modulation. | min: 0 inc: 1 | us 
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 
 
@@ -7369,8 +7369,8 @@ Param (Label) | Description | Values | Units
 2 (PWM) | Pulse Width Modulation. | min: 0 inc: 1 | us 
 3 (Count) | Cycle count. | min: 1 inc: 1 |   
 4 (Time) | Cycle time. | min: 0 | s 
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 
 
@@ -7387,12 +7387,12 @@ Support for this command can also be tested by sending the command with param1=0
 
 Param (Label) | Description | Values
 --- | --- | ---
-1 (Terminate) | Flight termination activated if > 0.5. Otherwise not activated and ACK with MAV_RESULT_FAILED. | min: 0 max: 1 inc: 1 
+1 (Terminate) | Flight termination activated if > 0.5. Otherwise not activated and ACK with [MAV_RESULT_FAILED](#MAV_RESULT_FAILED). | min: 0 max: 1 inc: 1 
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -7406,8 +7406,8 @@ Param (Label) | Description | Values | Units
 2 (Frame) | Frame of new altitude. | [MAV_FRAME](#MAV_FRAME) |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 
 
@@ -7421,8 +7421,8 @@ Param (Label) | Description | Values
 2 (Actuator 2) | Actuator 2 value, scaled from [-1 to 1]. NaN to ignore. | min: -1 max: 1 
 3 (Actuator 3) | Actuator 3 value, scaled from [-1 to 1]. NaN to ignore. | min: -1 max: 1 
 4 (Actuator 4) | Actuator 4 value, scaled from [-1 to 1]. NaN to ignore. | min: -1 max: 1 
-5 (Actuator 5) | Actuator 5 value.<br>If sent in COMMAND_LONG: value is scaled from [-1 to 1]. NaN to ignore.<br>If sent in COMMAND_INT or MISSION_ITEM_INT: value is scaled by 1e7. INT32_MAX to ignore. |   
-6 (Actuator 6) | Actuator 6 value.<br>If sent in COMMAND_LONG: value is scaled from [-1 to 1]. NaN to ignore.<br>If sent in COMMAND_INT or MISSION_ITEM_INT: value is scaled by 1e7. INT32_MAX to ignore. |   
+5 (Actuator 5) | Actuator 5 value.<br>If sent in [COMMAND_LONG](#COMMAND_LONG): value is scaled from [-1 to 1]. NaN to ignore.<br>If sent in [COMMAND_INT](#COMMAND_INT) or [MISSION_ITEM_INT](#MISSION_ITEM_INT): value is scaled by 1e7. INT32_MAX to ignore. |   
+6 (Actuator 6) | Actuator 6 value.<br>If sent in [COMMAND_LONG](#COMMAND_LONG): value is scaled from [-1 to 1]. NaN to ignore.<br>If sent in [COMMAND_INT](#COMMAND_INT) or [MISSION_ITEM_INT](#MISSION_ITEM_INT): value is scaled by 1e7. INT32_MAX to ignore. |   
 7 (Index) | Index of actuator set (i.e if set to 1, Actuator 1 becomes Actuator 7) | min: 0 inc: 1 
 
 
@@ -7494,8 +7494,8 @@ Param (Label) | Description | Units
 2 (Speed) | Landing speed | m/s 
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -7509,8 +7509,8 @@ Param (Label) | Description | Units
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -7529,9 +7529,9 @@ Param (Label) | Description | Values | Units
 2 (Bitmask) | Bitmask of option flags. | [MAV_DO_REPOSITION_FLAGS](#MAV_DO_REPOSITION_FLAGS) |   
 3 (Radius) | Loiter radius for planes. Positive values only, direction is controlled by Yaw value. A value of zero or NaN is ignored. |   | m 
 4 (Yaw) | Yaw heading (heading reference defined in Bitmask field). NaN to use the current system yaw heading mode (e.g. yaw towards next waypoint, yaw to home, etc.). For planes indicates loiter direction (0: clockwise, 1: counter clockwise) |   | rad 
-5 (Latitude/X) | Latitude (global frame) or X coordinate (local frame), according to MAV_FRAME. |   |   
-6 (Longitude/Y) | Longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME. |   |   
-7 (Altitude/Z) | Altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME. |   | m 
+5 (Latitude/X) | Latitude (global frame) or X coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). |   |   
+6 (Longitude/Y) | Longitude (global frame) or Y coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). |   |   
+7 (Altitude/Z) | Altitude (global frame) or Z coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). |   | m 
 
 
 ### MAV_CMD_DO_PAUSE_CONTINUE (193) <span class="VPBadge tip" title="Can be used as a mission item">Mission</span> <span class="VPBadge info" title="Can be sent as a command (COMMAND_INT/COMMAND_LONG)">Command</span> {#MAV_CMD_DO_PAUSE_CONTINUE}
@@ -7540,12 +7540,12 @@ If in a GPS controlled position mode, hold the current position or continue.
 
 Param (Label) | Description | Values
 --- | --- | ---
-1 (Continue) | Continue mission (MAV_BOOL_TRUE). A value of MAV_BOOL_FALSE pauses the current mission or reposition command and holds current position (a VTOL capable vehicle should enter hover mode (multicopter and VTOL planes); a plane should loiter with the default loiter radius). Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
+1 (Continue) | Continue mission ([MAV_BOOL_TRUE](#MAV_BOOL_TRUE)). A value of [MAV_BOOL_FALSE](#MAV_BOOL_FALSE) pauses the current mission or reposition command and holds current position (a VTOL capable vehicle should enter hover mode (multicopter and VTOL planes); a plane should loiter with the default loiter radius). Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -7555,12 +7555,12 @@ Set moving direction to forward or reverse.
 
 Param (Label) | Description | Values
 --- | --- | ---
-1 (Reverse) | Reverse direction (MAV_BOOL_TRUE). A value of MAV_BOOL_FALSE specifies forward direction. Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
+1 (Reverse) | Reverse direction ([MAV_BOOL_TRUE](#MAV_BOOL_TRUE)). A value of [MAV_BOOL_FALSE](#MAV_BOOL_FALSE) specifies forward direction. Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -7579,9 +7579,9 @@ Param (Label) | Description | Units
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 (Latitude/X) | ROI latitude (global frame) or X coordinate (local frame), according to MAV_FRAME. |   
-6 (Longitude/Y) | ROI longitude (global frame) or Y coordinate (local frame), according to MAV_FRAME. |   
-7 (Altitude/Z) | ROI altitude (global frame) or Z coordinate (local frame), according to MAV_FRAME. | m 
+5 (Latitude/X) | ROI latitude (global frame) or X coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). |   
+6 (Longitude/Y) | ROI longitude (global frame) or Y coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). |   
+7 (Altitude/Z) | ROI altitude (global frame) or Z coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). | m 
 
 
 ### MAV_CMD_DO_SET_ROI_WPNEXT_OFFSET (196) <span class="VPBadge tip" title="Can be used as a mission item">Mission</span> {#MAV_CMD_DO_SET_ROI_WPNEXT_OFFSET}
@@ -7609,8 +7609,8 @@ Param (Label) | Description
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 
 
@@ -7624,8 +7624,8 @@ Param (Label) | Description | Values
 2 (Gimbal device ID) | Component ID of gimbal device to address (or 1-6 for non-MAVLink gimbal), 0 for all gimbal device components. Send command multiple times for more than one gimbal (but not all gimbals). |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -7639,14 +7639,14 @@ Param (Label) | Description | Values | Units
 2 (Transmission) | Transmission: 0: disabled, 1: enabled compressed, 2: enabled raw | min: 0 max: 2 inc: 1 |   
 3 (Interval) | Transmission mode: 0: video stream, >0: single images every n seconds | min: 0 | s 
 4 (Recording) | Recording: 0: disabled, 1: enabled compressed, 2: enabled raw | min: 0 max: 2 inc: 1 |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 
 
 ### MAV_CMD_DO_SET_ROI (201) — [SUP] <span class="VPBadge tip" title="Can be used as a mission item">Mission</span> <span class="VPBadge info" title="Can be sent as a command (COMMAND_INT/COMMAND_LONG)">Command</span> {#MAV_CMD_DO_SET_ROI}
 
-<span class="warning">**SUPERSEDED:** Replaced By `MAV_CMD_DO_SET_ROI_*` (2018-01)</span>
+<span class="warning">**SUPERSEDED:** Replaced By [`MAV_CMD_DO_SET_ROI_*`](#MAV_CMD_DO_SET_ROI_LOCATION) (2018-01)</span>
 
 Sets the region of interest (ROI) for a sensor set or the vehicle itself. This can then be used by the vehicle's control system to control the vehicle attitude and the attitude of various sensors such as cameras.
 
@@ -7661,14 +7661,14 @@ Param (Label) | Description | Values
 2 (WP Index) | Waypoint index/ target ID (depends on param 1). | min: 0 inc: 1 
 3 (ROI Index) | Region of interest index. (allows a vehicle to manage multiple ROI's) | min: 0 inc: 1 
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | MAV_ROI_WPNEXT: pitch offset from next waypoint, MAV_ROI_LOCATION: latitude |   
-6 | MAV_ROI_WPNEXT: roll offset from next waypoint, MAV_ROI_LOCATION: longitude |   
-7 | MAV_ROI_WPNEXT: yaw offset from next waypoint, MAV_ROI_LOCATION: altitude |   
+5 | [MAV_ROI_WPNEXT](#MAV_ROI_WPNEXT): pitch offset from next waypoint, [MAV_ROI_LOCATION](#MAV_ROI_LOCATION): latitude |   
+6 | [MAV_ROI_WPNEXT](#MAV_ROI_WPNEXT): roll offset from next waypoint, [MAV_ROI_LOCATION](#MAV_ROI_LOCATION): longitude |   
+7 | [MAV_ROI_WPNEXT](#MAV_ROI_WPNEXT): yaw offset from next waypoint, [MAV_ROI_LOCATION](#MAV_ROI_LOCATION): altitude |   
 
 
 ### MAV_CMD_DO_DIGICAM_CONFIGURE (202) <span class="VPBadge tip" title="Can be used as a mission item">Mission</span> <span class="VPBadge info" title="Can be sent as a command (COMMAND_INT/COMMAND_LONG)">Command</span> {#MAV_CMD_DO_DIGICAM_CONFIGURE}
 
-Configure digital camera. This is a fallback message for systems that have not yet implemented [PARAM_EXT_XXX](#PARAM_EXT_XXX) messages and camera definition files (see https://mavlink.io/en/services/camera_def.html ).
+Configure digital camera. This is a fallback message for systems that have not yet implemented PARAM_EXT_XXX messages and camera definition files (see https://mavlink.io/en/services/camera_def.html ).
 
 Param (Label) | Description | Values | Units
 --- | --- | --- | ---
@@ -7683,7 +7683,7 @@ Param (Label) | Description | Values | Units
 
 ### MAV_CMD_DO_DIGICAM_CONTROL (203) <span class="VPBadge tip" title="Can be used as a mission item">Mission</span> <span class="VPBadge info" title="Can be sent as a command (COMMAND_INT/COMMAND_LONG)">Command</span> {#MAV_CMD_DO_DIGICAM_CONTROL}
 
-Control digital camera. This is a fallback message for systems that have not yet implemented [PARAM_EXT_XXX](#PARAM_EXT_XXX) messages and camera definition files (see https://mavlink.io/en/services/camera_def.html ).
+Control digital camera. This is a fallback message for systems that have not yet implemented PARAM_EXT_XXX messages and camera definition files (see https://mavlink.io/en/services/camera_def.html ).
 
 Param (Label) | Description
 --- | ---
@@ -7698,16 +7698,16 @@ Param (Label) | Description
 
 ### MAV_CMD_DO_MOUNT_CONFIGURE (204) — [SUP] <span class="VPBadge info" title="Can be sent as a command (COMMAND_INT/COMMAND_LONG)">Command</span> {#MAV_CMD_DO_MOUNT_CONFIGURE}
 
-<span class="warning">**SUPERSEDED:** Replaced By [MAV_CMD_DO_GIMBAL_MANAGER_CONFIGURE](#MAV_CMD_DO_GIMBAL_MANAGER_CONFIGURE) (2020-01) — The message can still be used to communicate with legacy gimbals implementing it.)</span>
+<span class="warning">**SUPERSEDED:** Replaced By [MAV_CMD_DO_GIMBAL_MANAGER_CONFIGURE](#MAV_CMD_DO_GIMBAL_MANAGER_CONFIGURE) (2020-01) — The message can still be used to communicate with legacy gimbals implementing it.</span>
 
 Mission command to configure a camera or antenna mount
 
 Param (Label) | Description | Values
 --- | --- | ---
 1 (Mode) | Mount operation mode | [MAV_MOUNT_MODE](#MAV_MOUNT_MODE) 
-2 (Stabilize Roll) | Stabilize roll (MAV_BOOL_TRUE). Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
-3 (Stabilize Pitch) | Stabilize pitch (MAV_BOOL_TRUE). Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
-4 (Stabilize Yaw) | Stabilize yaw (MAV_BOOL_TRUE). Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
+2 (Stabilize Roll) | Stabilize roll ([MAV_BOOL_TRUE](#MAV_BOOL_TRUE)). Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
+3 (Stabilize Pitch) | Stabilize pitch ([MAV_BOOL_TRUE](#MAV_BOOL_TRUE)). Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
+4 (Stabilize Yaw) | Stabilize yaw ([MAV_BOOL_TRUE](#MAV_BOOL_TRUE)). Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
 5 (Roll Input Mode) | Roll input (0 = angle body frame, 1 = angular rate, 2 = angle absolute frame) |   
 6 (Pitch Input Mode) | Pitch input (0 = angle body frame, 1 = angular rate, 2 = angle absolute frame) |   
 7 (Yaw Input Mode) | Yaw input (0 = angle body frame, 1 = angular rate, 2 = angle absolute frame) |   
@@ -7715,7 +7715,7 @@ Param (Label) | Description | Values
 
 ### MAV_CMD_DO_MOUNT_CONTROL (205) — [SUP] <span class="VPBadge tip" title="Can be used as a mission item">Mission</span> <span class="VPBadge info" title="Can be sent as a command (COMMAND_INT/COMMAND_LONG)">Command</span> {#MAV_CMD_DO_MOUNT_CONTROL}
 
-<span class="warning">**SUPERSEDED:** Replaced By [MAV_CMD_DO_GIMBAL_MANAGER_PITCHYAW](#MAV_CMD_DO_GIMBAL_MANAGER_PITCHYAW) (2020-01) — This message is ambiguous and inconsistent. It has been superseded by [MAV_CMD_DO_GIMBAL_MANAGER_PITCHYAW](#MAV_CMD_DO_GIMBAL_MANAGER_PITCHYAW) and `MAV_CMD_DO_SET_ROI_*` variants. The message can still be used to communicate with legacy gimbals implementing it.)</span>
+<span class="warning">**SUPERSEDED:** Replaced By [MAV_CMD_DO_GIMBAL_MANAGER_PITCHYAW](#MAV_CMD_DO_GIMBAL_MANAGER_PITCHYAW) (2020-01) — This message is ambiguous and inconsistent. It has been superseded by [MAV_CMD_DO_GIMBAL_MANAGER_PITCHYAW](#MAV_CMD_DO_GIMBAL_MANAGER_PITCHYAW) and [`MAV_CMD_DO_SET_ROI_*`](#MAV_CMD_DO_SET_ROI_LOCATION) variants. The message can still be used to communicate with legacy gimbals implementing it.</span>
 
 Mission command to control a camera or antenna mount
 
@@ -7738,10 +7738,10 @@ Param (Label) | Description | Values | Units
 --- | --- | --- | ---
 1 (Distance) | Camera trigger distance. 0 to stop triggering. | min: 0 | m 
 2 (Shutter) | Camera shutter integration time. -1 or 0 to ignore | min: -1 inc: 1 | ms 
-3 (Trigger) | Trigger camera once, immediately (MAV_BOOL_TRUE). Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) |   
-4 (Target Camera ID) | Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the MAV_CMD is used in a mission. | min: 0 max: 255 inc: 1 |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+3 (Trigger) | Trigger camera once, immediately ([MAV_BOOL_TRUE](#MAV_BOOL_TRUE)). Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) |   
+4 (Target Camera ID) | Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the [MAV_CMD](#mav_commands) is used in a mission. | min: 0 max: 255 inc: 1 |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 
 
@@ -7759,8 +7759,8 @@ Param (Label) | Description | Values
 2 (Types) | Fence types to enable or disable as a bitmask. 0: field is unused/all fences should be enabled or disabled (for compatibility reasons). Parameter is ignored if param1=2. | [FENCE_TYPE](#FENCE_TYPE) 
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -7774,8 +7774,8 @@ Param (Label) | Description | Values
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -7800,12 +7800,12 @@ Change to/from inverted flight.
 
 Param (Label) | Description | Values
 --- | --- | ---
-1 (Inverted) | Inverted flight (MAV_BOOL_TRUE). A value of MAV_BOOL_FALSE specifies normal flight. Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
+1 (Inverted) | Inverted flight ([MAV_BOOL_TRUE](#MAV_BOOL_TRUE)). A value of [MAV_BOOL_FALSE](#MAV_BOOL_FALSE) specifies normal flight. Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -7819,8 +7819,8 @@ Param (Label) | Description | Values
 2 (Action) | Gripper action to perform. | [GRIPPER_ACTIONS](#GRIPPER_ACTIONS) 
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -7830,12 +7830,12 @@ Enable/disable autotune.
 
 Param (Label) | Description | Values
 --- | --- | ---
-1 (Enable) | Enable autotune (MAV_BOOL_TRUE). A value of MAV_BOOL_FALSE disables autotune. Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
+1 (Enable) | Enable autotune ([MAV_BOOL_TRUE](#MAV_BOOL_TRUE)). A value of [MAV_BOOL_FALSE](#MAV_BOOL_FALSE) disables autotune. Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
 2 (Axis) | Specify axes for which autotuning is enabled/disabled. 0 indicates the field is unused (for compatibility reasons). If 0 the autopilot will follow its default behaviour, which is usually to tune all axes. | [AUTOTUNE_AXIS](#AUTOTUNE_AXIS) 
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -7847,10 +7847,10 @@ Param (Label) | Description | Values | Units
 --- | --- | --- | ---
 1 (Yaw) | Yaw angle to adjust steering by. |   | deg 
 2 (Speed) | Speed. |   | m/s 
-3 (Angle) | Relative final angle (MAV_BOOL_TRUE). A value of MAV_BOOL_FALSE specifies an absolute angle. Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) |   
+3 (Angle) | Relative final angle ([MAV_BOOL_TRUE](#MAV_BOOL_TRUE)). A value of [MAV_BOOL_FALSE](#MAV_BOOL_FALSE) specifies an absolute angle. Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 
 
@@ -7862,10 +7862,10 @@ Param (Label) | Description | Values | Units
 --- | --- | --- | ---
 1 (Trigger Cycle) | Camera trigger cycle time. -1 or 0 to ignore. | min: -1 inc: 1 | ms 
 2 (Shutter Integration) | Camera shutter integration time. Should be less than trigger cycle time. -1 or 0 to ignore. | min: -1 inc: 1 | ms 
-3 (Target Camera ID) | Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the MAV_CMD is used in a mission. | min: 0 max: 255 inc: 1 |   
+3 (Target Camera ID) | Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the [MAV_CMD](#mav_commands) is used in a mission. | min: 0 max: 255 inc: 1 |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 
 
@@ -7881,8 +7881,8 @@ Param (Label) | Description
 2 (Q2) | quaternion param q2, x (0 in null-rotation) 
 3 (Q3) | quaternion param q3, y (0 in null-rotation) 
 4 (Q4) | quaternion param q4, z (0 in null-rotation) 
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 
 
@@ -7896,8 +7896,8 @@ Param (Label) | Description | Values
 2 (Component ID) | Component ID | min: 0 max: 255 inc: 1 
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -7911,8 +7911,8 @@ Param (Label) | Description | Values | Units
 2 (Min Altitude) | Altitude (MSL) min - if vehicle moves below this alt, the command will be aborted and the mission will continue. 0 means no lower altitude limit. |   | m 
 3 (Max Altitude) | Altitude (MSL) max - if vehicle moves above this alt, the command will be aborted and the mission will continue. 0 means no upper altitude limit. |   | m 
 4 (Horiz. Move Limit) | Horizontal move limit - if vehicle moves more than this distance from its location at the moment the command was executed, the command will be aborted and the mission will continue. 0 means no horizontal move limit. | min: 0 | m 
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 
 
@@ -7922,12 +7922,12 @@ Control vehicle engine. This is interpreted by the vehicles engine controller to
 
 Param (Label) | Description | Values | Units
 --- | --- | --- | ---
-1 (Start Engine) | Start engine (MAV_BOOL_TRUE). A value of MAV_BOOL_FALSE stops the engine. Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) |   
-2 (Cold Start) | Cold start engine (MAV_BOOL_TRUE). A value of MAV_BOOL_FALSE performs a warm start. Controls use of choke where applicable. Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) |   
+1 (Start Engine) | Start engine ([MAV_BOOL_TRUE](#MAV_BOOL_TRUE)). A value of [MAV_BOOL_FALSE](#MAV_BOOL_FALSE) stops the engine. Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) |   
+2 (Cold Start) | Cold start engine ([MAV_BOOL_TRUE](#MAV_BOOL_TRUE)). A value of [MAV_BOOL_FALSE](#MAV_BOOL_FALSE) performs a warm start. Controls use of choke where applicable. Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) |   
 3 (Height Delay) | Height delay. This is for commanding engine start only after the vehicle has gained the specified height. Used in VTOL vehicles during takeoff to start engine after the aircraft is off the ground. Zero for no delay. | min: 0 | m 
 4 (Options) | A bitmask of options for engine control | [ENGINE_CONTROL_OPTIONS](#ENGINE_CONTROL_OPTIONS) |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 
 
@@ -7950,11 +7950,11 @@ The command will ACK with [MAV_RESULT_FAILED](#MAV_RESULT_FAILED) if the sequenc
 Param (Label) | Description | Values
 --- | --- | ---
 1 (Number) | Mission sequence value to set. -1 for the current mission item (use to reset mission without changing current mission item). | min: -1 inc: 1 
-2 (Reset Mission) | Reset mission. A value of MAV_BOOL_TRUE resets jump counters to initial values and changes mission state "completed" to be "active" or "paused". Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
+2 (Reset Mission) | Reset mission. A value of [MAV_BOOL_TRUE](#MAV_BOOL_TRUE) resets jump counters to initial values and changes mission state "completed" to be "active" or "paused". Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -7968,8 +7968,8 @@ Param (Label) | Description
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 
 
@@ -7981,7 +7981,7 @@ Param (Label) | Description | Values
 --- | --- | ---
 1 (Gyro Temperature) | 1: gyro calibration, 3: gyro temperature calibration | min: 0 max: 3 inc: 1 
 2 (Magnetometer) | Magnetometer calibration action. | [PREFLIGHT_CALIBRATION_MAGNETOMETER](#PREFLIGHT_CALIBRATION_MAGNETOMETER) 
-3 (Ground Pressure) | Ground pressure calibration (MAV_BOOL_TRUE). Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
+3 (Ground Pressure) | Ground pressure calibration ([MAV_BOOL_TRUE](#MAV_BOOL_TRUE)). Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
 4 (Remote Control) | 1: radio RC calibration, 2: RC trim calibration | min: 0 max: 1 inc: 1 
 5 (Accelerometer) | Accelerometer calibration action. | [PREFLIGHT_CALIBRATION_ACCELEROMETER](#PREFLIGHT_CALIBRATION_ACCELEROMETER) 
 6 (Compmot or Airspeed) | 1: APM: compass/motor interference calibration (PX4: airspeed calibration, deprecated), 2: airspeed calibration | min: 0 max: 2 inc: 1 
@@ -8005,7 +8005,7 @@ Param (Label) | Description | Values
 
 ### MAV_CMD_PREFLIGHT_UAVCAN (243) <span class="VPBadge info" title="Can be sent as a command (COMMAND_INT/COMMAND_LONG)">Command</span> {#MAV_CMD_PREFLIGHT_UAVCAN}
 
-Trigger UAVCAN configuration (actuator ID assignment and direction mapping). Note that this maps to the legacy UAVCAN v0 function [UAVCAN_ENUMERATE](#UAVCAN_ENUMERATE), which is intended to be executed just once during initial vehicle configuration (it is not a normal pre-flight command and has been poorly named).
+Trigger UAVCAN configuration (actuator ID assignment and direction mapping). Note that this maps to the legacy UAVCAN v0 function UAVCAN_ENUMERATE, which is intended to be executed just once during initial vehicle configuration (it is not a normal pre-flight command and has been poorly named).
 
 Param (Label) | Description
 --- | ---
@@ -8013,8 +8013,8 @@ Param (Label) | Description
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 
 
@@ -8028,8 +8028,8 @@ Param (Label) | Description | Values | Units
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 3 (Logging Rate) | Onboard logging: 0: Ignore, 1: Start default rate logging, -1: Stop logging, > 1: logging rate (e.g. set to 1000 for 1000 Hz logging) | min: -1 inc: 1 | Hz 
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 
 
@@ -8043,14 +8043,14 @@ Param (Label) | Description | Values
 2 (Companion) | Action to take for onboard computer. | [REBOOT_SHUTDOWN_ACTION](#REBOOT_SHUTDOWN_ACTION) 
 3 (Component Action) | Action to take for component specified in param4. | [REBOOT_SHUTDOWN_ACTION](#REBOOT_SHUTDOWN_ACTION) 
 4 (Component ID) | MAVLink Component ID targeted in param3 (0 for all components). | min: 0 max: 255 inc: 1 
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 6 (Conditions) | Conditions under which reboot/shutdown is allowed. | [REBOOT_SHUTDOWN_CONDITIONS](#REBOOT_SHUTDOWN_CONDITIONS) 
 7 | WIP: ID (e.g. camera ID -1 for all IDs) |   
 
 
 ### MAV_CMD_OBLIQUE_SURVEY (260) <span class="VPBadge tip" title="Can be used as a mission item">Mission</span> <span class="VPBadge info" title="Can be sent as a command (COMMAND_INT/COMMAND_LONG)">Command</span> {#MAV_CMD_OBLIQUE_SURVEY}
 
-Mission command to set a Camera Auto Mount Pivoting Oblique Survey (Replaces [CAM_TRIGG_DIST](#CAM_TRIGG_DIST) for this purpose). The camera is triggered each time this distance is exceeded, then the mount moves to the next position. Params 4~6 set-up the angle limits and number of positions for oblique survey, where mount-enabled vehicles automatically roll the camera between shots to emulate an oblique camera setup (providing an increased HFOV). This command can also be used to set the shutter integration time for the camera.
+Mission command to set a Camera Auto Mount Pivoting Oblique Survey (Replaces CAM_TRIGG_DIST for this purpose). The camera is triggered each time this distance is exceeded, then the mount moves to the next position. Params 4~6 set-up the angle limits and number of positions for oblique survey, where mount-enabled vehicles automatically roll the camera between shots to emulate an oblique camera setup (providing an increased HFOV). This command can also be used to set the shutter integration time for the camera.
 
 Param (Label) | Description | Values | Units
 --- | --- | --- | ---
@@ -8076,8 +8076,8 @@ Param (Label) | Description | Values
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -8091,8 +8091,8 @@ Param (Label) | Description | Values
 2 (Last Item) | last_item:  the last mission item to run (after this item is run, the mission ends) | min: 0 inc: 1 
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -8107,7 +8107,7 @@ Param (Label) | Description | Values | Units
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 5 (Output Function) | Actuator Output function | [ACTUATOR_OUTPUT_FUNCTION](#ACTUATOR_OUTPUT_FUNCTION) |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 
 
@@ -8122,7 +8122,7 @@ Param (Label) | Description | Values
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 5 (Output Function) | Actuator Output function | [ACTUATOR_OUTPUT_FUNCTION](#ACTUATOR_OUTPUT_FUNCTION) 
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -8132,12 +8132,12 @@ Arms / Disarms a component
 
 Param (Label) | Description | Values
 --- | --- | ---
-1 (Arm) | Arm (MAV_BOOL_TRUE). A value of MAV_BOOL_FALSE disarms. Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
+1 (Arm) | Arm ([MAV_BOOL_TRUE](#MAV_BOOL_TRUE)). A value of [MAV_BOOL_FALSE](#MAV_BOOL_FALSE) disarms. Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
 2 (Force) | 0: arm-disarm unless prevented by safety checks (i.e. when landed), 21196: force arming/disarming (e.g. allow arming to override preflight checks and disarming in flight) | min: 0 max: 21196 inc: 21196 
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -8147,7 +8147,7 @@ Instructs a target system to run pre-arm checks.
 
 This allows preflight checks to be run on demand, which may be useful on systems that normally run them at low rate, or which do not trigger checks when the armable state might have changed.
 This command should return [MAV_RESULT_ACCEPTED](#MAV_RESULT_ACCEPTED) if it will run the checks.
-The results of the checks are usually then reported in [SYS_STATUS](#SYS_STATUS), EVENT, or STATUSTEXT messages (this is system-specific).
+The results of the checks are usually then reported in [SYS_STATUS](#SYS_STATUS), [EVENT](#EVENT), or [STATUSTEXT](#STATUSTEXT) messages (this is system-specific).
 The command should return [MAV_RESULT_TEMPORARILY_REJECTED](#MAV_RESULT_TEMPORARILY_REJECTED) if the system is already armed.
 
 Param (Label) | Description
@@ -8156,8 +8156,8 @@ Param (Label) | Description
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 
 
@@ -8167,12 +8167,12 @@ Turns illuminators ON/OFF. An illuminator is a light source that is used for lig
 
 Param (Label) | Description | Values
 --- | --- | ---
-1 (Enable) | Illuminators on (MAV_BOOL_TRUE). A value of MAV_BOOL_FALSE turns illuminators off. Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
+1 (Enable) | Illuminators on ([MAV_BOOL_TRUE](#MAV_BOOL_TRUE)). A value of [MAV_BOOL_FALSE](#MAV_BOOL_FALSE) turns illuminators off. Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -8186,8 +8186,8 @@ Param (Label) | Description | Values | Units
 2 (Brightness) | 0%: Off, 100%: Max Brightness | min: 0 max: 100 | % 
 3 (Strobe Period) | Strobe period in seconds where 0 means strobing is not used | min: 0 | s 
 4 (Strobe Duty) | Strobe duty cycle where 100% means it is on constantly and 0 means strobing is not used | min: 0 max: 100 | % 
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 
 
@@ -8205,8 +8205,8 @@ Param (Label) | Description
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 
 
@@ -8220,8 +8220,8 @@ Param (Label) | Description | Values
 2 (Failure type) | The type how the failure manifests itself. | [FAILURE_TYPE](#FAILURE_TYPE) 
 3 (Instance) | Instance affected by failure (0 to signal all). Takes precedence over Instance bitmask (param4) when not NaN. Set to NaN to use Instance bitmask instead. | min: 0 inc: 1 
 4 (Instance bitmask) | Bitmask of instances affected by the failure (bit 0 = first instance, bit 1 = second instance, etc.). Used only when Instance (param3) is NaN. | min: 0 
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -8235,8 +8235,8 @@ Param (Label) | Description | Values
 2 (RC Sub Type) | RC sub type. | [RC_SUB_TYPE](#RC_SUB_TYPE) 
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -8253,8 +8253,8 @@ Param (Label) | Description | Values
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -8296,12 +8296,12 @@ Request MAVLink protocol version compatibility. All receivers should ACK the com
 
 Param (Label) | Description | Values
 --- | --- | ---
-1 (Protocol) | Request supported protocol versions by all nodes on the network (MAV_BOOL_TRUE). Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
+1 (Protocol) | Request supported protocol versions by all nodes on the network ([MAV_BOOL_TRUE](#MAV_BOOL_TRUE)). Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -8313,12 +8313,12 @@ Request autopilot capabilities. The receiver should ACK the command and then emi
 
 Param (Label) | Description | Values
 --- | --- | ---
-1 (Version) | Request autopilot version (MAV_BOOL_TRUE). Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
+1 (Version) | Request autopilot version ([MAV_BOOL_TRUE](#MAV_BOOL_TRUE)). Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -8330,12 +8330,12 @@ Request camera information ([CAMERA_INFORMATION](#CAMERA_INFORMATION)).
 
 Param (Label) | Description | Values
 --- | --- | ---
-1 (Capabilities) | Request camera capabilities (MAV_BOOL_TRUE). Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
+1 (Capabilities) | Request camera capabilities ([MAV_BOOL_TRUE](#MAV_BOOL_TRUE)). Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -8347,12 +8347,12 @@ Request camera settings ([CAMERA_SETTINGS](#CAMERA_SETTINGS)).
 
 Param (Label) | Description | Values
 --- | --- | ---
-1 (Settings) | Request camera settings (MAV_BOOL_TRUE). Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
+1 (Settings) | Request camera settings ([MAV_BOOL_TRUE](#MAV_BOOL_TRUE)). Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -8365,11 +8365,11 @@ Request storage information ([STORAGE_INFORMATION](#STORAGE_INFORMATION)). Use t
 Param (Label) | Description | Values
 --- | --- | ---
 1 (Storage ID) | Storage ID (0 for all, 1 for first, 2 for second, etc.) | min: 0 inc: 1 
-2 (Information) | Request storage information (MAV_BOOL_TRUE). Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
+2 (Information) | Request storage information ([MAV_BOOL_TRUE](#MAV_BOOL_TRUE)). Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -8380,11 +8380,11 @@ Format a storage medium. Once format is complete, a [STORAGE_INFORMATION](#STORA
 Param (Label) | Description | Values
 --- | --- | ---
 1 (Storage ID) | Storage ID (1 for first, 2 for second, etc.) | min: 0 inc: 1 
-2 (Format) | Format storage (and reset image log) (MAV_BOOL_TRUE). Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
-3 (Reset Image Log) | Reset Image Log (without formatting storage medium) (MAV_BOOL_TRUE). This will reset CAMERA_CAPTURE_STATUS.image_count and CAMERA_IMAGE_CAPTURED.image_index. Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
+2 (Format) | Format storage (and reset image log) ([MAV_BOOL_TRUE](#MAV_BOOL_TRUE)). Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
+3 (Reset Image Log) | Reset Image Log (without formatting storage medium) ([MAV_BOOL_TRUE](#MAV_BOOL_TRUE)). This will reset [CAMERA_CAPTURE_STATUS](#CAMERA_CAPTURE_STATUS).image_count and [CAMERA_IMAGE_CAPTURED](#CAMERA_IMAGE_CAPTURED).image_index. Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -8396,12 +8396,12 @@ Request camera capture status ([CAMERA_CAPTURE_STATUS](#CAMERA_CAPTURE_STATUS))
 
 Param (Label) | Description | Values
 --- | --- | ---
-1 (Capture Status) | Request camera capture status (MAV_BOOL_TRUE). Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
+1 (Capture Status) | Request camera capture status ([MAV_BOOL_TRUE](#MAV_BOOL_TRUE)). Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -8413,12 +8413,12 @@ Request flight information ([FLIGHT_INFORMATION](#FLIGHT_INFORMATION))
 
 Param (Label) | Description | Values
 --- | --- | ---
-1 (Flight Information) | Request flight information (MAV_BOOL_TRUE). Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
+1 (Flight Information) | Request flight information ([MAV_BOOL_TRUE](#MAV_BOOL_TRUE)). Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -8428,12 +8428,12 @@ Reset all camera settings to Factory Default
 
 Param (Label) | Description | Values
 --- | --- | ---
-1 (Reset) | Reset all settings (MAV_BOOL_TRUE). Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
-2 (Target Camera ID) | Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the MAV_CMD is used in a mission. | min: 0 max: 255 inc: 1 
+1 (Reset) | Reset all settings ([MAV_BOOL_TRUE](#MAV_BOOL_TRUE)). Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
+2 (Target Camera ID) | Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the [MAV_CMD](#mav_commands) is used in a mission. | min: 0 max: 255 inc: 1 
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -8443,12 +8443,12 @@ Set camera running mode. Use NaN for reserved values. GCS will send a [MAV_CMD_R
 
 Param (Label) | Description | Values
 --- | --- | ---
-1 (id) | Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the MAV_CMD is used in a mission. | min: 0 max: 255 inc: 1 
+1 (id) | Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the [MAV_CMD](#mav_commands) is used in a mission. | min: 0 max: 255 inc: 1 
 2 (Camera Mode) | Camera mode | [CAMERA_MODE](#CAMERA_MODE) 
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -8460,10 +8460,10 @@ Param (Label) | Description | Values
 --- | --- | ---
 1 (Zoom Type) | Zoom type | [CAMERA_ZOOM_TYPE](#CAMERA_ZOOM_TYPE) 
 2 (Zoom Value) | Zoom value. The range of valid values depend on the zoom type. |   
-3 (Target Camera ID) | Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the MAV_CMD is used in a mission. | min: 0 max: 255 inc: 1 
+3 (Target Camera ID) | Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the [MAV_CMD](#mav_commands) is used in a mission. | min: 0 max: 255 inc: 1 
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -8475,10 +8475,10 @@ Param (Label) | Description | Values
 --- | --- | ---
 1 (Focus Type) | Focus type | [SET_FOCUS_TYPE](#SET_FOCUS_TYPE) 
 2 (Focus Value) | Focus value |   
-3 (Target Camera ID) | Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the MAV_CMD is used in a mission. | min: 0 max: 255 inc: 1 
+3 (Target Camera ID) | Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the [MAV_CMD](#mav_commands) is used in a mission. | min: 0 max: 255 inc: 1 
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -8497,8 +8497,8 @@ Param (Label) | Description | Values
 2 (Usage) | Usage flags | [STORAGE_USAGE_FLAG](#STORAGE_USAGE_FLAG) 
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -8512,8 +8512,8 @@ Param (Label) | Description | Values
 2 (primary source) | Primary Source | [CAMERA_SOURCE](#CAMERA_SOURCE) 
 3 (secondary source) | Secondary Source. If non-zero the second source will be displayed as picture-in-picture. | [CAMERA_SOURCE](#CAMERA_SOURCE) 
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -8527,8 +8527,8 @@ Param (Label) | Description | Values
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -8542,8 +8542,8 @@ Param (Label) | Description | Values
 2 (Repeat) | Repeat count. | min: 0 inc: 1 
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -8583,7 +8583,7 @@ Param (Label) | Description | Values | Units
 3 (Pitch rate) | Pitch rate (positive to pitch up). |   | deg/s 
 4 (Yaw rate) | Yaw rate (positive to yaw to the right). |   | deg/s 
 5 (Gimbal manager flags) | Gimbal manager flags to use. | [GIMBAL_MANAGER_FLAGS](#GIMBAL_MANAGER_FLAGS) |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 7 (Gimbal device ID) | Component ID of gimbal device to address (or 1-6 for non-MAVLink gimbal), 0 for all gimbal device components. Send command multiple times for more than one gimbal (but not all gimbals). |   |   
 
 
@@ -8597,8 +8597,8 @@ Param (Label) | Description
 2 (compid primary control) | Compid for primary control (0: no one in control, -1: leave unchanged, -2: set itself in control (for missions where the own sysid is still unknown), -3: remove control if currently in control). 
 3 (sysid secondary control) | Sysid for secondary control (0: no one in control, -1: leave unchanged, -2: set itself in control (for missions where the own sysid is still unknown), -3: remove control if currently in control). 
 4 (compid secondary control) | Compid for secondary control (0: no one in control, -1: leave unchanged, -2: set itself in control (for missions where the own sysid is still unknown), -3: remove control if currently in control). 
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 7 (Gimbal device ID) | Component ID of gimbal device to address (or 1-6 for non-MAVLink gimbal), 0 for all gimbal device components. Send command multiple times for more than one gimbal (but not all gimbals). 
 
 
@@ -8621,12 +8621,12 @@ If the command is broadcast (target_component is 0) then param 1 should be set t
 
 Param (Label) | Description | Values | Units
 --- | --- | --- | ---
-1 (Target Camera ID) | Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the MAV_CMD is used in a mission. | min: 0 max: 255 inc: 1 |   
+1 (Target Camera ID) | Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the [MAV_CMD](#mav_commands) is used in a mission. | min: 0 max: 255 inc: 1 |   
 2 (Interval) | Desired elapsed time between two consecutive pictures (in seconds). Minimum values depend on hardware (typically greater than 2 seconds). | min: 0 | s 
-3 (Total Images) | Total number of images to capture. 0 to capture forever/until MAV_CMD_IMAGE_STOP_CAPTURE. | min: 0 inc: 1 |   
+3 (Total Images) | Total number of images to capture. 0 to capture forever/until [MAV_CMD_IMAGE_STOP_CAPTURE](#MAV_CMD_IMAGE_STOP_CAPTURE). | min: 0 inc: 1 |   
 4 (Sequence Number) | Capture sequence number starting from 1. This is only valid for single-capture (param3 == 1), otherwise set to 0. Increment the capture ID for each capture command to prevent double captures when a command is re-transmitted. | min: 1 inc: 1 |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 
 
@@ -8649,12 +8649,12 @@ If the command is broadcast (target_component is 0) then param 1 should be set t
 
 Param (Label) | Description | Values
 --- | --- | ---
-1 (Target Camera ID) | Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the MAV_CMD is used in a mission. | min: 0 max: 255 inc: 1 
+1 (Target Camera ID) | Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the [MAV_CMD](#mav_commands) is used in a mission. | min: 0 max: 255 inc: 1 
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -8666,12 +8666,12 @@ Re-request a [CAMERA_IMAGE_CAPTURED](#CAMERA_IMAGE_CAPTURED) message.
 
 Param (Label) | Description | Values
 --- | --- | ---
-1 (Number) | Sequence number for missing CAMERA_IMAGE_CAPTURED message | min: 0 inc: 1 
+1 (Number) | Sequence number for missing [CAMERA_IMAGE_CAPTURED](#CAMERA_IMAGE_CAPTURED) message | min: 0 inc: 1 
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -8684,9 +8684,9 @@ Param (Label) | Description | Values
 1 (Enable) | Trigger enable/disable (0 for disable, 1 for start), -1 to ignore | min: -1 max: 1 inc: 1 
 2 (Reset) | 1 to reset the trigger sequence, -1 or 0 to ignore | min: -1 max: 1 inc: 1 
 3 (Pause) | 1 to pause triggering, but without switching the camera off or retracting it. -1 to ignore | min: -1 max: 1 inc: 2 
-4 (Target Camera ID) | Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the MAV_CMD is used in a mission. | min: 0 max: 255 inc: 1 
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+4 (Target Camera ID) | Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the [MAV_CMD](#mav_commands) is used in a mission. | min: 0 max: 255 inc: 1 
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -8699,9 +8699,9 @@ Param (Label) | Description | Values
 1 (Point x) | Point to track x value (normalized 0..1, 0 is left, 1 is right). | min: 0 max: 1 
 2 (Point y) | Point to track y value (normalized 0..1, 0 is top, 1 is bottom). | min: 0 max: 1 
 3 (Radius) | Point radius (normalized 0..1, 0 is one pixel, 1 is full image width). | min: 0 max: 1 
-4 (Target Camera ID) | Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the MAV_CMD is used in a mission. | min: 0 max: 255 inc: 1 
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+4 (Target Camera ID) | Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the [MAV_CMD](#mav_commands) is used in a mission. | min: 0 max: 255 inc: 1 
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -8715,8 +8715,8 @@ Param (Label) | Description | Values
 2 (Top left corner y) | Top left corner of rectangle y value (normalized 0..1, 0 is top, 1 is bottom). | min: 0 max: 1 
 3 (Bottom right corner x) | Bottom right corner of rectangle x value (normalized 0..1, 0 is left, 1 is right). | min: 0 max: 1 
 4 (Bottom right corner y) | Bottom right corner of rectangle y value (normalized 0..1, 0 is top, 1 is bottom). | min: 0 max: 1 
-5 (Target Camera ID) | Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the MAV_CMD is used in a mission. | min: 0 max: 255 inc: 1 
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 (Target Camera ID) | Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the [MAV_CMD](#mav_commands) is used in a mission. | min: 0 max: 255 inc: 1 
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -8726,12 +8726,12 @@ Stops ongoing tracking.
 
 Param (Label) | Description | Values
 --- | --- | ---
-1 (Target Camera ID) | Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the MAV_CMD is used in a mission. | min: 0 max: 255 inc: 1 
+1 (Target Camera ID) | Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the [MAV_CMD](#mav_commands) is used in a mission. | min: 0 max: 255 inc: 1 
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -8742,11 +8742,11 @@ Starts video capture (recording).
 Param (Label) | Description | Values | Units
 --- | --- | --- | ---
 1 (Stream ID) | Video Stream ID (0 for all streams) | min: 0 inc: 1 |   
-2 (Status Frequency) | Frequency CAMERA_CAPTURE_STATUS messages should be sent while recording (0 for no messages, otherwise frequency) | min: 0 | Hz 
-3 (Target Camera ID) | Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the MAV_CMD is used in a mission. | min: 0 max: 255 inc: 1 |   
+2 (Status Frequency) | Frequency [CAMERA_CAPTURE_STATUS](#CAMERA_CAPTURE_STATUS) messages should be sent while recording (0 for no messages, otherwise frequency) | min: 0 | Hz 
+3 (Target Camera ID) | Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the [MAV_CMD](#mav_commands) is used in a mission. | min: 0 max: 255 inc: 1 |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 
 
@@ -8757,11 +8757,11 @@ Stop the current video capture (recording).
 Param (Label) | Description | Values
 --- | --- | ---
 1 (Stream ID) | Video Stream ID (0 for all streams) | min: 0 inc: 1 
-2 (Target Camera ID) | Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the MAV_CMD is used in a mission. | min: 0 max: 255 inc: 1 
+2 (Target Camera ID) | Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the [MAV_CMD](#mav_commands) is used in a mission. | min: 0 max: 255 inc: 1 
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -8772,11 +8772,11 @@ Start video streaming
 Param (Label) | Description | Values
 --- | --- | ---
 1 (Stream ID) | Video Stream ID (0 for all streams, 1 for first, 2 for second, etc.) | min: 0 inc: 1 
-2 (Target Camera ID) | Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the MAV_CMD is used in a mission. | min: 0 max: 255 inc: 1 
+2 (Target Camera ID) | Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the [MAV_CMD](#mav_commands) is used in a mission. | min: 0 max: 255 inc: 1 
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -8787,11 +8787,11 @@ Stop the given video stream
 Param (Label) | Description | Values
 --- | --- | ---
 1 (Stream ID) | Video Stream ID (0 for all streams, 1 for first, 2 for second, etc.) | min: 0 inc: 1 
-2 (Target Camera ID) | Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the MAV_CMD is used in a mission. | min: 0 max: 255 inc: 1 
+2 (Target Camera ID) | Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the [MAV_CMD](#mav_commands) is used in a mission. | min: 0 max: 255 inc: 1 
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -8807,8 +8807,8 @@ Param (Label) | Description | Values
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -8824,8 +8824,8 @@ Param (Label) | Description | Values
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -8839,8 +8839,8 @@ Param (Label) | Description | Values
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -8854,8 +8854,8 @@ Param (Label) | Description
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 
 
@@ -8867,8 +8867,8 @@ Param (Label) | Description | Values
 2 (Landing Gear Position) | Landing gear position (Down: 0, Up: 1, NaN for no change) |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -8878,12 +8878,12 @@ Request to start/stop transmitting over the high latency telemetry
 
 Param (Label) | Description | Values
 --- | --- | ---
-1 (Enable) | Start transmission over high latency telemetry (MAV_BOOL_TRUE). A value of MAV_BOOL_FALSE stops transmission. Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
+1 (Enable) | Start transmission over high latency telemetry ([MAV_BOOL_TRUE](#MAV_BOOL_TRUE)). A value of [MAV_BOOL_FALSE](#MAV_BOOL_FALSE) stops transmission. Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) 
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -8897,8 +8897,8 @@ Param (Label) | Description | Units
 2 (Vertical Angle) | Viewing angle vertical of panorama. | deg 
 3 (Horizontal Speed) | Speed of the horizontal rotation. | deg/s 
 4 (Vertical Speed) | Speed of the vertical rotation. | deg/s 
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -8908,12 +8908,12 @@ Request VTOL transition
 
 Param (Label) | Description | Values
 --- | --- | ---
-1 (State) | The target VTOL state. For normal transitions, only MAV_VTOL_STATE_MC and MAV_VTOL_STATE_FW can be used. | [MAV_VTOL_STATE](#MAV_VTOL_STATE) 
-2 (Immediate) | Force immediate transition to the specified MAV_VTOL_STATE. 1: Force immediate, 0: normal transition. Can be used, for example, to trigger an emergency "Quadchute". Caution: Can be dangerous/damage vehicle, depending on autopilot implementation of this command. |   
+1 (State) | The target VTOL state. For normal transitions, only [MAV_VTOL_STATE_MC](#MAV_VTOL_STATE_MC) and [MAV_VTOL_STATE_FW](#MAV_VTOL_STATE_FW) can be used. | [MAV_VTOL_STATE](#MAV_VTOL_STATE) 
+2 (Immediate) | Force immediate transition to the specified [MAV_VTOL_STATE](#MAV_VTOL_STATE). 1: Force immediate, 0: normal transition. Can be used, for example, to trigger an emergency "Quadchute". Caution: Can be dangerous/damage vehicle, depending on autopilot implementation of this command. |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -8930,8 +8930,8 @@ Param (Label) | Description | Values
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -8945,8 +8945,8 @@ Param (Label) | Description
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 
 
@@ -8982,7 +8982,7 @@ Use [COMMAND_INT](common.md#COMMAND_INT)/[MISSION_ITEM_INT](common.md#MISSION_IT
 Param (Label) | Description | Values | Units
 --- | --- | --- | ---
 1 (Geometry) | Geometry: 0: orthogonal to path between previous and next waypoint. | min: 0 inc: 1 |   
-2 (UseAltitude) | Use altitude (MAV_BOOL_TRUE). A value of MAV_BOOL_FALSE ignores altitude. Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) |   
+2 (UseAltitude) | Use altitude ([MAV_BOOL_TRUE](#MAV_BOOL_TRUE)). A value of [MAV_BOOL_FALSE](#MAV_BOOL_FALSE) ignores altitude. Values not equal to 0 or 1 are invalid. | [MAV_BOOL](#MAV_BOOL) |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 5 (Latitude) | Latitude |   |   
@@ -9104,8 +9104,8 @@ Param (Label) | Description | Values | Units
 2 (Inclusion Group) | Vehicle must be inside ALL inclusion zones in a single group, vehicle must be inside at least one group. | min: 0 inc: 1 |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 
 
@@ -9141,8 +9141,8 @@ Param (Label) | Description
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 
 
@@ -9156,8 +9156,8 @@ Param (Label) | Description | Values
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -9171,14 +9171,14 @@ Param (Label) | Description
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 
 
 ### MAV_CMD_PAYLOAD_PREPARE_DEPLOY (30001) — [DEP] <span class="VPBadge info" title="Can be sent as a command (COMMAND_INT/COMMAND_LONG)">Command</span> {#MAV_CMD_PAYLOAD_PREPARE_DEPLOY}
 
-<span class="warning">**DEPRECATED:**(2021-06) — Last implemented in PX4 v1.10.2. Removed PX4 v1.11.0. Never implemented in ArduPilot.)</span>
+<span class="warning">**DEPRECATED:**(2021-06) — Last implemented in PX4 v1.10.2. Removed PX4 v1.11.0. Never implemented in ArduPilot.</span>
 
 Deploy payload on a Lat / Lon / Alt position. This includes the navigation to reach the required release position and velocity.
 
@@ -9200,7 +9200,7 @@ Param (Label) | Description | Values | Units
 
 ### MAV_CMD_PAYLOAD_CONTROL_DEPLOY (30002) — [DEP] <span class="VPBadge info" title="Can be sent as a command (COMMAND_INT/COMMAND_LONG)">Command</span> {#MAV_CMD_PAYLOAD_CONTROL_DEPLOY}
 
-<span class="warning">**DEPRECATED:**(2021-06) — Last implemented in PX4 v1.10.2. Removed PX4 v1.11.0. Never implemented in ArduPilot.)</span>
+<span class="warning">**DEPRECATED:**(2021-06) — Last implemented in PX4 v1.10.2. Removed PX4 v1.11.0. Never implemented in ArduPilot.</span>
 
 Control the payload deployment.
 
@@ -9210,8 +9210,8 @@ Param (Label) | Description | Values
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -9500,8 +9500,8 @@ Param (Label) | Description
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). 
 
 
@@ -9515,8 +9515,8 @@ Param (Label) | Description | Units
 2 (CompassMask) | CompassMask, 0 for all. |   
 3 (Latitude) | Latitude. | deg 
 4 (Longitude) | Longitude. | deg 
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -9530,8 +9530,8 @@ Param (Label) | Description | Values | Units
 2 (Action) | Action to perform. | [WINCH_ACTIONS](#WINCH_ACTIONS) |   
 3 (Length) | Length of line to release (negative to wind). |   | m 
 4 (Rate) | Release rate (negative to wind). |   | m/s 
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 
 
@@ -9545,8 +9545,8 @@ Param (Label) | Description | Values | Units
 2 (speed target) | Target Speed |   | m/s 
 3 (speed rate-of-change) | Acceleration rate, 0 to take effect instantly |   | m/s/s 
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 
 
@@ -9560,8 +9560,8 @@ Param (Label) | Description | Values | Units
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 3 (alt rate-of-change) | Rate of change, toward new altitude. 0 for maximum rate change. Positive numbers only, as negative numbers will not converge on the new target alt. | min: 0 | m/s 
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 7 (target alt) | Target Altitude |   | m 
 
 
@@ -9575,8 +9575,8 @@ Param (Label) | Description | Values | Units
 2 (Heading Target) | Target heading. | min: 0 max: 359.99 | deg 
 3 (Heading Rate of Change) | Maximum centripetal acceleration, i.e. rate of change toward new heading. |   | deg/s 
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 
 
@@ -9612,8 +9612,8 @@ Param (Label) | Description | Values | Units
 2 (Wind speed accuracy) | Estimated 1 sigma accuracy of wind speed. Set to NaN if unknown. |   | m/s 
 3 (Direction) | Azimuth (relative to true north) from where the wind is blowing. | min: 0 max: 360 | deg 
 4 (Direction accuracy) | Estimated 1 sigma accuracy of wind direction. Set to NaN if unknown. |   | deg 
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 
 

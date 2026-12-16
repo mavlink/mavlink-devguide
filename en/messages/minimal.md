@@ -94,7 +94,7 @@ Value | Name | Description
 
 ### MAV_TYPE {#MAV_TYPE}
 
-MAVLINK component type reported in HEARTBEAT message. Flight controllers must report the type of the vehicle on which they are mounted (e.g. [MAV_TYPE_OCTOROTOR](#MAV_TYPE_OCTOROTOR)). All other components must report a value appropriate for their type (e.g. a camera must use [MAV_TYPE_CAMERA](#MAV_TYPE_CAMERA)).
+MAVLINK component type reported in [HEARTBEAT](#HEARTBEAT) message. Flight controllers must report the type of the vehicle on which they are mounted (e.g. [MAV_TYPE_OCTOROTOR](#MAV_TYPE_OCTOROTOR)). All other components must report a value appropriate for their type (e.g. a camera must use [MAV_TYPE_CAMERA](#MAV_TYPE_CAMERA)).
 
 Value | Name | Description
 --- | --- | ---
@@ -117,8 +117,8 @@ Value | Name | Description
 <a id='MAV_TYPE_FLAPPING_WING'></a>16 | [MAV_TYPE_FLAPPING_WING](#MAV_TYPE_FLAPPING_WING) | Flapping wing 
 <a id='MAV_TYPE_KITE'></a>17 | [MAV_TYPE_KITE](#MAV_TYPE_KITE) | Kite 
 <a id='MAV_TYPE_ONBOARD_CONTROLLER'></a>18 | [MAV_TYPE_ONBOARD_CONTROLLER](#MAV_TYPE_ONBOARD_CONTROLLER) | Onboard companion controller 
-<a id='MAV_TYPE_VTOL_TAILSITTER_DUOROTOR'></a>19 | [MAV_TYPE_VTOL_TAILSITTER_DUOROTOR](#MAV_TYPE_VTOL_TAILSITTER_DUOROTOR) | Two-rotor Tailsitter VTOL that additionally uses control surfaces in vertical operation. Note, value previously named [MAV_TYPE_VTOL_DUOROTOR](#MAV_TYPE_VTOL_DUOROTOR). 
-<a id='MAV_TYPE_VTOL_TAILSITTER_QUADROTOR'></a>20 | [MAV_TYPE_VTOL_TAILSITTER_QUADROTOR](#MAV_TYPE_VTOL_TAILSITTER_QUADROTOR) | Quad-rotor Tailsitter VTOL using a V-shaped quad config in vertical operation. Note: value previously named [MAV_TYPE_VTOL_QUADROTOR](#MAV_TYPE_VTOL_QUADROTOR). 
+<a id='MAV_TYPE_VTOL_TAILSITTER_DUOROTOR'></a>19 | [MAV_TYPE_VTOL_TAILSITTER_DUOROTOR](#MAV_TYPE_VTOL_TAILSITTER_DUOROTOR) | Two-rotor Tailsitter VTOL that additionally uses control surfaces in vertical operation. Note, value previously named MAV_TYPE_VTOL_DUOROTOR. 
+<a id='MAV_TYPE_VTOL_TAILSITTER_QUADROTOR'></a>20 | [MAV_TYPE_VTOL_TAILSITTER_QUADROTOR](#MAV_TYPE_VTOL_TAILSITTER_QUADROTOR) | Quad-rotor Tailsitter VTOL using a V-shaped quad config in vertical operation. Note: value previously named MAV_TYPE_VTOL_QUADROTOR. 
 <a id='MAV_TYPE_VTOL_TILTROTOR'></a>21 | [MAV_TYPE_VTOL_TILTROTOR](#MAV_TYPE_VTOL_TILTROTOR) | Tiltrotor VTOL. Fuselage and wings stay (nominally) horizontal in all flight phases. It able to tilt (some) rotors to provide thrust in cruise flight. 
 <a id='MAV_TYPE_VTOL_FIXEDROTOR'></a>22 | [MAV_TYPE_VTOL_FIXEDROTOR](#MAV_TYPE_VTOL_FIXEDROTOR) | VTOL with separate fixed rotors for hover and cruise flight. Fuselage and wings stay (nominally) horizontal in all flight phases. 
 <a id='MAV_TYPE_VTOL_TAILSITTER'></a>23 | [MAV_TYPE_VTOL_TAILSITTER](#MAV_TYPE_VTOL_TAILSITTER) | Tailsitter VTOL. Fuselage and wings orientation changes depending on flight phase: vertical for hover, horizontal for cruise. Use more specific VTOL [MAV_TYPE_VTOL_TAILSITTER_DUOROTOR](#MAV_TYPE_VTOL_TAILSITTER_DUOROTOR) or [MAV_TYPE_VTOL_TAILSITTER_QUADROTOR](#MAV_TYPE_VTOL_TAILSITTER_QUADROTOR) if appropriate. 
@@ -151,7 +151,7 @@ Value | Name | Description
 
 ### MAV_MODE_FLAG {#MAV_MODE_FLAG}
 
-(Bitmask) These flags encode the MAV mode, see [MAV_MODE](#MAV_MODE) enum for useful combinations.
+(Bitmask) These flags encode the MAV mode, see [MAV_MODE](common.md#MAV_MODE) enum for useful combinations.
 
 Value | Name | Description
 --- | --- | ---
@@ -162,7 +162,7 @@ Value | Name | Description
 <a id='MAV_MODE_FLAG_STABILIZE_ENABLED'></a>16 | [MAV_MODE_FLAG_STABILIZE_ENABLED](#MAV_MODE_FLAG_STABILIZE_ENABLED) | 0b00010000 system stabilizes electronically its attitude (and optionally position). It needs however further control inputs to move around. 
 <a id='MAV_MODE_FLAG_HIL_ENABLED'></a>32 | [MAV_MODE_FLAG_HIL_ENABLED](#MAV_MODE_FLAG_HIL_ENABLED) | 0b00100000 hardware in the loop simulation. All motors / actuators are blocked, but internal software is full operational. 
 <a id='MAV_MODE_FLAG_MANUAL_INPUT_ENABLED'></a>64 | [MAV_MODE_FLAG_MANUAL_INPUT_ENABLED](#MAV_MODE_FLAG_MANUAL_INPUT_ENABLED) | 0b01000000 remote control input is enabled. 
-<a id='MAV_MODE_FLAG_SAFETY_ARMED'></a>128 | [MAV_MODE_FLAG_SAFETY_ARMED](#MAV_MODE_FLAG_SAFETY_ARMED) | 0b10000000 MAV safety set to armed. Motors are enabled / running / can start. Ready to fly. Additional note: this flag is to be ignored when sent in the command [MAV_CMD_DO_SET_MODE](#MAV_CMD_DO_SET_MODE) and [MAV_CMD_COMPONENT_ARM_DISARM](#MAV_CMD_COMPONENT_ARM_DISARM) shall be used instead. The flag can still be used to report the armed state. 
+<a id='MAV_MODE_FLAG_SAFETY_ARMED'></a>128 | [MAV_MODE_FLAG_SAFETY_ARMED](#MAV_MODE_FLAG_SAFETY_ARMED) | 0b10000000 MAV safety set to armed. Motors are enabled / running / can start. Ready to fly. Additional note: this flag is to be ignored when sent in the command [MAV_CMD_DO_SET_MODE](common.md#MAV_CMD_DO_SET_MODE) and [MAV_CMD_COMPONENT_ARM_DISARM](common.md#MAV_CMD_COMPONENT_ARM_DISARM) shall be used instead. The flag can still be used to report the armed state. 
 
 ### MAV_MODE_FLAG_DECODE_POSITION {#MAV_MODE_FLAG_DECODE_POSITION}
 
@@ -206,7 +206,7 @@ Component IDs are used for addressing messages to a particular component within 
 A component can use any unique ID between 1 and 255 ([MAV_COMP_ID_ALL](#MAV_COMP_ID_ALL) value is the broadcast address, used to send to all components).
 
 Historically component ID were also used for identifying the type of component.
-New code must not use component IDs to infer the component type, but instead check the [MAV_TYPE](#MAV_TYPE) in the HEARTBEAT message!
+New code must not use component IDs to infer the component type, but instead check the [MAV_TYPE](#MAV_TYPE) in the [HEARTBEAT](#HEARTBEAT) message!
 
 Value | Name | Description
 --- | --- | ---
@@ -255,7 +255,7 @@ Value | Name | Description
 <a id='MAV_COMP_ID_USER41'></a>65 | [MAV_COMP_ID_USER41](#MAV_COMP_ID_USER41) | Id for a component on privately managed MAVLink network. Can be used for any purpose but may not be published by components outside of the private network. 
 <a id='MAV_COMP_ID_USER42'></a>66 | [MAV_COMP_ID_USER42](#MAV_COMP_ID_USER42) | Id for a component on privately managed MAVLink network. Can be used for any purpose but may not be published by components outside of the private network. 
 <a id='MAV_COMP_ID_USER43'></a>67 | [MAV_COMP_ID_USER43](#MAV_COMP_ID_USER43) | Id for a component on privately managed MAVLink network. Can be used for any purpose but may not be published by components outside of the private network. 
-<a id='MAV_COMP_ID_TELEMETRY_RADIO'></a>68 | [MAV_COMP_ID_TELEMETRY_RADIO](#MAV_COMP_ID_TELEMETRY_RADIO) | Telemetry radio (e.g. SiK radio, or other component that emits [RADIO_STATUS](#RADIO_STATUS) messages). 
+<a id='MAV_COMP_ID_TELEMETRY_RADIO'></a>68 | [MAV_COMP_ID_TELEMETRY_RADIO](#MAV_COMP_ID_TELEMETRY_RADIO) | Telemetry radio (e.g. SiK radio, or other component that emits [RADIO_STATUS](common.md#RADIO_STATUS) messages). 
 <a id='MAV_COMP_ID_USER45'></a>69 | [MAV_COMP_ID_USER45](#MAV_COMP_ID_USER45) | Id for a component on privately managed MAVLink network. Can be used for any purpose but may not be published by components outside of the private network. 
 <a id='MAV_COMP_ID_USER46'></a>70 | [MAV_COMP_ID_USER46](#MAV_COMP_ID_USER46) | Id for a component on privately managed MAVLink network. Can be used for any purpose but may not be published by components outside of the private network. 
 <a id='MAV_COMP_ID_USER47'></a>71 | [MAV_COMP_ID_USER47](#MAV_COMP_ID_USER47) | Id for a component on privately managed MAVLink network. Can be used for any purpose but may not be published by components outside of the private network. 
@@ -315,7 +315,7 @@ Value | Name | Description
 <a id='MAV_COMP_ID_ADSB'></a>156 | [MAV_COMP_ID_ADSB](#MAV_COMP_ID_ADSB) | Automatic Dependent Surveillance-Broadcast (ADS-B) component. 
 <a id='MAV_COMP_ID_OSD'></a>157 | [MAV_COMP_ID_OSD](#MAV_COMP_ID_OSD) | On Screen Display (OSD) devices for video links. 
 <a id='MAV_COMP_ID_PERIPHERAL'></a>158 | [MAV_COMP_ID_PERIPHERAL](#MAV_COMP_ID_PERIPHERAL) | Generic autopilot peripheral component ID. Meant for devices that do not implement the parameter microservice. 
-<a id='MAV_COMP_ID_QX1_GIMBAL'></a>159 | [MAV_COMP_ID_QX1_GIMBAL](#MAV_COMP_ID_QX1_GIMBAL) | Gimbal ID for QX1.<br><span class="warning">**DEPRECATED:** Replaced By [MAV_COMP_ID_GIMBAL](#MAV_COMP_ID_GIMBAL) (2018-11) — All gimbals should use [MAV_COMP_ID_GIMBAL](#MAV_COMP_ID_GIMBAL).)</span> 
+<a id='MAV_COMP_ID_QX1_GIMBAL'></a>159 | [MAV_COMP_ID_QX1_GIMBAL](#MAV_COMP_ID_QX1_GIMBAL) | Gimbal ID for QX1.<br><span class="warning">**DEPRECATED:** Replaced By [MAV_COMP_ID_GIMBAL](#MAV_COMP_ID_GIMBAL) (2018-11) — All gimbals should use [MAV_COMP_ID_GIMBAL](#MAV_COMP_ID_GIMBAL).</span> 
 <a id='MAV_COMP_ID_FLARM'></a>160 | [MAV_COMP_ID_FLARM](#MAV_COMP_ID_FLARM) | FLARM collision alert component. 
 <a id='MAV_COMP_ID_PARACHUTE'></a>161 | [MAV_COMP_ID_PARACHUTE](#MAV_COMP_ID_PARACHUTE) | Parachute component. 
 <a id='MAV_COMP_ID_WINCH'></a>169 | [MAV_COMP_ID_WINCH](#MAV_COMP_ID_WINCH) | Winch component. 
@@ -346,7 +346,7 @@ Value | Name | Description
 <a id='MAV_COMP_ID_ODID_TXRX_3'></a>238 | [MAV_COMP_ID_ODID_TXRX_3](#MAV_COMP_ID_ODID_TXRX_3) | Open Drone ID transmitter/receiver (Bluetooth/WiFi/Internet). 
 <a id='MAV_COMP_ID_UDP_BRIDGE'></a>240 | [MAV_COMP_ID_UDP_BRIDGE](#MAV_COMP_ID_UDP_BRIDGE) | Component to bridge MAVLink to UDP (i.e. from a UART). 
 <a id='MAV_COMP_ID_UART_BRIDGE'></a>241 | [MAV_COMP_ID_UART_BRIDGE](#MAV_COMP_ID_UART_BRIDGE) | Component to bridge to UART (i.e. from UDP). 
-<a id='MAV_COMP_ID_TUNNEL_NODE'></a>242 | [MAV_COMP_ID_TUNNEL_NODE](#MAV_COMP_ID_TUNNEL_NODE) | Component handling TUNNEL messages (e.g. vendor specific GUI of a component). 
+<a id='MAV_COMP_ID_TUNNEL_NODE'></a>242 | [MAV_COMP_ID_TUNNEL_NODE](#MAV_COMP_ID_TUNNEL_NODE) | Component handling [TUNNEL](common.md#TUNNEL) messages (e.g. vendor specific GUI of a component). 
 <a id='MAV_COMP_ID_ILLUMINATOR'></a>243 | [MAV_COMP_ID_ILLUMINATOR](#MAV_COMP_ID_ILLUMINATOR) | Illuminator 
-<a id='MAV_COMP_ID_SYSTEM_CONTROL'></a>250 | [MAV_COMP_ID_SYSTEM_CONTROL](#MAV_COMP_ID_SYSTEM_CONTROL) | Deprecated, don't use. Component for handling system messages (e.g. to ARM, takeoff, etc.).<br><span class="warning">**DEPRECATED:** Replaced By [MAV_COMP_ID_ALL](#MAV_COMP_ID_ALL) (2018-11) — System control does not require a separate component ID. Instead, system commands should be sent with target_component=MAV_COMP_ID_ALL allowing the target component to use any appropriate component id.)</span> 
+<a id='MAV_COMP_ID_SYSTEM_CONTROL'></a>250 | [MAV_COMP_ID_SYSTEM_CONTROL](#MAV_COMP_ID_SYSTEM_CONTROL) | Deprecated, don't use. Component for handling system messages (e.g. to ARM, takeoff, etc.).<br><span class="warning">**DEPRECATED:** Replaced By [MAV_COMP_ID_ALL](#MAV_COMP_ID_ALL) (2018-11) — System control does not require a separate component ID. Instead, system commands should be sent with target_component=[MAV_COMP_ID_ALL](#MAV_COMP_ID_ALL) allowing the target component to use any appropriate component id.</span> 
 

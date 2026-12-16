@@ -164,7 +164,7 @@ surface_gaze_y | `float` | | invalid:NaN | Gaze focal point on surface y value (
 
 ### MARSH_TYPE {#MARSH_TYPE}
 
-Component types for different nodes of the simulator network (flight model, controls, visualisation etc.). Components will always receive messages from the Manager relevant for their type. Only the first component in a network with a given system ID and type will have its messages forwarded by the Manager, all other ones will only be treated as output (will be shadowed). This enum is an extension of [MAV_TYPE](#MAV_TYPE) documented at https://mavlink.io/en/messages/minimal.html#MAV_TYPE
+Component types for different nodes of the simulator network (flight model, controls, visualisation etc.). Components will always receive messages from the Manager relevant for their type. Only the first component in a network with a given system ID and type will have its messages forwarded by the Manager, all other ones will only be treated as output (will be shadowed). This enum is an extension of [MAV_TYPE](minimal.md#MAV_TYPE) documented at https://mavlink.io/en/messages/minimal.html#MAV_TYPE
 
 Value | Name | Description
 --- | --- | ---
@@ -185,7 +185,7 @@ Value | Name | Description
 
 <span class="warning">**WORK IN PROGRESS**: Do not use in stable production environments (it may change).</span>
 
-These values are MARSH-specific modes intended to be sent in custom_mode field of HEARTBEAT message.
+These values are MARSH-specific modes intended to be sent in custom_mode field of [HEARTBEAT](minimal.md#HEARTBEAT) message.
 
 Prefer defining values in the most significant byte (between 2^24 and 2^31) to leave the lower three bytes to contain a message id
 
@@ -196,7 +196,7 @@ Value | Name | Description
 
 ### CONTROL_AXIS {#CONTROL_AXIS}
 
-Specific axis of pilot control inputs, with order corresponding to x, y, z, r fields in [MANUAL_CONTROL](#MANUAL_CONTROL) message.
+Specific axis of pilot control inputs, with order corresponding to x, y, z, r fields in [MANUAL_CONTROL](common.md#MANUAL_CONTROL) message.
 
 Value | Name | Description
 --- | --- | ---
@@ -207,7 +207,7 @@ Value | Name | Description
 
 ### MARSH_MANUAL_SETPOINT_MODE {#MARSH_MANUAL_SETPOINT_MODE}
 
-Usage of [MANUAL_SETPOINT](#MANUAL_SETPOINT) message, sent in mode_switch field.
+Usage of [MANUAL_SETPOINT](common.md#MANUAL_SETPOINT) message, sent in mode_switch field.
 
 Value | Name | Description
 --- | --- | ---

@@ -51,7 +51,7 @@ The following sections list all entities in the dialect (both included and defin
 ESC EEPROM data message for reading and writing ESC configuration.
 
 Supports multiple ESC firmware types including AM32, Bluejay, and BLHeli32.
-ESC data is read by sending the [MAV_CMD_REQUEST_MESSAGE](#MAV_CMD_REQUEST_MESSAGE) with `param1=292` and `param2=esc_index`, where esc_index is the zero-indexed ESC number for the corresponding motor, and 255 is used to request data for all ESC.
+ESC data is read by sending the [MAV_CMD_REQUEST_MESSAGE](common.md#MAV_CMD_REQUEST_MESSAGE) with `param1=292` and `param2=esc_index`, where esc_index is the zero-indexed ESC number for the corresponding motor, and 255 is used to request data for all ESC.
 The message can be sent to set the ESC value.
 For write requests, a bitmask allows selective writing of specific bytes to avoid corrupting unchanged values.
 
@@ -86,8 +86,8 @@ Field Name | Type | Units | Values | Description
 --- | --- | --- | --- | ---
 target_system | `uint8_t` | | | System ID (0 for broadcast). 
 target_component | `uint8_t` | | | Component ID (0 for broadcast). 
-horizontal_speed_limit | `float` | m/s | default:NaN | Limit for horizontal movement in [MAV_FRAME_LOCAL_NED](#MAV_FRAME_LOCAL_NED). NaN: Field not used (ignore) 
-vertical_speed_limit | `float` | m/s | default:NaN | Limit for vertical movement in [MAV_FRAME_LOCAL_NED](#MAV_FRAME_LOCAL_NED). NaN: Field not used (ignore) 
+horizontal_speed_limit | `float` | m/s | default:NaN | Limit for horizontal movement in [MAV_FRAME_LOCAL_NED](common.md#MAV_FRAME_LOCAL_NED). NaN: Field not used (ignore) 
+vertical_speed_limit | `float` | m/s | default:NaN | Limit for vertical movement in [MAV_FRAME_LOCAL_NED](common.md#MAV_FRAME_LOCAL_NED). NaN: Field not used (ignore) 
 yaw_rate_limit | `float` | rad/s | default:NaN | Limit for vehicle turn rate around its yaw axis. NaN: Field not used (ignore) 
 
 
@@ -99,8 +99,8 @@ Current limits for horizontal speed, vertical speed and yaw rate, as set by [SET
 
 Field Name | Type | Units | Values | Description
 --- | --- | --- | --- | ---
-horizontal_speed_limit | `float` | m/s | default:NaN | Limit for horizontal movement in [MAV_FRAME_LOCAL_NED](#MAV_FRAME_LOCAL_NED). NaN: No limit applied 
-vertical_speed_limit | `float` | m/s | default:NaN | Limit for vertical movement in [MAV_FRAME_LOCAL_NED](#MAV_FRAME_LOCAL_NED). NaN: No limit applied 
+horizontal_speed_limit | `float` | m/s | default:NaN | Limit for horizontal movement in [MAV_FRAME_LOCAL_NED](common.md#MAV_FRAME_LOCAL_NED). NaN: No limit applied 
+vertical_speed_limit | `float` | m/s | default:NaN | Limit for vertical movement in [MAV_FRAME_LOCAL_NED](common.md#MAV_FRAME_LOCAL_NED). NaN: No limit applied 
 yaw_rate_limit | `float` | rad/s | default:NaN | Limit for vehicle turn rate around its yaw axis. NaN: No limit applied 
 
 
@@ -111,7 +111,7 @@ yaw_rate_limit | `float` | rad/s | default:NaN | Limit for vehicle turn rate aro
 Battery dynamic information.
 
 This should be streamed (nominally at 1Hz).
-Static/invariant battery information is sent in [BATTERY_INFO](#BATTERY_INFO).
+Static/invariant battery information is sent in [BATTERY_INFO](common.md#BATTERY_INFO).
 Note that smart batteries should set the [MAV_BATTERY_STATUS_FLAGS_CAPACITY_RELATIVE_TO_FULL](#MAV_BATTERY_STATUS_FLAGS_CAPACITY_RELATIVE_TO_FULL) bit to indicate that supplied capacity values are relative to a battery that is known to be full.
 Power monitors would not set this bit, indicating that capacity_consumed is relative to drone power-on, and that other values are estimated based on the assumption that the battery was full on power-on.
 
@@ -123,7 +123,7 @@ voltage | `float` | V | invalid:NaN | Battery voltage (total). NaN: field not pr
 current | `float` | A | invalid:NaN | Battery current (through all cells/loads). Positive value when discharging and negative if charging. NaN: field not provided. 
 capacity_consumed | `float` | Ah | invalid:NaN | Consumed charge. NaN: field not provided. This is either the consumption since power-on or since the battery was full, depending on the value of [MAV_BATTERY_STATUS_FLAGS_CAPACITY_RELATIVE_TO_FULL](#MAV_BATTERY_STATUS_FLAGS_CAPACITY_RELATIVE_TO_FULL). 
 capacity_remaining | `float` | Ah | invalid:NaN | Remaining charge (until empty). NaN: field not provided. Note: If [MAV_BATTERY_STATUS_FLAGS_CAPACITY_RELATIVE_TO_FULL](#MAV_BATTERY_STATUS_FLAGS_CAPACITY_RELATIVE_TO_FULL) is unset, this value is based on the assumption the battery was full when the system was powered. 
-state_of_charge | `float` | % | invalid:NaN | State of Charge (SoC). Remaining capacity relative to current fully-charged capacity as a percentage. Values: [0-100], NaN: field not provided. Note that the value may be calculated from design_capacity if current full_charge_capacity is not known (see [BATTERY_INFO](#BATTERY_INFO)). 
+state_of_charge | `float` | % | invalid:NaN | State of Charge (SoC). Remaining capacity relative to current fully-charged capacity as a percentage. Values: [0-100], NaN: field not provided. Note that the value may be calculated from design_capacity if current full_charge_capacity is not known (see [BATTERY_INFO](common.md#BATTERY_INFO)). 
 status_flags | `uint32_t` | | [MAV_BATTERY_STATUS_FLAGS](#MAV_BATTERY_STATUS_FLAGS) | Fault, health, readiness, and other status indications. 
 
 
@@ -132,7 +132,7 @@ status_flags | `uint32_t` | | [MAV_BATTERY_STATUS_FLAGS](#MAV_BATTERY_STATUS_FLA
 <span class="warning">**WORK IN PROGRESS**: Do not use in stable production environments (it may change).</span>
 
 Highly bandwidth-efficient RC override message for professional networked operations (LTE, Zigbee, GCP).
-Supersedes [RC_CHANNELS_OVERRIDE](#RC_CHANNELS_OVERRIDE) by adding 32-channel support and a bitmask for multi-master conflict avoidance.
+Supersedes [RC_CHANNELS_OVERRIDE](common.md#RC_CHANNELS_OVERRIDE) by adding 32-channel support and a bitmask for multi-master conflict avoidance.
 Uses centered-at-zero values and extension-field placement to maximize MAVLink 2 trailing-zero truncation.
 
 Field Name | Type | Values | Description
@@ -169,7 +169,7 @@ post_processing_quality | `uint8_t` | | invalid:UINT8_MAX min:0 max:10 | An abst
 
 <span class="warning">**WORK IN PROGRESS**: Do not use in stable production environments (it may change).</span>
 
-EFI performance and health telemetry. Primarily intended for debugging EFI system faults to determine whether problems are within the engine, fuel pump, actuators, or the ECU. Nominal stream rate is 1 Hz. Core engine telemetry (RPM, temperatures, pressures, fuel flow) is carried in EFI_STATUS; this message carries the electrical/actuator/diagnostic data not present there.
+EFI performance and health telemetry. Primarily intended for debugging EFI system faults to determine whether problems are within the engine, fuel pump, actuators, or the ECU. Nominal stream rate is 1 Hz. Core engine telemetry (RPM, temperatures, pressures, fuel flow) is carried in [EFI_STATUS](common.md#EFI_STATUS); this message carries the electrical/actuator/diagnostic data not present there.
 
 Field Name | Type | Units | Values | Description
 --- | --- | --- | --- | ---
@@ -202,20 +202,20 @@ status_flags | `uint64_t` | | [EFI_PERFORMANCE_STATUS_FLAGS](#EFI_PERFORMANCE_ST
 Position and motion of a target as determined from sensors on the target.
 
 Sent by the target, or a system acting for it, to vehicles that track, follow or land on it.
-Complements [FOLLOW_TARGET](#FOLLOW_TARGET), adding a target id and velocity and acceleration uncertainty for fusion in the receiver's target estimator.
+Complements [FOLLOW_TARGET](common.md#FOLLOW_TARGET), adding a target id and velocity and acceleration uncertainty for fusion in the receiver's target estimator.
 Fields that are not measured are set to their invalid value.
 
 Field Name | Type | Units | Values | Description
 --- | --- | --- | --- | ---
 time_usec | `uint64_t` | us | | Timestamp (UNIX Epoch time or time since system boot). The receiving end can infer timestamp format (since 1.1.1970 or since system boot) by checking for the magnitude of the number. 
 id | `uint8_t` | | | Target ID, unique within the sender (system and component). 0 if the sender only has one target. The receiver decides which [TARGET_ABSOLUTE](#TARGET_ABSOLUTE) and [TARGET_RELATIVE](#TARGET_RELATIVE) streams describe the same target.<br>[Instance field]: Uniquely identifies a device/subcomponent within a single source/target MAVLink component. 
-frame | `uint8_t` | | [MAV_FRAME](#MAV_FRAME) | Frame of alt. Valid options are: [MAV_FRAME_GLOBAL](#MAV_FRAME_GLOBAL) = 0 (AMSL), [MAV_FRAME_GLOBAL_RELATIVE_ALT](#MAV_FRAME_GLOBAL_RELATIVE_ALT) = 3 (relative to the home position; the sender and receiver must share a home position), [MAV_FRAME_GLOBAL_TERRAIN_ALT](#MAV_FRAME_GLOBAL_TERRAIN_ALT) = 10 (relative to the terrain under the target). 
+frame | `uint8_t` | | [MAV_FRAME](common.md#MAV_FRAME) | Frame of alt. Valid options are: [MAV_FRAME_GLOBAL](common.md#MAV_FRAME_GLOBAL) = 0 (AMSL), [MAV_FRAME_GLOBAL_RELATIVE_ALT](common.md#MAV_FRAME_GLOBAL_RELATIVE_ALT) = 3 (relative to the home position; the sender and receiver must share a home position), [MAV_FRAME_GLOBAL_TERRAIN_ALT](common.md#MAV_FRAME_GLOBAL_TERRAIN_ALT) = 10 (relative to the terrain under the target). 
 lat | `int32_t` | degE7 | invalid:INT32_MAX | Target's latitude (WGS84). INT32_MAX if unknown. 
 lon | `int32_t` | degE7 | invalid:INT32_MAX | Target's longitude (WGS84). INT32_MAX if unknown. 
 alt | `float` | m | invalid:NaN | Target's altitude (AMSL, relative to home or relative to terrain, depending on frame). NaN if unknown. 
-vel | `float[3]` | m/s | invalid:[NaN] | Target's velocity in [MAV_FRAME_LOCAL_NED](#MAV_FRAME_LOCAL_NED). NaN for unknown components. 
-acc | `float[3]` | m/s/s | invalid:[NaN] | Target's linear acceleration in [MAV_FRAME_LOCAL_NED](#MAV_FRAME_LOCAL_NED). NaN for unknown components. 
-q_target | `float[4]` | | invalid:[0] | Target's orientation as a quaternion rotating from the target's body frame (FRD) to [MAV_FRAME_LOCAL_NED](#MAV_FRAME_LOCAL_NED) (w, x, y, z order, zero-rotation is 1, 0, 0, 0). Set to [0, 0, 0, 0] if unknown. 
+vel | `float[3]` | m/s | invalid:[NaN] | Target's velocity in [MAV_FRAME_LOCAL_NED](common.md#MAV_FRAME_LOCAL_NED). NaN for unknown components. 
+acc | `float[3]` | m/s/s | invalid:[NaN] | Target's linear acceleration in [MAV_FRAME_LOCAL_NED](common.md#MAV_FRAME_LOCAL_NED). NaN for unknown components. 
+q_target | `float[4]` | | invalid:[0] | Target's orientation as a quaternion rotating from the target's body frame (FRD) to [MAV_FRAME_LOCAL_NED](common.md#MAV_FRAME_LOCAL_NED) (w, x, y, z order, zero-rotation is 1, 0, 0, 0). Set to [0, 0, 0, 0] if unknown. 
 rates | `float[3]` | rad/s | invalid:[NaN] | Target's angular rates (roll, pitch, yaw) in the target's body frame (FRD). NaN for unknown components. 
 position_std | `float[2]` | m | invalid:[NaN] | Standard deviation of horizontal (eph) and vertical (epv) position errors. NaN if unknown. 
 vel_std | `float[3]` | m/s | invalid:[NaN] | Standard deviation of the target's velocity, in the same frame as vel. NaN if unknown. 
@@ -229,8 +229,8 @@ acc_std | `float[3]` | m/s/s | invalid:[NaN] | Standard deviation of the target'
 Position, velocity and orientation of a target, as measured by the vehicle's onboard sensors.
 
 Sent by the onboard sensor or vision pipeline (e.g. a companion computer) to the autopilot, one message per observation.
-Complements [LANDING_TARGET](#LANDING_TARGET), adding the relative velocity, the uncertainties and the sensor orientation (q_sensor) for fusion in the autopilot's target estimator.
-Sensors that report only angles to the target should use [LANDING_TARGET](#LANDING_TARGET).
+Complements [LANDING_TARGET](common.md#LANDING_TARGET), adding the relative velocity, the uncertainties and the sensor orientation (q_sensor) for fusion in the autopilot's target estimator.
+Sensors that report only angles to the target should use [LANDING_TARGET](common.md#LANDING_TARGET).
 The fields x, y, z, vel, q_target, position_std and vel_std are expressed in the observation frame: the sensor frame if q_sensor is set, otherwise the frame given by frame.
 The sender must correct for the sensor's mounting position (lever arm) on the vehicle: the receiver applies no translation, only the rotation from q_sensor or frame.
 
@@ -238,17 +238,17 @@ Field Name | Type | Units | Values | Description
 --- | --- | --- | --- | ---
 time_usec | `uint64_t` | us | | Timestamp (UNIX Epoch time or time since system boot). The receiving end can infer timestamp format (since 1.1.1970 or since system boot) by checking for the magnitude of the number. 
 id | `uint8_t` | | | Target ID, unique within the sender (system and component). 0 if the sender only has one target. The receiver decides which [TARGET_ABSOLUTE](#TARGET_ABSOLUTE) and [TARGET_RELATIVE](#TARGET_RELATIVE) streams describe the same target.<br>[Instance field]: Uniquely identifies a device/subcomponent within a single source/target MAVLink component. 
-frame | `uint8_t` | | [MAV_FRAME](#MAV_FRAME) | Observation frame, used when q_sensor is [0, 0, 0, 0]. Valid options are: [MAV_FRAME_LOCAL_NED](#MAV_FRAME_LOCAL_NED) = 1, [MAV_FRAME_LOCAL_OFFSET_NED](#MAV_FRAME_LOCAL_OFFSET_NED) = 7, [MAV_FRAME_BODY_FRD](#MAV_FRAME_BODY_FRD) = 12. If q_sensor is set, the observation frame is the sensor frame and this field is ignored: send 0 (meaning "not used" in this context). 
+frame | `uint8_t` | | [MAV_FRAME](common.md#MAV_FRAME) | Observation frame, used when q_sensor is [0, 0, 0, 0]. Valid options are: [MAV_FRAME_LOCAL_NED](common.md#MAV_FRAME_LOCAL_NED) = 1, [MAV_FRAME_LOCAL_OFFSET_NED](common.md#MAV_FRAME_LOCAL_OFFSET_NED) = 7, [MAV_FRAME_BODY_FRD](common.md#MAV_FRAME_BODY_FRD) = 12. If q_sensor is set, the observation frame is the sensor frame and this field is ignored: send 0 (meaning "not used" in this context). 
 x | `float` | m | | X Position of the target in the observation frame 
 y | `float` | m | | Y Position of the target in the observation frame 
 z | `float` | m | | Z Position of the target in the observation frame 
 position_std | `float[3]` | m | invalid:[NaN] | Standard deviation of the target's position (x, y, z) in the observation frame. NaN if unknown. 
-vel | `float[3]` | m/s | invalid:[NaN] | Target's velocity minus the vehicle's velocity, both relative to the earth, rotated into the observation frame. When that frame rotates ([MAV_FRAME_BODY_FRD](#MAV_FRAME_BODY_FRD) or the sensor frame), this is not the rate of change of x, y, z. Relative also when frame is [MAV_FRAME_LOCAL_NED](#MAV_FRAME_LOCAL_NED). NaN for unknown components. 
+vel | `float[3]` | m/s | invalid:[NaN] | Target's velocity minus the vehicle's velocity, both relative to the earth, rotated into the observation frame. When that frame rotates ([MAV_FRAME_BODY_FRD](common.md#MAV_FRAME_BODY_FRD) or the sensor frame), this is not the rate of change of x, y, z. Relative also when frame is [MAV_FRAME_LOCAL_NED](common.md#MAV_FRAME_LOCAL_NED). NaN for unknown components. 
 vel_std | `float[3]` | m/s | invalid:[NaN] | Standard deviation of the target's relative velocity (vel) in the observation frame. NaN if unknown. 
 yaw_std | `float` | rad | invalid:NaN | Standard deviation of the yaw of q_target after rotation to NED (the target's heading). NaN if unknown. 
 q_target | `float[4]` | | invalid:[0] | Target's orientation as a quaternion rotating from the target's body frame (FRD) to the observation frame (w, x, y, z order, zero-rotation is 1, 0, 0, 0). Set to [0, 0, 0, 0] if unknown. 
-q_sensor | `float[4]` | | invalid:[0] | Sensor's orientation as a quaternion rotating from the sensor frame to [MAV_FRAME_LOCAL_OFFSET_NED](#MAV_FRAME_LOCAL_OFFSET_NED) (w, x, y, z order, zero-rotation is 1, 0, 0, 0). Set to [0, 0, 0, 0] if not used (frame then applies). 
-type | `uint8_t` | | [LANDING_TARGET_TYPE](#LANDING_TARGET_TYPE) | Type of target 
+q_sensor | `float[4]` | | invalid:[0] | Sensor's orientation as a quaternion rotating from the sensor frame to [MAV_FRAME_LOCAL_OFFSET_NED](common.md#MAV_FRAME_LOCAL_OFFSET_NED) (w, x, y, z order, zero-rotation is 1, 0, 0, 0). Set to [0, 0, 0, 0] if not used (frame then applies). 
+type | `uint8_t` | | [LANDING_TARGET_TYPE](common.md#LANDING_TARGET_TYPE) | Type of target 
 
 
 ### CONTROL_STATUS (512) — [WIP] {#CONTROL_STATUS}
@@ -340,13 +340,13 @@ Measurements are sent in [DISTANCE_SENSOR_V2](#DISTANCE_SENSOR_V2).
 Field Name | Type | Units | Values | Description
 --- | --- | --- | --- | ---
 id | `uint8_t` | | | Sensor ID. Matches the id field of [DISTANCE_SENSOR_V2](#DISTANCE_SENSOR_V2).<br>[Instance field]: Uniquely identifies a device/subcomponent within a single source/target MAVLink component. 
-type | `uint8_t` | | [MAV_DISTANCE_SENSOR](#MAV_DISTANCE_SENSOR) | Type of distance sensor. 
+type | `uint8_t` | | [MAV_DISTANCE_SENSOR](common.md#MAV_DISTANCE_SENSOR) | Type of distance sensor. 
 min_distance | `float` | m | invalid:NaN | Minimum distance the sensor can measure. 
 max_distance | `float` | m | invalid:NaN | Maximum distance the sensor can measure. 
-orientation | `uint8_t` | | [MAV_SENSOR_ORIENTATION](#MAV_SENSOR_ORIENTATION) | Direction the sensor faces. 
+orientation | `uint8_t` | | [MAV_SENSOR_ORIENTATION](common.md#MAV_SENSOR_ORIENTATION) | Direction the sensor faces. 
 horizontal_fov | `float` | rad | invalid:NaN min:0 | Horizontal Field of View (angle) where the distance measurement is valid. NaN if unknown. 
 vertical_fov | `float` | rad | invalid:NaN min:0 | Vertical Field of View (angle) where the distance measurement is valid. NaN if unknown. 
-<span class='ext'>quaternion</span> <a href='#mav2_extension_field'>++</a> | `float[4]` | | invalid:[0] | Quaternion of the sensor orientation in vehicle body frame (w, x, y, z order, zero-rotation is 1, 0, 0, 0). Zero-rotation is along the vehicle body x-axis. This field is required if orientation is set to [MAV_SENSOR_ROTATION_CUSTOM](#MAV_SENSOR_ROTATION_CUSTOM). Set it to 0 if invalid. 
+<span class='ext'>quaternion</span> <a href='#mav2_extension_field'>++</a> | `float[4]` | | invalid:[0] | Quaternion of the sensor orientation in vehicle body frame (w, x, y, z order, zero-rotation is 1, 0, 0, 0). Zero-rotation is along the vehicle body x-axis. This field is required if orientation is set to [MAV_SENSOR_ROTATION_CUSTOM](common.md#MAV_SENSOR_ROTATION_CUSTOM). Set it to 0 if invalid. 
 
 
 ### DISTANCE_SENSOR_V2 (517) — [WIP] {#DISTANCE_SENSOR_V2}
@@ -407,12 +407,12 @@ Value | Name | Description
 <a id='MAV_FENCE_ACTION_DEFAULT'></a>0 | [MAV_FENCE_ACTION_DEFAULT](#MAV_FENCE_ACTION_DEFAULT) | The action configured on the vehicle for a fence breach (as a fallback action: the flight stack's own fallback behaviour). 
 <a id='MAV_FENCE_ACTION_REPORT'></a>1 | [MAV_FENCE_ACTION_REPORT](#MAV_FENCE_ACTION_REPORT) | Report the breach to the GCS only; the vehicle carries on. 
 <a id='MAV_FENCE_ACTION_HOLD'></a>2 | [MAV_FENCE_ACTION_HOLD](#MAV_FENCE_ACTION_HOLD) | Hold position, in the way appropriate to the vehicle (e.g. hover, loiter, stop). 
-<a id='MAV_FENCE_ACTION_GOTO_RETURN_POINT'></a>3 | [MAV_FENCE_ACTION_GOTO_RETURN_POINT](#MAV_FENCE_ACTION_GOTO_RETURN_POINT) | Go to the fence return point ([MAV_CMD_NAV_FENCE_RETURN_POINT](#MAV_CMD_NAV_FENCE_RETURN_POINT)) and hold there. 
+<a id='MAV_FENCE_ACTION_GOTO_RETURN_POINT'></a>3 | [MAV_FENCE_ACTION_GOTO_RETURN_POINT](#MAV_FENCE_ACTION_GOTO_RETURN_POINT) | Go to the fence return point ([MAV_CMD_NAV_FENCE_RETURN_POINT](common.md#MAV_CMD_NAV_FENCE_RETURN_POINT)) and hold there. 
 <a id='MAV_FENCE_ACTION_BREADCRUMB_RETURN'></a>4 | [MAV_FENCE_ACTION_BREADCRUMB_RETURN](#MAV_FENCE_ACTION_BREADCRUMB_RETURN) | Return to launch along the path travelled. 
-<a id='MAV_FENCE_ACTION_RTL'></a>5 | [MAV_FENCE_ACTION_RTL](#MAV_FENCE_ACTION_RTL) | Return to launch ([MAV_CMD_NAV_RETURN_TO_LAUNCH](#MAV_CMD_NAV_RETURN_TO_LAUNCH)). 
+<a id='MAV_FENCE_ACTION_RTL'></a>5 | [MAV_FENCE_ACTION_RTL](#MAV_FENCE_ACTION_RTL) | Return to launch ([MAV_CMD_NAV_RETURN_TO_LAUNCH](common.md#MAV_CMD_NAV_RETURN_TO_LAUNCH)). 
 <a id='MAV_FENCE_ACTION_LAND'></a>6 | [MAV_FENCE_ACTION_LAND](#MAV_FENCE_ACTION_LAND) | Land at the current location. 
 <a id='MAV_FENCE_ACTION_DESCEND'></a>7 | [MAV_FENCE_ACTION_DESCEND](#MAV_FENCE_ACTION_DESCEND) | Descend and land without using a position estimate (e.g. level attitude at a fixed descent rate). 
-<a id='MAV_FENCE_ACTION_TERMINATE'></a>8 | [MAV_FENCE_ACTION_TERMINATE](#MAV_FENCE_ACTION_TERMINATE) | Flight termination ([MAV_CMD_DO_FLIGHTTERMINATION](#MAV_CMD_DO_FLIGHTTERMINATION)). 
+<a id='MAV_FENCE_ACTION_TERMINATE'></a>8 | [MAV_FENCE_ACTION_TERMINATE](#MAV_FENCE_ACTION_TERMINATE) | Flight termination ([MAV_CMD_DO_FLIGHTTERMINATION](common.md#MAV_CMD_DO_FLIGHTTERMINATION)). 
 <a id='MAV_FENCE_ACTION_CONTINGENCY'></a>9 | [MAV_FENCE_ACTION_CONTINGENCY](#MAV_FENCE_ACTION_CONTINGENCY) | The action for a contingency fence breach.<br>The specific action is configured on the flight stack.<br>Flight stacks that support two-layer fences with progressively more severe fence actions, where the actions are configured in the flight stack, should use [MAV_FENCE_ACTION_CONTINGENCY](#MAV_FENCE_ACTION_CONTINGENCY) for the less severe action, and [MAV_FENCE_ACTION_DEFAULT](#MAV_FENCE_ACTION_DEFAULT) for the more severe action. 
 
 ### GCS_CONTROL_STATUS_FLAGS — [WIP] {#GCS_CONTROL_STATUS_FLAGS}
@@ -586,7 +586,7 @@ Value | Name | Description
 --- | --- | ---
 <a id='MAV_MANUAL_INPUT_SOURCE_NONE'></a>0 | [MAV_MANUAL_INPUT_SOURCE_NONE](#MAV_MANUAL_INPUT_SOURCE_NONE) | No manual input messages are currently being provided. 
 <a id='MAV_MANUAL_INPUT_SOURCE_RC'></a>1 | [MAV_MANUAL_INPUT_SOURCE_RC](#MAV_MANUAL_INPUT_SOURCE_RC) | Manual input messages are being provided by a radio control (RC) receiver. 
-<a id='MAV_MANUAL_INPUT_SOURCE_MAVLINK'></a>2 | [MAV_MANUAL_INPUT_SOURCE_MAVLINK](#MAV_MANUAL_INPUT_SOURCE_MAVLINK) | Manual input messages are being provided by a MAVLink enabled input device (e.g. via [MANUAL_CONTROL](#MANUAL_CONTROL) messages). The specific device is identified by the sender_system_id and sender_component_id fields. 
+<a id='MAV_MANUAL_INPUT_SOURCE_MAVLINK'></a>2 | [MAV_MANUAL_INPUT_SOURCE_MAVLINK](#MAV_MANUAL_INPUT_SOURCE_MAVLINK) | Manual input messages are being provided by a MAVLink enabled input device (e.g. via [MANUAL_CONTROL](common.md#MANUAL_CONTROL) messages). The specific device is identified by the sender_system_id and sender_component_id fields. 
 <a id='MAV_MANUAL_INPUT_SOURCE_MIXED'></a>3 | [MAV_MANUAL_INPUT_SOURCE_MIXED](#MAV_MANUAL_INPUT_SOURCE_MIXED) | Manual input messages are being provided simultaneously by both a radio control (RC) receiver and a MAVLink enabled input device. 
 
 ### EFI_PERFORMANCE_STATUS_FLAGS — [WIP] {#EFI_PERFORMANCE_STATUS_FLAGS}
@@ -647,7 +647,7 @@ Value | Name | Description
 Command to test groups of related actuators together.
 
 This might include groups such as the actuators that contribute to roll, pitch, or yaw torque, actuators that contribute to thrust in x, y, z axis, tilt mechanisms, flaps and spoilers, and so on.
-This is similar to [MAV_CMD_ACTUATOR_TEST](#MAV_CMD_ACTUATOR_TEST), except that multiple actuators may be affected.
+This is similar to [MAV_CMD_ACTUATOR_TEST](common.md#MAV_CMD_ACTUATOR_TEST), except that multiple actuators may be affected.
 Different groups may also affect the same actuators (as in the case of controls that affect torque in different axes).
 
 Param (Label) | Description | Values
@@ -656,8 +656,8 @@ Param (Label) | Description | Values
 2 (Value) | Value to set. This is a normalized value across the full range of the tested group [-1,1]. | min: -1 max: 1 
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](common.md#COMMAND_INT)/[MISSION_ITEM_INT](common.md#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](common.md#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](common.md#COMMAND_INT)/[MISSION_ITEM_INT](common.md#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](common.md#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -675,8 +675,8 @@ Param (Label) | Description | Values
 2 (Component ID) | New component ID for target component(s). 0: ignore (component IDs don't change). | min: 0 max: 255 inc: 1 
 3 (Reboot) | Reboot components after ID change. Any non-zero value triggers the reboot. |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](common.md#COMMAND_INT)/[MISSION_ITEM_INT](common.md#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](common.md#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](common.md#COMMAND_INT)/[MISSION_ITEM_INT](common.md#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](common.md#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -694,8 +694,8 @@ Param (Label) | Description | Values | Units
 2 (Pitch) | Pitch angle. Set to NaN if unknown. | min: 0 max: 360 | deg 
 3 (Yaw) | Yaw/heading (relative to true north) angle. Set to NaN if unknown. | min: 0 max: 360 | deg 
 4 (Tilt accuracy) | Estimated 1 sigma accuracy of roll and pitch angles. Set to NaN if unknown. |   | deg 
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](common.md#COMMAND_INT)/[MISSION_ITEM_INT](common.md#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](common.md#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](common.md#COMMAND_INT)/[MISSION_ITEM_INT](common.md#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](common.md#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 7 (Yaw accuracy) | Estimated 1 sigma accuracy of yaw angle. Set to NaN if unknown. |   | deg 
 
 
@@ -705,16 +705,16 @@ Param (Label) | Description | Values | Units
 
 Enable Moving Target Indicators (MTI) on streamed video.
 
-Support for feature can be checked with [CAMERA_CAP_FLAGS_HAS_MTI](#CAMERA_CAP_FLAGS_HAS_MTI), and disabled with [MAV_CMD_CAMERA_STOP_MTI](#MAV_CMD_CAMERA_STOP_MTI).
+Support for feature can be checked with [CAMERA_CAP_FLAGS_HAS_MTI](common.md#CAMERA_CAP_FLAGS_HAS_MTI), and disabled with [MAV_CMD_CAMERA_STOP_MTI](#MAV_CMD_CAMERA_STOP_MTI).
 
 Param (Label) | Description | Values
 --- | --- | ---
-1 (Target Camera ID) | Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the MAV_CMD is used in a mission. | min: 0 max: 255 inc: 1 
+1 (Target Camera ID) | Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the [MAV_CMD](#mav_commands) is used in a mission. | min: 0 max: 255 inc: 1 
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](common.md#COMMAND_INT)/[MISSION_ITEM_INT](common.md#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](common.md#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](common.md#COMMAND_INT)/[MISSION_ITEM_INT](common.md#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](common.md#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -726,12 +726,12 @@ Disable Moving Target Indicators (MTI) on streamed video.
 
 Param (Label) | Description | Values
 --- | --- | ---
-1 (Target Camera ID) | Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the MAV_CMD is used in a mission. | min: 0 max: 255 inc: 1 
+1 (Target Camera ID) | Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the [MAV_CMD](#mav_commands) is used in a mission. | min: 0 max: 255 inc: 1 
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](common.md#COMMAND_INT)/[MISSION_ITEM_INT](common.md#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](common.md#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](common.md#COMMAND_INT)/[MISSION_ITEM_INT](common.md#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](common.md#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -741,22 +741,22 @@ Param (Label) | Description | Values
 
 Breach action for the next fence area in a geofence definition.
 
-This item applies only to the fence area immediately after it: a polygon (all of its vertices, e.g. [MAV_CMD_NAV_FENCE_POLYGON_VERTEX_INCLUSION](#MAV_CMD_NAV_FENCE_POLYGON_VERTEX_INCLUSION)) or a circle (e.g. [MAV_CMD_NAV_FENCE_CIRCLE_INCLUSION](#MAV_CMD_NAV_FENCE_CIRCLE_INCLUSION) or [MAV_CMD_NAV_FENCE_CIRCLE_EXCLUSION](#MAV_CMD_NAV_FENCE_CIRCLE_EXCLUSION)).
+This item applies only to the fence area immediately after it: a polygon (all of its vertices, e.g. [MAV_CMD_NAV_FENCE_POLYGON_VERTEX_INCLUSION](common.md#MAV_CMD_NAV_FENCE_POLYGON_VERTEX_INCLUSION)) or a circle (e.g. [MAV_CMD_NAV_FENCE_CIRCLE_INCLUSION](common.md#MAV_CMD_NAV_FENCE_CIRCLE_INCLUSION) or [MAV_CMD_NAV_FENCE_CIRCLE_EXCLUSION](common.md#MAV_CMD_NAV_FENCE_CIRCLE_EXCLUSION)).
 Fence areas without a preceding [MAV_CMD_NAV_SET_FENCE_ACTION](#MAV_CMD_NAV_SET_FENCE_ACTION) use the action configured on the vehicle.
 The actions are tried in order: if the vehicle cannot start an action when the area is breached (for example RTL without a home position), it tries the next one.
 [MAV_FENCE_ACTION_DEFAULT](#MAV_FENCE_ACTION_DEFAULT) (or NaN) ends the list; any later actions must also be [MAV_FENCE_ACTION_DEFAULT](#MAV_FENCE_ACTION_DEFAULT).
 The actions of a fence area are taken when that area becomes breached. If several areas become breached at the same time (for example where they overlap), which area's actions are taken is undefined.
-A flight stack must reject a geofence definition containing an action it does not support ([MAV_MISSION_INVALID_PARAM1](#MAV_MISSION_INVALID_PARAM1) to [MAV_MISSION_INVALID_PARAM3](#MAV_MISSION_INVALID_PARAM3)), or in which this item is not immediately followed by a polygon or circle fence area ([MAV_MISSION_ERROR](#MAV_MISSION_ERROR)).
-Flight stacks that do not support this item reject the geofence definition with [MAV_MISSION_UNSUPPORTED](#MAV_MISSION_UNSUPPORTED).
+A flight stack must reject a geofence definition containing an action it does not support ([MAV_MISSION_INVALID_PARAM1](common.md#MAV_MISSION_INVALID_PARAM1) to [MAV_MISSION_INVALID_PARAM3](common.md#MAV_MISSION_INVALID_PARAM3)), or in which this item is not immediately followed by a polygon or circle fence area ([MAV_MISSION_ERROR](common.md#MAV_MISSION_ERROR)).
+Flight stacks that do not support this item reject the geofence definition with [MAV_MISSION_UNSUPPORTED](common.md#MAV_MISSION_UNSUPPORTED).
 
 Param (Label) | Description | Values
 --- | --- | ---
-1 (Action) | Action on breach. MAV_FENCE_ACTION_DEFAULT: the action configured on the vehicle. | [MAV_FENCE_ACTION](#MAV_FENCE_ACTION) 
-2 (Fallback Action) | Action if the Action cannot be taken. MAV_FENCE_ACTION_DEFAULT: the flight stack's own fallback behaviour. | [MAV_FENCE_ACTION](#MAV_FENCE_ACTION) 
-3 (Second Fallback Action) | Action if the Fallback Action cannot be taken either. MAV_FENCE_ACTION_DEFAULT: the flight stack's own fallback behaviour. | [MAV_FENCE_ACTION](#MAV_FENCE_ACTION) 
+1 (Action) | Action on breach. [MAV_FENCE_ACTION_DEFAULT](#MAV_FENCE_ACTION_DEFAULT): the action configured on the vehicle. | [MAV_FENCE_ACTION](#MAV_FENCE_ACTION) 
+2 (Fallback Action) | Action if the Action cannot be taken. [MAV_FENCE_ACTION_DEFAULT](#MAV_FENCE_ACTION_DEFAULT): the flight stack's own fallback behaviour. | [MAV_FENCE_ACTION](#MAV_FENCE_ACTION) 
+3 (Second Fallback Action) | Action if the Fallback Action cannot be taken either. [MAV_FENCE_ACTION_DEFAULT](#MAV_FENCE_ACTION_DEFAULT): the flight stack's own fallback behaviour. | [MAV_FENCE_ACTION](#MAV_FENCE_ACTION) 
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](common.md#COMMAND_INT)/[MISSION_ITEM_INT](common.md#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](common.md#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](common.md#COMMAND_INT)/[MISSION_ITEM_INT](common.md#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](common.md#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -776,8 +776,8 @@ Param (Label) | Description | Values
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](common.md#COMMAND_INT)/[MISSION_ITEM_INT](common.md#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](common.md#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](common.md#COMMAND_INT)/[MISSION_ITEM_INT](common.md#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](common.md#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
@@ -794,7 +794,7 @@ The operator control protocol supports two modes:
 However only one GCS owner can control manual input of the vehicle: this command can be used to request takeover of that ownership role.
 
 A controlled system should only accept MAVLink operations that change the state of the vehicle, such as commands and command-like messages, which are sent by its controlling GCS(s) (or from other components in its own system/with the same system id, such as a companion computer).
-Commands to control the vehicle from other systems should be rejected with [MAV_RESULT_NOT_IN_CONTROL](#MAV_RESULT_NOT_IN_CONTROL) (except for this command, which may be acknowledged with [MAV_RESULT_ACCEPTED](#MAV_RESULT_ACCEPTED) if control is granted).
+Commands to control the vehicle from other systems should be rejected with [MAV_RESULT_NOT_IN_CONTROL](common.md#MAV_RESULT_NOT_IN_CONTROL) (except for this command, which may be acknowledged with [MAV_RESULT_ACCEPTED](common.md#MAV_RESULT_ACCEPTED) if control is granted).
 Messages and commands that don't control or change vehicle movement or functionality, such as telemetry requests, may still be send from (and to) a controlled system.
 
 GCS control of the whole system is managed via a single component that we will refer to here as the "system manager component".
@@ -806,12 +806,12 @@ Note that integrators are required to ensure that there is only one system manag
 The [MAV_CMD_REQUEST_OPERATOR_CONTROL](#MAV_CMD_REQUEST_OPERATOR_CONTROL) command is sent by a GCS to the system manager component to request or release control of a system, specifying whether subsequent takeover requests from another GCS are automatically granted, or require permission.
 The command may request control for a single GCS system ID or a range of GCS system IDs: the sender of the command must have a system id that is in the requested range.
 
-The system manager component should grant control to the requested GCS(s) if the system does not require takeover permission (or is uncontrolled) and ACK the request with [MAV_RESULT_ACCEPTED](#MAV_RESULT_ACCEPTED).
+The system manager component should grant control to the requested GCS(s) if the system does not require takeover permission (or is uncontrolled) and ACK the request with [MAV_RESULT_ACCEPTED](common.md#MAV_RESULT_ACCEPTED).
 The system manager component should then stream [CONTROL_STATUS](#CONTROL_STATUS) indicating its controlling system(s): all other components in the system (with the same system id) should monitor this message and set their own controlling GCS(s) to match that of the system manager component.
 
-If the system manager component cannot grant control because takeover requires permission, the request should be rejected with [MAV_RESULT_FAILED](#MAV_RESULT_FAILED).
+If the system manager component cannot grant control because takeover requires permission, the request should be rejected with [MAV_RESULT_FAILED](common.md#MAV_RESULT_FAILED).
 The system manager component should then send this same command to the owning GCS with the lowest system ID that has a heartbeat, in order to notify of the request.
-That owning GCS must ACK with [MAV_RESULT_ACCEPTED](#MAV_RESULT_ACCEPTED), and may choose to release control of the vehicle, or re-request control with the takeover bit set to allow permission.
+That owning GCS must ACK with [MAV_RESULT_ACCEPTED](common.md#MAV_RESULT_ACCEPTED), and may choose to release control of the vehicle, or re-request control with the takeover bit set to allow permission.
 In case it choses to re-request control with takeover bit set to allow permission, the requester GCS will only have 10 seconds to get control, otherwise owning GCS will re-request control with takeover bit set to disallow permission, and requester GCS will need repeat the request if still interested in getting control.
 Note that the pilots of both GCS should coordinate safe handover offline.
 
@@ -832,8 +832,8 @@ Param (Label) | Description | Values | Units
 2 (Allow takeover) | Enable automatic granting of ownership on request (by default reject request and notify current owner). 0: Ask current owner and reject request, 1: Allow automatic takeover. |   |   
 3 (Request timeout) | Timeout in seconds before a request to a GCS to allow takeover is assumed to be rejected. This is used to display the timeout graphically on requester and GCS in control. | min: 3 max: 60 | s 
 4 (GCS Sysid) | System ID of GCS requesting control. For a range of GCS in control, this the minimum id (and the sender system ID may be anywhere in the range). |   |   
-5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+5 | Reserved. Default: INT32_MAX ([COMMAND_INT](common.md#COMMAND_INT)/[MISSION_ITEM_INT](common.md#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](common.md#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](common.md#COMMAND_INT)/[MISSION_ITEM_INT](common.md#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](common.md#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   |   
 
 
@@ -853,7 +853,7 @@ Param (Label) | Description | Values
 3 (Enable mask) | Mask to enable or disable the selected sensor instances | min: 0 max: 255 inc: 1 
 4 (Estimator Instance) | Estimator instance (0-based, for systems with multiple estimators). | min: 0 inc: 1 
 5 (Action) | Action to perform. | [ESTIMATOR_SENSOR_FUSION_ACTION](#ESTIMATOR_SENSOR_FUSION_ACTION) 
-6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX ([COMMAND_INT](common.md#COMMAND_INT)/[MISSION_ITEM_INT](common.md#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](common.md#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 
 
