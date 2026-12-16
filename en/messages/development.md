@@ -37,8 +37,8 @@ span.warning {
 Type | Defined | Included
 --- | --- | ---
 [Messages](#messages) | 15 | 235
-[Enums](#enumerated-types) | 17 | 159
-[Commands](#mav_commands) | 8 | 171
+[Enums](#enumerated-types) | 18 | 159
+[Commands](#mav_commands) | 9 | 171
 
 The following sections list all entities in the dialect (both included and defined in this file).
 
@@ -382,6 +382,27 @@ Value | Name | Description
 <a id='MAV_BATTERY_STATUS_FLAGS_CAPACITY_RELATIVE_TO_FULL'></a>262144 | [MAV_BATTERY_STATUS_FLAGS_CAPACITY_RELATIVE_TO_FULL](#MAV_BATTERY_STATUS_FLAGS_CAPACITY_RELATIVE_TO_FULL) | Battery capacity_consumed and capacity_remaining values are relative to a full battery (they sum to the total capacity of the battery).<br>This flag would be set for a smart battery that can accurately determine its remaining charge across vehicle reboots and discharge/recharge cycles.<br>If unset the capacity_consumed indicates the consumption since vehicle power-on, as measured using a power monitor. The capacity_remaining, if provided, indicates the estimated remaining capacity on the assumption that the battery was full on vehicle boot.<br>If unset a GCS is recommended to advise that users fully charge the battery on power on. 
 <a id='MAV_BATTERY_STATUS_FLAGS_EXTENDED'></a>2147483648 | [MAV_BATTERY_STATUS_FLAGS_EXTENDED](#MAV_BATTERY_STATUS_FLAGS_EXTENDED) | Reserved (not used). If set, this will indicate that an additional status field exists for higher status values. 
 
+### MAV_FENCE_ACTION — [WIP] {#MAV_FENCE_ACTION}
+
+<span class="warning">**WORK IN PROGRESS**: Do not use in stable production environments (it may change).</span>
+
+Action taken when a fence area is breached, used in [MAV_CMD_NAV_SET_FENCE_ACTION](#MAV_CMD_NAV_SET_FENCE_ACTION).
+
+[MAV_FENCE_ACTION_DEFAULT](#MAV_FENCE_ACTION_DEFAULT) and [MAV_FENCE_ACTION_CONTINGENCY](#MAV_FENCE_ACTION_CONTINGENCY) stand for an action configured on the vehicle.
+
+Value | Name | Description
+--- | --- | ---
+<a id='MAV_FENCE_ACTION_DEFAULT'></a>0 | [MAV_FENCE_ACTION_DEFAULT](#MAV_FENCE_ACTION_DEFAULT) | The action configured on the vehicle for a fence breach (as a fallback action: the flight stack's own fallback behaviour). 
+<a id='MAV_FENCE_ACTION_REPORT'></a>1 | [MAV_FENCE_ACTION_REPORT](#MAV_FENCE_ACTION_REPORT) | Report the breach to the GCS only; the vehicle carries on. 
+<a id='MAV_FENCE_ACTION_HOLD'></a>2 | [MAV_FENCE_ACTION_HOLD](#MAV_FENCE_ACTION_HOLD) | Hold position, in the way appropriate to the vehicle (e.g. hover, loiter, stop). 
+<a id='MAV_FENCE_ACTION_GOTO_RETURN_POINT'></a>3 | [MAV_FENCE_ACTION_GOTO_RETURN_POINT](#MAV_FENCE_ACTION_GOTO_RETURN_POINT) | Go to the fence return point ([MAV_CMD_NAV_FENCE_RETURN_POINT](#MAV_CMD_NAV_FENCE_RETURN_POINT)) and hold there. 
+<a id='MAV_FENCE_ACTION_BREADCRUMB_RETURN'></a>4 | [MAV_FENCE_ACTION_BREADCRUMB_RETURN](#MAV_FENCE_ACTION_BREADCRUMB_RETURN) | Return to launch along the path travelled. 
+<a id='MAV_FENCE_ACTION_RTL'></a>5 | [MAV_FENCE_ACTION_RTL](#MAV_FENCE_ACTION_RTL) | Return to launch ([MAV_CMD_NAV_RETURN_TO_LAUNCH](#MAV_CMD_NAV_RETURN_TO_LAUNCH)). 
+<a id='MAV_FENCE_ACTION_LAND'></a>6 | [MAV_FENCE_ACTION_LAND](#MAV_FENCE_ACTION_LAND) | Land at the current location. 
+<a id='MAV_FENCE_ACTION_DESCEND'></a>7 | [MAV_FENCE_ACTION_DESCEND](#MAV_FENCE_ACTION_DESCEND) | Descend and land without using a position estimate (e.g. level attitude at a fixed descent rate). 
+<a id='MAV_FENCE_ACTION_TERMINATE'></a>8 | [MAV_FENCE_ACTION_TERMINATE](#MAV_FENCE_ACTION_TERMINATE) | Flight termination ([MAV_CMD_DO_FLIGHTTERMINATION](#MAV_CMD_DO_FLIGHTTERMINATION)). 
+<a id='MAV_FENCE_ACTION_CONTINGENCY'></a>9 | [MAV_FENCE_ACTION_CONTINGENCY](#MAV_FENCE_ACTION_CONTINGENCY) | The action for a contingency fence breach.<br>The specific action is configured on the flight stack.<br>Flight stacks that support two-layer fences with progressively more severe fence actions, where the actions are configured in the flight stack, should use [MAV_FENCE_ACTION_CONTINGENCY](#MAV_FENCE_ACTION_CONTINGENCY) for the less severe action, and [MAV_FENCE_ACTION_DEFAULT](#MAV_FENCE_ACTION_DEFAULT) for the more severe action. 
+
 ### GCS_CONTROL_STATUS_FLAGS — [WIP] {#GCS_CONTROL_STATUS_FLAGS}
 
 <span class="warning">**WORK IN PROGRESS**: Do not use in stable production environments (it may change).</span>
@@ -723,6 +744,31 @@ Param (Label) | Description | Values
 1 (Target Camera ID) | Target camera ID. 7 to 255: MAVLink camera component id. 1 to 6 for cameras attached to the autopilot, which don't have a distinct component id. 0: all cameras. This is used to target specific autopilot-connected cameras. It is also used to target specific cameras when the MAV_CMD is used in a mission. | min: 0 max: 255 inc: 1 
 2 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+7 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
+
+
+### MAV_CMD_NAV_SET_FENCE_ACTION (5006) — [WIP] <span class="VPBadge warning" title="Can be used in a geofence plan">Fence</span> {#MAV_CMD_NAV_SET_FENCE_ACTION}
+
+<span class="warning">**WORK IN PROGRESS**: Do not use in stable production environments (it may change).</span>
+
+Breach action for the next fence area in a geofence definition.
+
+This item applies only to the fence area immediately after it: a polygon (all of its vertices, e.g. [MAV_CMD_NAV_FENCE_POLYGON_VERTEX_INCLUSION](#MAV_CMD_NAV_FENCE_POLYGON_VERTEX_INCLUSION)) or a circle (e.g. [MAV_CMD_NAV_FENCE_CIRCLE_INCLUSION](#MAV_CMD_NAV_FENCE_CIRCLE_INCLUSION) or [MAV_CMD_NAV_FENCE_CIRCLE_EXCLUSION](#MAV_CMD_NAV_FENCE_CIRCLE_EXCLUSION)).
+Fence areas without a preceding [MAV_CMD_NAV_SET_FENCE_ACTION](#MAV_CMD_NAV_SET_FENCE_ACTION) use the action configured on the vehicle.
+The actions are tried in order: if the vehicle cannot start an action when the area is breached (for example RTL without a home position), it tries the next one.
+[MAV_FENCE_ACTION_DEFAULT](#MAV_FENCE_ACTION_DEFAULT) (or NaN) ends the list; any later actions must also be [MAV_FENCE_ACTION_DEFAULT](#MAV_FENCE_ACTION_DEFAULT).
+The actions of a fence area are taken when that area becomes breached. If several areas become breached at the same time (for example where they overlap), which area's actions are taken is undefined.
+A flight stack must reject a geofence definition containing an action it does not support ([MAV_MISSION_INVALID_PARAM1](#MAV_MISSION_INVALID_PARAM1) to [MAV_MISSION_INVALID_PARAM3](#MAV_MISSION_INVALID_PARAM3)), or in which this item is not immediately followed by a polygon or circle fence area ([MAV_MISSION_ERROR](#MAV_MISSION_ERROR)).
+Flight stacks that do not support this item reject the geofence definition with [MAV_MISSION_UNSUPPORTED](#MAV_MISSION_UNSUPPORTED).
+
+Param (Label) | Description | Values
+--- | --- | ---
+1 (Action) | Action on breach. MAV_FENCE_ACTION_DEFAULT: the action configured on the vehicle. | [MAV_FENCE_ACTION](#MAV_FENCE_ACTION) 
+2 (Fallback Action) | Action if the Action cannot be taken. MAV_FENCE_ACTION_DEFAULT: the flight stack's own fallback behaviour. | [MAV_FENCE_ACTION](#MAV_FENCE_ACTION) 
+3 (Second Fallback Action) | Action if the Fallback Action cannot be taken either. MAV_FENCE_ACTION_DEFAULT: the flight stack's own fallback behaviour. | [MAV_FENCE_ACTION](#MAV_FENCE_ACTION) 
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 5 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 6 | Reserved. Default: INT32_MAX (COMMAND_INT/MISSION_ITEM_INT) or NaN (COMMAND_LONG). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
