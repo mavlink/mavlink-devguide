@@ -2496,9 +2496,7 @@ last_change_ms | `uint32_t` | ms | Time of last change of button state.
 state | `uint8_t` | | Bitmap for state of buttons. 
 
 
-### PLAY_TUNE (258) — [SUP] {#PLAY_TUNE}
-
-<span class="warning">**SUPERSEDED:** Replaced By [PLAY_TUNE_V2](#PLAY_TUNE_V2) (2019-10) — New version explicitly defines format. More interoperable.)</span>
+### PLAY_TUNE (258) {#PLAY_TUNE}
 
 Control vehicle tone generation (buzzer). The tune format is MAVLink QBasic 1.1 PLAY: https://mavlink.io/en/services/tune.html#mavlink_qbasic_play.
 
@@ -3725,9 +3723,11 @@ file_crc | `uint32_t` | | CRC32 of the general metadata file.
 uri | `char[100]` | | MAVLink FTP URI for the general metadata file ([COMP_METADATA_TYPE_GENERAL](#COMP_METADATA_TYPE_GENERAL)), which may be compressed with xz. The file contains general component metadata, and may contain URI links for additional metadata (see [COMP_METADATA_TYPE](#COMP_METADATA_TYPE)). The information is static from boot, and may be generated at compile time. The string needs to be zero terminated. 
 
 
-### PLAY_TUNE_V2 (400) {#PLAY_TUNE_V2}
+### PLAY_TUNE_V2 (400) — [DEP] {#PLAY_TUNE_V2}
 
-Play vehicle tone/tune (buzzer). Supported tunes can be determined using [SUPPORTED_TUNES](#SUPPORTED_TUNES). Supersedes message [PLAY_TUNE](#PLAY_TUNE). The tune microservice is documented at https://mavlink.io/en/services/tune.html
+<span class="warning">**DEPRECATED:** Replaced By [PLAY_TUNE](#PLAY_TUNE) (2026-12) — [PLAY_TUNE](#PLAY_TUNE) now has a standard tune format, so the main justification for [PLAY_TUNE_V2](#PLAY_TUNE_V2) is no longer valid.)</span>
+
+Play vehicle tone/tune (buzzer). Supported tunes can be determined using [SUPPORTED_TUNES](#SUPPORTED_TUNES). The tune microservice is documented at https://mavlink.io/en/services/tune.html
 
 Field Name | Type | Values | Description
 --- | --- | --- | ---
@@ -3737,7 +3737,9 @@ format | `uint32_t` | [TUNE_FORMAT](#TUNE_FORMAT) | Tune format
 tune | `char[248]` | | Tune definition as a NULL-terminated string. 
 
 
-### SUPPORTED_TUNES (401) {#SUPPORTED_TUNES}
+### SUPPORTED_TUNES (401) — [DEP] {#SUPPORTED_TUNES}
+
+<span class="warning">**DEPRECATED:** Replaced By [PLAY_TUNE](#PLAY_TUNE) (2026-12) — Only used by the deprecated message [PLAY_TUNE_V2](#PLAY_TUNE_V2).)</span>
 
 Tune formats supported by vehicle, i.e. via [PLAY_TUNE_V2](#PLAY_TUNE_V2). This should be emitted as response to [MAV_CMD_REQUEST_MESSAGE](#MAV_CMD_REQUEST_MESSAGE).
 
@@ -5835,7 +5837,9 @@ Value | Name | Description
 <a id='MAV_ODID_ARM_STATUS_GOOD_TO_ARM'></a>0 | [MAV_ODID_ARM_STATUS_GOOD_TO_ARM](#MAV_ODID_ARM_STATUS_GOOD_TO_ARM) | Passing arming checks. 
 <a id='MAV_ODID_ARM_STATUS_PRE_ARM_FAIL_GENERIC'></a>1 | [MAV_ODID_ARM_STATUS_PRE_ARM_FAIL_GENERIC](#MAV_ODID_ARM_STATUS_PRE_ARM_FAIL_GENERIC) | Generic arming failure, see error string for details. 
 
-### TUNE_FORMAT {#TUNE_FORMAT}
+### TUNE_FORMAT — [DEP] {#TUNE_FORMAT}
+
+<span class="warning">**DEPRECATED:** Replaced By [PLAY_TUNE](#PLAY_TUNE) (2026-12) — Only used by deprecated messages: [PLAY_TUNE_V2](#PLAY_TUNE_V2) and [SUPPORTED_TUNES](#SUPPORTED_TUNES).)</span>
 
 (Bitmask) Tune formats (used for vehicle buzzer/tone generation).
 
