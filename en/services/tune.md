@@ -6,15 +6,13 @@ A tune is a text string in a format based on the Microsoft QBasic 1.1 `PLAY` sta
 
 ## Message/Enum Summary
 
-| Message                                                                              | Description                                                                                       |
-| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
-| <a id="PLAY_TUNE_V2"></a>[PLAY_TUNE_V2](../messages/common.md#PLAY_TUNE_V2)          | Play a tune. Specifies the tune format and a tune string of up to 247 characters.                 |
-| <a id="SUPPORTED_TUNES"></a>[SUPPORTED_TUNES](../messages/common.md#SUPPORTED_TUNES) | Bitmask of the tune formats supported by the vehicle (requested using `MAV_CMD_REQUEST_MESSAGE`). |
-| <a id="PLAY_TUNE"></a>[PLAY_TUNE](../messages/common.md#PLAY_TUNE)                   | Play a tune (superseded). Format is [MAVLink QBasic 1.1 PLAY](#mavlink_qbasic_play).              |
+| Message                                                            | Description                                                             |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| <a id="PLAY_TUNE"></a>[PLAY_TUNE](../messages/common.md#PLAY_TUNE) | Play a tune. Format is [MAVLink QBasic 1.1 PLAY](#mavlink_qbasic_play). |
 
-| Enum                                                                     | Description   |
-| ------------------------------------------------------------------------ | ------------- |
-| <a id="TUNE_FORMAT"></a>[TUNE_FORMAT](../messages/common.md#TUNE_FORMAT) | Tune formats. |
+::: warning
+[PLAY_TUNE_V2](../messages/common.md#PLAY_TUNE_V2), [SUPPORTED_TUNES](../messages/common.md#SUPPORTED_TUNES) and [TUNE_FORMAT](../messages/common.md#TUNE_FORMAT) are deprecated, and replaced by [PLAY_TUNE](#PLAY_TUNE).
+:::
 
 ## MAVLink QBasic 1.1 PLAY Format {#mavlink_qbasic_play}
 
@@ -51,18 +49,21 @@ Differences from QBasic 1.1 `PLAY`:
 
 ## Implementations
 
-PX4 (from v1.18) and ArduPilot both support [MAVLink QBasic 1.1 PLAY](#mavlink_qbasic_play).
+PX4 (from v1.18) and ArduPilot both support [MAVLink QBasic 1.1 PLAY](#mavlink_qbasic_play) in [PLAY_TUNE](#PLAY_TUNE).
 
-- PX4 supports this in both [PLAY_TUNE_V2](#PLAY_TUNE_V2) and [PLAY_TUNE](#PLAY_TUNE).
+- PX4 supports [PLAY_TUNE](#PLAY_TUNE), and also the deprecated [PLAY_TUNE_V2](../messages/common.md#PLAY_TUNE_V2).
 - ArduPilot handles [PLAY_TUNE](#PLAY_TUNE) only and truncates the tune at 99 characters.
-- Neither emits [SUPPORTED_TUNES](#SUPPORTED_TUNES), so a GCS cannot query the supported formats.
 
 See below for detail.
 
 ### PX4
 
-PX4 handles [PLAY_TUNE_V2](#PLAY_TUNE_V2) with format `TUNE_FORMAT_QBASIC1_1` (other formats are rejected), and [PLAY_TUNE](#PLAY_TUNE).
-It does not emit [SUPPORTED_TUNES](#SUPPORTED_TUNES).
+PX4 handles [PLAY_TUNE](#PLAY_TUNE), and [PLAY_TUNE_V2](../messages/common.md#PLAY_TUNE_V2) with format `TUNE_FORMAT_QBASIC1_1` (other formats are rejected).
+It does not emit [SUPPORTED_TUNES](../messages/common.md#SUPPORTED_TUNES).
+
+::: info
+PX4 currently supports [PLAY_TUNE_V2](../messages/common.md#PLAY_TUNE_V2), but will be removing it.
+:::
 
 PX4 v1.18 and later support the tune format above, but ignore the volume (`V`).
 Earlier versions do not support `R` or `V`.
@@ -71,13 +72,14 @@ Source code:
 
 - [src/lib/tunes/tunes.cpp](https://github.com/PX4/PX4-Autopilot/blob/c35fe59271bfc1e0114318fcfd855b93358bd21b/src/lib/tunes/tunes.cpp) (parser)
 - [src/lib/tunes/tune_definition.desc](https://github.com/PX4/PX4-Autopilot/blob/c35fe59271bfc1e0114318fcfd855b93358bd21b/src/lib/tunes/tune_definition.desc) (format description)
+- [MavlinkReceiver::handle_message_play_tune()](https://github.com/PX4/PX4-Autopilot/blob/c35fe59271bfc1e0114318fcfd855b93358bd21b/src/modules/mavlink/mavlink_receiver.cpp#L2260-L2276)
 - [MavlinkReceiver::handle_message_play_tune_v2()](https://github.com/PX4/PX4-Autopilot/blob/c35fe59271bfc1e0114318fcfd855b93358bd21b/src/modules/mavlink/mavlink_receiver.cpp#L2279-L2299)
 - [PX4-Autopilot#26224](https://github.com/PX4/PX4-Autopilot/pull/26224): adds `R` and `V`.
 
 ### ArduPilot
 
 ArduPilot handles [PLAY_TUNE](#PLAY_TUNE) only: `tune` and `tune2` are concatenated and truncated to 99 characters.
-It does not handle [PLAY_TUNE_V2](#PLAY_TUNE_V2) or emit [SUPPORTED_TUNES](#SUPPORTED_TUNES).
+It does not handle [PLAY_TUNE_V2](../messages/common.md#PLAY_TUNE_V2) or emit [SUPPORTED_TUNES](../messages/common.md#SUPPORTED_TUNES).
 
 ArduPilot supports the tune format above, including volume (`V`, 0 to 255, default 255).
 
@@ -92,4 +94,4 @@ MAVProxy's `play_tune` command sends the MAVLink `PLAY_TUNE` message to the auto
 
 ### MAVSDK
 
-The MAVSDK [Tune plugin](https://github.com/mavlink/MAVSDK/blob/main/cpp/src/mavsdk/plugins/tune/tune_impl.cpp) sends [PLAY_TUNE_V2](#PLAY_TUNE_V2) with format `TUNE_FORMAT_QBASIC1_1`.
+The MAVSDK [Tune plugin](https://github.com/mavlink/MAVSDK/blob/main/cpp/src/mavsdk/plugins/tune/tune_impl.cpp) sends the deprecated [PLAY_TUNE_V2](../messages/common.md#PLAY_TUNE_V2) with format `TUNE_FORMAT_QBASIC1_1`.
