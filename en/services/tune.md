@@ -6,11 +6,11 @@ A tune is a text string in a format based on the Microsoft QBasic 1.1 `PLAY` sta
 
 ## Message/Enum Summary
 
-| Message                                                                              | Description                                                                                                                     |
-| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| <a id="PLAY_TUNE_V2"></a>[PLAY_TUNE_V2](../messages/common.md#PLAY_TUNE_V2)          | Play a tune. Specifies the tune format and a tune string of up to 247 characters.                                               |
-| <a id="SUPPORTED_TUNES"></a>[SUPPORTED_TUNES](../messages/common.md#SUPPORTED_TUNES) | Bitmask of the tune formats supported by the vehicle (requested using `MAV_CMD_REQUEST_MESSAGE`).                               |
-| <a id="PLAY_TUNE"></a>[PLAY_TUNE](../messages/common.md#PLAY_TUNE)                   | Play a tune (superseded). Format undefined ([MAVLink QBasic 1.1 PLAY](#mavlink_qbasic_play) supported in recent flight stacks). |
+| Message                                                                              | Description                                                                                       |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| <a id="PLAY_TUNE_V2"></a>[PLAY_TUNE_V2](../messages/common.md#PLAY_TUNE_V2)          | Play a tune. Specifies the tune format and a tune string of up to 247 characters.                 |
+| <a id="SUPPORTED_TUNES"></a>[SUPPORTED_TUNES](../messages/common.md#SUPPORTED_TUNES) | Bitmask of the tune formats supported by the vehicle (requested using `MAV_CMD_REQUEST_MESSAGE`). |
+| <a id="PLAY_TUNE"></a>[PLAY_TUNE](../messages/common.md#PLAY_TUNE)                   | Play a tune (superseded). Format is [MAVLink QBasic 1.1 PLAY](#mavlink_qbasic_play).              |
 
 | Enum                                                                     | Description   |
 | ------------------------------------------------------------------------ | ------------- |
