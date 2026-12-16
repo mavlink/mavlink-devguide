@@ -34,13 +34,30 @@ span.warning {
 
 Type | Defined | Included
 --- | --- | ---
-[Messages](#messages) | 2 | 1
+[Messages](#messages) | 3 | 1
 [Enums](#enumerated-types) | 3 | 6
 Commands | 0 | 0
 
 The following sections list all entities in the dialect (both included and defined in this file).
 
 ## Messages
+
+### ATTITUDE_QUATERNION (31) {#ATTITUDE_QUATERNION}
+
+The attitude of the vehicle body frame (right-handed, X-front, Y-right, Z-down), expressed as a Hamilton quaternion q (w, x, y, z order) that rotates vectors from the body frame to the NED (north-east-down) earth frame: v_NED = q * v_body * q^-1. A zero rotation (body axes aligned with NED) is expressed as (1 0 0 0). For VTOL vehicles the body frame is the one the autopilot uses (e.g. the multicopter or the fixed-wing frame of a tailsitter); repr_offset_q gives the rotation to the frame that should be displayed.
+
+Field Name | Type | Units | Values | Description
+--- | --- | --- | --- | ---
+time_boot_ms | `uint32_t` | ms | | Timestamp (time since system boot). 
+q1 | `float` | | | Quaternion component 1, w (1 in null-rotation) 
+q2 | `float` | | | Quaternion component 2, x (0 in null-rotation) 
+q3 | `float` | | | Quaternion component 3, y (0 in null-rotation) 
+q4 | `float` | | | Quaternion component 4, z (0 in null-rotation) 
+rollspeed | `float` | rad/s | | Roll angular speed (about the body frame X axis) 
+pitchspeed | `float` | rad/s | | Pitch angular speed (about the body frame Y axis) 
+yawspeed | `float` | rad/s | | Yaw angular speed (about the body frame Z axis) 
+<span class='ext'>repr_offset_q</span> <a href='#mav2_extension_field'>++</a> | `float[4]` | | invalid:[0] | Rotation offset by which the attitude quaternion and angular speed vector should be rotated for user display (quaternion with [w, x, y, z] order, zero-rotation is [1, 0, 0, 0], send [0, 0, 0, 0] if there is no offset or the field is not supported). repr_offset_q rotates vectors from the display frame to the body frame (v_body = repr_offset_q * v_display * repr_offset_q^-1), so the display attitude is q * repr_offset_q and the angular speed vector in the display frame is repr_offset_q^-1 * (rollspeed, pitchspeed, yawspeed) * repr_offset_q. This field is intended for systems in which the reference attitude may change during flight. For example, tailsitter VTOLs rotate their reference attitude by 90 degrees between hover mode and fixed wing mode, thus if the body frame is the multicopter frame (as in PX4), repr_offset_q has no offset in hover mode and is equal to [0.7071, 0, 0.7071, 0] in fixed wing mode. 
+
 
 ### GLOBAL_POSITION_INT (33) {#GLOBAL_POSITION_INT}
 
