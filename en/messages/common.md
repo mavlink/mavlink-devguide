@@ -2500,7 +2500,7 @@ state | `uint8_t` | | Bitmap for state of buttons.
 
 <span class="warning">**SUPERSEDED:** Replaced By [PLAY_TUNE_V2](#PLAY_TUNE_V2) (2019-10) — New version explicitly defines format. More interoperable.)</span>
 
-Control vehicle tone generation (buzzer).
+Control vehicle tone generation (buzzer). The tune format is MAVLink QBasic 1.1 PLAY: https://mavlink.io/en/services/tune.html#mavlink_qbasic_play.
 
 Field Name | Type | Description
 --- | --- | ---
