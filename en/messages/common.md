@@ -8083,12 +8083,23 @@ Param (Label) | Description | Values
 
 ### MAV_CMD_MISSION_START (300) <span class="VPBadge info" title="Can be sent as a command (COMMAND_INT/COMMAND_LONG)">Command</span> {#MAV_CMD_MISSION_START}
 
-start running a mission
+Start running a mission plan.
+
+The autopilot should switch to its mission mode and run the mission.
+By default the mission resumes from the current mission item (as reported in [MISSION_CURRENT](#MISSION_CURRENT)).
+An autopilot may instead restart from the first item if the mission has already completed, or if it is configured to always restart.
+Jump counters ([MAV_CMD_DO_JUMP](#MAV_CMD_DO_JUMP)) are reset when the mission restarts from the first item, but not when it resumes.
+This command must not arm the vehicle (arming is to be done using [MAV_CMD_COMPONENT_ARM_DISARM](#MAV_CMD_COMPONENT_ARM_DISARM)).
+If the vehicle is disarmed, the autopilot may switch to mission mode so that the mission runs once it is armed, or it may NACK with [MAV_RESULT_TEMPORARILY_REJECTED](#MAV_RESULT_TEMPORARILY_REJECTED).
+If the mission is already running, the command should be ACKed and have no effect (use [MAV_CMD_DO_SET_MISSION_CURRENT](#MAV_CMD_DO_SET_MISSION_CURRENT) to change the current item).
+The command must be NACKed with an appropriate result if it cannot be executed as specified, and no changes (such as switching mode or setting the current mission item) may be made.
+It should be NACKed with [MAV_RESULT_FAILED](#MAV_RESULT_FAILED) if no mission is present, or [MAV_RESULT_DENIED](#MAV_RESULT_DENIED) if a param has a non-zero value that the autopilot does not support or that is not valid for the current mission.
+The default value of both params is 0 (do the default behaviour). Support for any other value is optional.
 
 Param (Label) | Description | Values
 --- | --- | ---
-1 (First Item) | first_item: the first mission item to run | min: 0 inc: 1 
-2 (Last Item) | last_item:  the last mission item to run (after this item is run, the mission ends) | min: 0 inc: 1 
+1 (First Item) | The first mission item to run. 0: default (resume from the current mission item). -1: restart from the first item of the mission. Otherwise the sequence number of the first item to run, which must be in the mission. | min: -1 inc: 1 
+2 (Last Item) | The last mission item to run (after this item is run, the mission ends). 0: default (run to the end of the mission). Otherwise the sequence number of the last item to run, which must be in the mission and not before the first item. | min: 0 inc: 1 
 3 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 4 | Reserved. Default: NaN. Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
 5 | Reserved. Default: INT32_MAX ([COMMAND_INT](#COMMAND_INT)/[MISSION_ITEM_INT](#MISSION_ITEM_INT)) or NaN ([COMMAND_LONG](#COMMAND_LONG)). Note: Implementations that currently accept 0 as the sentinel values are planning to migrate (check their documentation on the state). |   
