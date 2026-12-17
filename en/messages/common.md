@@ -750,7 +750,7 @@ time_usec | `uint64_t` | us | | Timestamp (UNIX Epoch time or time since system 
 estimator_type | `uint8_t` | | [MAV_ESTIMATOR_TYPE](#MAV_ESTIMATOR_TYPE) | Class id of the estimator this estimate originated from. 
 lat | `int32_t` | degE7 | | Latitude 
 lon | `int32_t` | degE7 | | Longitude 
-alt | `int32_t` | mm | | Altitude in meters above MSL 
+alt | `int32_t` | mm | | Altitude above MSL 
 relative_alt | `int32_t` | mm | | Altitude above ground 
 vx | `float` | m/s | | Ground X Speed (Latitude) 
 vy | `float` | m/s | | Ground Y Speed (Longitude) 
