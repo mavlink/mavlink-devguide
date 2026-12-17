@@ -17,18 +17,18 @@ Dialects are not managed by this project!
 
 The dialect definitions are:
 
-- [icarous.xml](icarous.md)
-- [uAvionix.xml](uAvionix.md)
+- [cubepilot.xml](cubepilot.md)
 - [storm32.xml](storm32.md)
-- [paparazzi.xml](paparazzi.md)
-- [ardupilotmega.xml](ardupilotmega.md)
-- [loweheiser.xml](loweheiser.md)
-- [ASLUAV.xml](ASLUAV.md)
 - [marsh.xml](marsh.md)
+- [loweheiser.xml](loweheiser.md)
+- [icarous.xml](icarous.md)
 - [AVSSUAS.xml](AVSSUAS.md)
 - [stemstudios.xml](stemstudios.md)
+- [ASLUAV.xml](ASLUAV.md)
+- [paparazzi.xml](paparazzi.md)
+- [ardupilotmega.xml](ardupilotmega.md)
+- [uAvionix.xml](uAvionix.md)
 - [csAirLink.xml](csAirLink.md)
-- [cubepilot.xml](cubepilot.md)
 
 Note that dialects may `include` [MAVLink-Standard Definitions](index.md) or other dialects.
 Up to 5 levels of XML file nesting are allowed - see `MAXIMUM_INCLUDE_FILE_NESTING` in [mavgen.py](https://github.com/ArduPilot/pymavlink/blob/master/generator/mavgen.py#L44).
