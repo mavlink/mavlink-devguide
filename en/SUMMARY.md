@@ -57,6 +57,7 @@
     - [Gimbal Protocol v1 (superseded)](services/gimbal.md)
   - [Arm Authorization Protocol](services/arm_authorization.md)
   - [Illuminator Protocol](services/illuminator.md)
+  - [Parachute Protocol](services/parachute.md)
   - [Image Transmission Protocol](services/image_transmission.md)
   - [Offboard Control Protocol](services/offboard_control.md)
   - [File Transfer Protocol (FTP)](services/ftp.md)
