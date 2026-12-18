@@ -2626,7 +2626,7 @@ flight_uuid | `uint64_t` | | invalid:0 | Flight number. Note, field is misnamed 
 
 ### MOUNT_ORIENTATION (265) — [SUP] {#MOUNT_ORIENTATION}
 
-<span class="warning">**SUPERSEDED:** Replaced By [MAV_CMD_DO_GIMBAL_MANAGER_PITCHYAW](#MAV_CMD_DO_GIMBAL_MANAGER_PITCHYAW) (2020-01) — This message is being superseded by [MAV_CMD_DO_GIMBAL_MANAGER_PITCHYAW](#MAV_CMD_DO_GIMBAL_MANAGER_PITCHYAW). The message can still be used to communicate with legacy gimbals implementing it.</span>
+<span class="warning">**SUPERSEDED:** Replaced By [GIMBAL_DEVICE_ATTITUDE_STATUS](#GIMBAL_DEVICE_ATTITUDE_STATUS) (2020-01) — This message is being superseded by [GIMBAL_DEVICE_ATTITUDE_STATUS](#GIMBAL_DEVICE_ATTITUDE_STATUS). The message can still be used to communicate with legacy gimbals implementing it.</span>
 
 Orientation of a mount
 
