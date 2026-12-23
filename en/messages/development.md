@@ -37,7 +37,7 @@ span.warning {
 Type | Defined | Included
 --- | --- | ---
 [Messages](#messages) | 15 | 235
-[Enums](#enumerated-types) | 16 | 159
+[Enums](#enumerated-types) | 16 | 161
 [Commands](#mav_commands) | 9 | 171
 
 The following sections list all entities in the dialect (both included and defined in this file).

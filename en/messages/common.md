@@ -38,7 +38,7 @@ span.warning {
 Type | Defined | Included
 --- | --- | ---
 [Messages](#messages) | 231 | 4
-[Enums](#enumerated-types) | 150 | 9
+[Enums](#enumerated-types) | 152 | 9
 [Commands](#mav_commands) | 171 | 0
 
 The following sections list all entities in the dialect (both included and defined in this file).
@@ -728,16 +728,23 @@ covariance | `float[9]` | | invalid:[NaN:] | Row-major representation of a 3x3 a
 
 The state of the navigation and position controller.
 
-Field Name | Type | Units | Description
---- | --- | --- | ---
-nav_roll | `float` | deg | Current desired roll 
-nav_pitch | `float` | deg | Current desired pitch 
-nav_bearing | `int16_t` | deg | Current desired heading 
-target_bearing | `int16_t` | deg | Bearing to current waypoint/target 
-wp_dist | `uint16_t` | m | Distance to active waypoint 
-alt_error | `float` | m | Current altitude error 
-aspd_error | `float` | m/s | Current airspeed error 
-xtrack_error | `float` | m | Current crosstrack error on x-y plane 
+Field Name | Type | Units | Values | Description
+--- | --- | --- | --- | ---
+nav_roll | `float` | deg | | Current desired roll 
+nav_pitch | `float` | deg | | Current desired pitch 
+nav_bearing | `int16_t` | deg | | Desired heading or course: senders differ in which, and in range (-180..180 or 0..360). Kept for receivers that predate nav_heading and nav_course. If [NAV_CONTROLLER_SETPOINT_FLAGS_NAV_HEADING_VALID](#NAV_CONTROLLER_SETPOINT_FLAGS_NAV_HEADING_VALID) or [NAV_CONTROLLER_SETPOINT_FLAGS_NAV_COURSE_VALID](#NAV_CONTROLLER_SETPOINT_FLAGS_NAV_COURSE_VALID) is set, receivers should ignore this field and use nav_heading and/or nav_course, as their flags indicate. 
+target_bearing | `int16_t` | deg | | Bearing to current waypoint/target 
+wp_dist | `uint16_t` | m | | Distance to active waypoint 
+alt_error | `float` | m | | Current altitude error: altitude setpoint minus current altitude (positive when the vehicle is below its altitude setpoint). 
+aspd_error | `float` | | | Current airspeed error: senders differ in units (m/s or cm/s), sign and speed type. Kept for receivers that predate speed_error. If [NAV_CONTROLLER_SETPOINT_FLAGS_NAV_SPEED_VALID](#NAV_CONTROLLER_SETPOINT_FLAGS_NAV_SPEED_VALID) is set, receivers should ignore this field and use speed_error. 
+xtrack_error | `float` | m | | Current crosstrack error on x-y plane 
+<span class='ext'>setpoint_flags</span> <a href='#mav2_extension_field'>++</a> | `uint8_t` | | [NAV_CONTROLLER_SETPOINT_FLAGS](#NAV_CONTROLLER_SETPOINT_FLAGS) | Flags indicating which fields contain valid data and are being controlled in the indicated way. 
+<span class='ext'>speed_type</span> <a href='#mav2_extension_field'>++</a> | `uint8_t` | | [NAV_CONTROLLER_SPEED_TYPE](#NAV_CONTROLLER_SPEED_TYPE) | Type of speed in nav_speed. 
+<span class='ext'>nav_heading</span> <a href='#mav2_extension_field'>++</a> | `uint16_t` | cdeg | min:0 max:35999 | Current desired heading (direction the vehicle is pointing) in compass units (0=true north). Set [NAV_CONTROLLER_SETPOINT_FLAGS_NAV_HEADING_VALID](#NAV_CONTROLLER_SETPOINT_FLAGS_NAV_HEADING_VALID) in setpoint_flags if this contains valid data (if not, set field to 0). 
+<span class='ext'>nav_alt</span> <a href='#mav2_extension_field'>++</a> | `float` | m | | Current altitude setpoint, i.e. the value alt_error is measured against (nav_alt = current altitude + alt_error). This is MSL, or altitude above terrain if [NAV_CONTROLLER_SETPOINT_FLAGS_ALTITUDE_ABOVE_TERRAIN](#NAV_CONTROLLER_SETPOINT_FLAGS_ALTITUDE_ABOVE_TERRAIN) is set. This is an intermediate setpoint that may be rate-limited or ramped, not the final target altitude of the waypoint or command. Set [NAV_CONTROLLER_SETPOINT_FLAGS_NAV_ALT_VALID](#NAV_CONTROLLER_SETPOINT_FLAGS_NAV_ALT_VALID) in setpoint_flags if this contains valid data (if not, set field to 0). 
+<span class='ext'>nav_speed</span> <a href='#mav2_extension_field'>++</a> | `float` | m/s | | Current speed setpoint, of the type given in speed_type. This is an intermediate setpoint that may be rate-limited or ramped, not the final commanded or cruise speed. Negative values indicate reversing. Set [NAV_CONTROLLER_SETPOINT_FLAGS_NAV_SPEED_VALID](#NAV_CONTROLLER_SETPOINT_FLAGS_NAV_SPEED_VALID) in setpoint_flags if this contains valid data (if not, set field to 0). 
+<span class='ext'>nav_course</span> <a href='#mav2_extension_field'>++</a> | `uint16_t` | cdeg | min:0 max:35999 | Current desired course over ground (direction of travel) in compass units (0=true north). Set [NAV_CONTROLLER_SETPOINT_FLAGS_NAV_COURSE_VALID](#NAV_CONTROLLER_SETPOINT_FLAGS_NAV_COURSE_VALID) in setpoint_flags if this contains valid data (if not, set field to 0). 
+<span class='ext'>speed_error</span> <a href='#mav2_extension_field'>++</a> | `float` | m/s | invalid:NaN | Current speed error: the speed setpoint (nav_speed) minus the current speed, of the type given in speed_type (nav_speed and the current speed are negative when reversing; positive when more forward speed is desired). Valid when [NAV_CONTROLLER_SETPOINT_FLAGS_NAV_SPEED_VALID](#NAV_CONTROLLER_SETPOINT_FLAGS_NAV_SPEED_VALID) is set (if not, set field to 0); NaN if the current speed is unknown. 
 
 
 ### GLOBAL_POSITION_INT_COV (63) {#GLOBAL_POSITION_INT_COV}
@@ -5187,6 +5194,34 @@ Value | Name | Description
 <a id='HEADING_TYPE_COURSE_OVER_GROUND'></a>0 | [HEADING_TYPE_COURSE_OVER_GROUND](#HEADING_TYPE_COURSE_OVER_GROUND) | Course over ground. 
 <a id='HEADING_TYPE_HEADING'></a>1 | [HEADING_TYPE_HEADING](#HEADING_TYPE_HEADING) | Raw vehicle heading. 
 <a id='HEADING_TYPE_DEFAULT'></a>2 | [HEADING_TYPE_DEFAULT](#HEADING_TYPE_DEFAULT) | Default heading. 
+
+### NAV_CONTROLLER_SETPOINT_FLAGS — [WIP] {#NAV_CONTROLLER_SETPOINT_FLAGS}
+
+<span class="warning">**WORK IN PROGRESS**: Do not use in stable production environments (it may change).</span>
+
+(Bitmask) Flags in [NAV_CONTROLLER_OUTPUT](#NAV_CONTROLLER_OUTPUT) indicating which setpoints are valid and currently tracked by the navigation controller.
+
+Value | Name | Description
+--- | --- | ---
+<a id='NAV_CONTROLLER_SETPOINT_FLAGS_NAV_COURSE_VALID'></a>1 | [NAV_CONTROLLER_SETPOINT_FLAGS_NAV_COURSE_VALID](#NAV_CONTROLLER_SETPOINT_FLAGS_NAV_COURSE_VALID) | The course setpoint in nav_course is valid and controlled. 
+<a id='NAV_CONTROLLER_SETPOINT_FLAGS_NAV_HEADING_VALID'></a>2 | [NAV_CONTROLLER_SETPOINT_FLAGS_NAV_HEADING_VALID](#NAV_CONTROLLER_SETPOINT_FLAGS_NAV_HEADING_VALID) | The heading setpoint in nav_heading is valid and controlled. 
+<a id='NAV_CONTROLLER_SETPOINT_FLAGS_NAV_ALT_VALID'></a>4 | [NAV_CONTROLLER_SETPOINT_FLAGS_NAV_ALT_VALID](#NAV_CONTROLLER_SETPOINT_FLAGS_NAV_ALT_VALID) | The altitude setpoint in nav_alt is valid and controlled. 
+<a id='NAV_CONTROLLER_SETPOINT_FLAGS_NAV_SPEED_VALID'></a>8 | [NAV_CONTROLLER_SETPOINT_FLAGS_NAV_SPEED_VALID](#NAV_CONTROLLER_SETPOINT_FLAGS_NAV_SPEED_VALID) | The speed setpoint in nav_speed is valid and controlled. 
+<a id='NAV_CONTROLLER_SETPOINT_FLAGS_ALTITUDE_ABOVE_TERRAIN'></a>16 | [NAV_CONTROLLER_SETPOINT_FLAGS_ALTITUDE_ABOVE_TERRAIN](#NAV_CONTROLLER_SETPOINT_FLAGS_ALTITUDE_ABOVE_TERRAIN) | nav_alt is altitude above terrain, not MSL. Only meaningful if [NAV_CONTROLLER_SETPOINT_FLAGS_NAV_ALT_VALID](#NAV_CONTROLLER_SETPOINT_FLAGS_NAV_ALT_VALID) is also set. 
+<a id='NAV_CONTROLLER_SETPOINT_FLAGS_REPORTED_BIT1_5'></a>32 | [NAV_CONTROLLER_SETPOINT_FLAGS_REPORTED_BIT1_5](#NAV_CONTROLLER_SETPOINT_FLAGS_REPORTED_BIT1_5) | The sender populates setpoint_flags. Must always be set by senders that support setpoint_flags, even if no setpoint is being tracked. If no flags are set, the sender may not support setpoint_flags, or the extension fields may have been removed (e.g. by a MAVLink 1 link). 
+
+### NAV_CONTROLLER_SPEED_TYPE — [WIP] {#NAV_CONTROLLER_SPEED_TYPE}
+
+<span class="warning">**WORK IN PROGRESS**: Do not use in stable production environments (it may change).</span>
+
+Type of the speed setpoint in [NAV_CONTROLLER_OUTPUT](#NAV_CONTROLLER_OUTPUT).
+
+Value | Name | Description
+--- | --- | ---
+<a id='NAV_CONTROLLER_SPEED_TYPE_EQUIVALENT_AIRSPEED'></a>0 | [NAV_CONTROLLER_SPEED_TYPE_EQUIVALENT_AIRSPEED](#NAV_CONTROLLER_SPEED_TYPE_EQUIVALENT_AIRSPEED) | Equivalent airspeed (EAS). 
+<a id='NAV_CONTROLLER_SPEED_TYPE_TRUE_AIRSPEED'></a>1 | [NAV_CONTROLLER_SPEED_TYPE_TRUE_AIRSPEED](#NAV_CONTROLLER_SPEED_TYPE_TRUE_AIRSPEED) | True airspeed (TAS). 
+<a id='NAV_CONTROLLER_SPEED_TYPE_GROUNDSPEED'></a>2 | [NAV_CONTROLLER_SPEED_TYPE_GROUNDSPEED](#NAV_CONTROLLER_SPEED_TYPE_GROUNDSPEED) | Horizontal speed over ground. 
+<a id='NAV_CONTROLLER_SPEED_TYPE_SPEED_THROUGH_WATER'></a>3 | [NAV_CONTROLLER_SPEED_TYPE_SPEED_THROUGH_WATER](#NAV_CONTROLLER_SPEED_TYPE_SPEED_THROUGH_WATER) | Horizontal speed through water. 
 
 ### ESTIMATOR_STATUS_FLAGS {#ESTIMATOR_STATUS_FLAGS}
 
