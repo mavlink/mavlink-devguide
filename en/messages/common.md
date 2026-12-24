@@ -135,7 +135,9 @@ control_request | `uint8_t` | 0: request control of this MAV, 1: Release control
 ack | `uint8_t` | 0: ACK, 1: NACK: Wrong passkey, 2: NACK: Unsupported passkey encryption method, 3: NACK: Already under control 
 
 
-### AUTH_KEY (7) {#AUTH_KEY}
+### AUTH_KEY (7) — [DEP] {#AUTH_KEY}
+
+<span class="warning">**DEPRECATED:** Replaced By Nothing (2026-12) — Not used in current flight stacks or ground stations. For authentication use MAVLink 2 message signing (see [SETUP_SIGNING](#SETUP_SIGNING)).</span>
 
 Emit an encrypted signature / key identifying this system. PLEASE NOTE: This protocol has been kept simple, so transmitting the key requires an encrypted channel for true safety.
 
