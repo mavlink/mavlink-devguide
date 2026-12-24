@@ -264,6 +264,77 @@ To decode the specific command you then switch on the value of the `mavlink_comm
 
 Further interpretation and handling of the message then has to be done manually (there are no convenience functions).
 
+### String Fields {#string_fields}
+
+A string in a `char[N]` (or `uint8_t[N]`) field is only NUL-terminated if it is shorter than the field: a string of exactly N characters fills the field with no terminator (see for example [PARAM_SET.param_id](../messages/common.md#PARAM_SET)).
+The decoded struct and the `_get_` functions give you the raw bytes, so don't pass a string field directly to anything that expects a C string (`printf("%s")`, `strcmp()`, `strlen()` and so on).
+Copy it into a buffer of N+1 bytes and terminate it first:
+
+```c
+char text[MAVLINK_MSG_STATUSTEXT_FIELD_TEXT_LEN + 1];
+memcpy(text, statustext.text, MAVLINK_MSG_STATUSTEXT_FIELD_TEXT_LEN);
+text[MAVLINK_MSG_STATUSTEXT_FIELD_TEXT_LEN] = '\0';
+```
+
+Not every `char[N]` field holds text: for example [PARAM_EXT_VALUE.param_value](../messages/common.md#PARAM_EXT_VALUE) holds raw bytes.
+
+#### C++ String Helpers {#cpp_string}
+
+C++ code (C++11 or later) using the C library can instead include the optional header **mavlink_cpp_string.h**, which mavgen generates next to the dialect folders.
+It is not included by **mavlink.h**, and including it from C is an error.
+
+```cpp
+#include <mavlink/your_dialect/mavlink.h>
+#include <mavlink/mavlink_cpp_string.h>
+```
+
+For a string field `field` of length N in a decoded message struct, it provides:
+
+- `MAVLINK_STRING(var, field)`: declares `char var[N+1]` holding a NUL-terminated copy of the field.
+- `mavlink_string_copy(dst, field)`: copies the field into `dst` and NUL-terminates it; returns `dst`.
+  `dst` must hold at least N+1 bytes: if it is an array this is checked at compile time; a pointer (for example into the middle of a larger buffer) is not checked.
+- `mavlink_string(field).c_str()`: a NUL-terminated copy for use within a single expression (see the warning below).
+- `MAVLINK_STRING_LEN(field)`: N, as a compile-time constant.
+
+All of these fail to compile if `field` is a pointer rather than the array itself.
+
+```cpp
+mavlink_camera_information_t info;
+mavlink_msg_camera_information_decode(&msg, &info);
+
+MAVLINK_STRING(vendor, info.vendor_name);  // char vendor[33]
+printf("vendor: %s\n", vendor);
+
+if (strcmp(mavlink_string(info.model_name).c_str(), "MyCam") == 0) {
+    ...
+}
+```
+
+::: warning
+`mavlink_string(field).c_str()` points into a temporary copy that is destroyed at the end of the full expression (normally the end of the statement).
+Only pass it to a function that uses the string and does not keep the pointer.
+Never store the pointer, return it, or pass it to anything that saves it for later (such as a constructor that keeps a `const char *` name): it will point at memory that has been reused.
+Use `MAVLINK_STRING()` or `mavlink_string_copy()` when you need the string for longer.
+
+```cpp
+// WRONG: name is left pointing at a destroyed temporary
+const char *name = mavlink_string(packet.param_id).c_str();
+printf("%s\n", name);
+
+// OK: name lives until the end of the enclosing block
+MAVLINK_STRING(name, packet.param_id);
+printf("%s\n", name);
+```
+
+:::
+
+By default the copy is compiled inline wherever it is used.
+To compile it only once, define `MAVLINK_STRING_SEPARATE` wherever the header is included, and in exactly one source file also define `MAVLINK_STRING_IMPLEMENTATION` before including it.
+
+::: tip
+The [C++11 library](../mavgen_cpp/index.md) has `mavlink::to_string()` for `char` array fields instead.
+:::
+
 ### Additional Checks
 
 The library have a number of `#define` values that you can set to enable various features:
