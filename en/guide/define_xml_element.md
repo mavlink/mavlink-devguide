@@ -162,6 +162,8 @@ A typical message ([SAFETY_SET_ALLOWED_AREA](../messages/common.md#SAFETY_SET_AL
     </message>
 ```
 
+To send or receive a new message in autopilot code, see [Adding a new MAVLink Message](https://ardupilot.org/dev/docs/code-overview-adding-a-new-mavlink-message.html) for ArduPilot or [Adding Standard MAVLink Definitions](https://docs.px4.io/main/en/mavlink/adding_messages) for PX4.
+
 ### Creating a Message
 
 Messages must be declared between the `<messages></messages>` tags in either **common.xml** or _dialect_ files.
