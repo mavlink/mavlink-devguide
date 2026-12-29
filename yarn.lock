@@ -1186,10 +1186,10 @@
   dependencies:
     vue "^3.5.13"
 
-"@xmldom/xmldom@0.9.8":
-  version "0.9.8"
-  resolved "https://registry.npmjs.org/@xmldom/xmldom/-/xmldom-0.9.8.tgz"
-  integrity sha512-p96FSY54r+WJ50FIOsCOjyj/wavs8921hG5+kVMmZgKcvIKxMXHTrjNJvRgWa/zuX3B6t2lijLNFaOyuxUH+2A==
+"@xmldom/xmldom@^0.9.12":
+  version "0.9.12"
+  resolved "https://registry.yarnpkg.com/@xmldom/xmldom/-/xmldom-0.9.12.tgz#1f84c07cb95ccf28202299f77b5fd7fc257151e8"
+  integrity sha512-5AXjrcMClTryPe9LgZrygpB1lj7s0S9E0+W+AHaVKAVyHanafK86iPSvG5xHVSp/jC+VH1UXu0TAEmY279xH7A==
 
 algoliasearch@^5.14.2:
   version "5.46.1"
@@ -3008,11 +3008,11 @@ speakingurl@^14.0.1:
   integrity sha512-1POYv7uv2gXoyGFpBCmpDVSNV74IfsWlDW216UPjbWufNf+bSU6GdbDsxdcxtfwb4xlI3yxzOTKClUosxARYrQ==
 
 speech-rule-engine@^4.0.6:
-  version "4.1.2"
-  resolved "https://registry.npmjs.org/speech-rule-engine/-/speech-rule-engine-4.1.2.tgz"
-  integrity sha512-S6ji+flMEga+1QU79NDbwZ8Ivf0S/MpupQQiIC0rTpU/ZTKgcajijJJb1OcByBQDjrXCN1/DJtGz4ZJeBMPGJw==
+  version "4.1.6"
+  resolved "https://registry.yarnpkg.com/speech-rule-engine/-/speech-rule-engine-4.1.6.tgz#27639aeb439165956c7864816d8f51065cbcb457"
+  integrity sha512-+9Neh8cUwn9LOXSP3zryGBfMtfPRlD5hYlFfRvPhPqYLNIBXuRwEpBR9e1tpZ6LX9yAEo/4zxusXetykF2gH8g==
   dependencies:
-    "@xmldom/xmldom" "0.9.8"
+    "@xmldom/xmldom" "^0.9.12"
     commander "13.1.0"
     wicked-good-xpath "1.3.0"
 
