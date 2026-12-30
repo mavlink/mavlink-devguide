@@ -189,6 +189,7 @@ The main rules for messages are:
   - _should_ use the `units` attribute rather than including units in the description.
     Each field should only have **one** or no units.
   - _should_ use the `enum` attribute where possible results are finite/well understood.
+  - _should_ have a description that leaves only one way to fill the field in (see [Field Descriptions](#field_descriptions)).
 
 ::: warning
 You cannot rely on generators to fully test for compliance with the above rules.
@@ -196,6 +197,20 @@ The _mavgen_ code generator tests for duplicate message ids, duplicate field nam
 It does not check for other issues (e.g. duplicate names, or over-size payloads).
 Other generators may provide better validation
 :::
+
+#### Field Descriptions {#field_descriptions}
+
+A field description that can be read more than one way will be implemented more than one way, and once implementations disagree the field cannot be fixed (see [Changing a Field's Meaning](#changing_field_meaning)).
+In particular, state:
+
+- **Angles:** the range (for example 0 to 360, or -180 to 180), also given in the `minValue` and `maxValue` attributes, and the reference direction (for example clockwise from true north).
+  For a direction of motion, say whether it is the vehicle's heading (where it points) or its course (where it travels).
+- **Errors and differences:** what is subtracted from what (for example "setpoint minus current value"), or which sign means what in words (for example "positive when the vehicle is below the target altitude").
+- **Lateral offsets:** which side is positive (for example "positive when the vehicle is to the right of the track, looking along the direction of travel").
+- **Speeds:** which speed is meant (equivalent airspeed, true airspeed, groundspeed or speed through water), or add a field giving its type, and the sign when the vehicle reverses.
+- **Setpoints:** whether the value is the final target or an intermediate (for example rate-limited) setpoint.
+- **Altitudes:** the reference (for example above mean sea level, above home, or above terrain).
+- **Values that may not be available:** what to send when the value is unknown or not applicable, using the [invalid](../guide/xml_schema.md#field) attribute.
 
 #### Message Id Ranges {#message_id_ranges}
 
@@ -256,6 +271,34 @@ Care should still be taken to ensure that any changes that alter the way that th
 
 Messages are very rarely deleted, as this may break compatibility with legacy MAVLink 1 hardware that is unlikely to be updated to more recent versions.
 
+#### Changing a Field's Meaning {#changing_field_meaning}
+
+Changing a field's description does not change the wire format, so neither the generators nor the API-break checks will detect it.
+It can still break compatibility: if the change alters what the field means (its units, sign, frame, range, or what it measures), existing senders and receivers will disagree about its value, and a receiver has no way to tell which meaning a sender uses.
+
+A description may be clarified to match what all existing senders already do.
+Before proposing a clarification, check what each major implementation actually puts in the field (for each vehicle type, and each mode where it differs), and what receivers do with it.
+
+If the meaning needs to change, add a new field (as a [message extension](#message_extensions)) or a new message instead, and keep the old field as a [legacy field](#legacy_fields).
+
+#### Legacy Fields {#legacy_fields}
+
+A field whose meaning varies between senders cannot be fixed in place.
+Nor can it be fixed by adding a flag that tells receivers the field now has the documented meaning: receivers that predate the flag ignore it and keep using the field, so a sender that changed the field would break them.
+
+Instead:
+
+- Leave the old field's meaning unchanged, so that existing senders and receivers keep working.
+- Add a new field with the intended definition, and a way to tell when it is valid (see [Designing Extension Fields](#designing_extension_fields)).
+- Update the old field's description to say what senders actually put in it, that it is kept for receivers that predate the new field, and that receivers should use the new field instead whenever the new field is valid.
+
+For example, one autopilot sends `NAV_CONTROLLER_OUTPUT.aspd_error` in cm/s rather than m/s, and cannot change this without breaking existing ground stations ([ArduPilot/ardupilot#335](https://github.com/ArduPilot/ardupilot/issues/335)).
+[mavlink/mavlink#2642](https://github.com/mavlink/mavlink/pull/2642) therefore adds a `speed_error` field, and marks `aspd_error` as legacy:
+
+```xml
+<field type="float" name="aspd_error">Current airspeed error: senders differ in units (m/s or cm/s), sign and speed type. Kept for receivers that predate speed_error. If NAV_CONTROLLER_SETPOINT_FLAGS_SPEED_VALID is set, receivers should ignore this field and use speed_error.</field>
+```
+
 ### Message Extensions (MAVLink 2) {#message_extensions}
 
 MAVLink 2 defines _extension fields_, which can be added to an existing message without breaking binary compatibility for receivers that have not been updated.
@@ -293,6 +336,16 @@ The rules for extensions messages are:
 
 Otherwise the rules are the same; once added you cannot modify or remove fields.
 You can however continue to add new fields to the end of the message as long as you do not exceed the maximum field number or payload size limits.
+
+#### Designing Extension Fields {#designing_extension_fields}
+
+A receiver sees zero in every extension field from a sender that predates the extension, so it needs a way to tell "not provided" from a real value of zero:
+
+- An [invalid value](../guide/xml_schema.md#field) other than zero (for example `NaN`) does not work on its own, because an older sender's zero looks like a valid value.
+- Instead, either define zero as the "not provided" value, or add a flags field in which a set bit marks a field as valid (so that an older sender's zero flags mean "nothing valid").
+
+A receiver also cannot tell an older sender from a newer one that currently has nothing valid.
+If the difference matters (for example, to decide whether to fall back to a [legacy field](#legacy_fields)), a receiver can treat a sender as up to date once it has sent any non-zero flags.
 
 <!-- A FEW NOTES
 
