@@ -6725,7 +6725,7 @@ Param (Label) | Description | Values | Units
 --- | --- | --- | ---
 1 (Hold) | Hold time. (ignored by fixed wing, time to stay at waypoint for rotary wing) | min: 0 | s 
 2 (Accept Radius) | Acceptance radius (if the sphere with this radius is hit, the waypoint counts as reached) | min: 0 | m 
-3 (Pass Radius) | 0 to pass through the WP, if > 0 radius to pass by WP. Positive value for clockwise orbit, negative value for counter-clockwise orbit. Allows trajectory control. |   | m 
+3 (Leg Extension) | Distance to continue past the waypoint along the bearing from the previous waypoint (fixed wing). The waypoint completes at the extended point, with no early turn, and following commands start there. If Accept Radius is also set, it applies around the extended point. 0: normal behaviour. | min: 0 | m 
 4 (Yaw) | Desired yaw angle at waypoint (rotary wing). NaN to use the current system yaw heading mode (e.g. yaw towards next waypoint, yaw to home, etc.). |   | deg 
 5 (Latitude/X) | Latitude (global frame) or X coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). |   |   
 6 (Longitude/Y) | Longitude (global frame) or Y coordinate (local frame), according to [MAV_FRAME](#MAV_FRAME). |   |   
