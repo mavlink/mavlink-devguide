@@ -1,6 +1,7 @@
 # Contributing to MAVLink
 
 We follow the [GitHub flow](https://guides.github.com/introduction/flow/) development model.
+See the [MAVLink contributors graph](https://github.com/mavlink/mavlink/graphs/contributors) for a history of contributions to the specification.
 
 Contributions are divided into several categories:
 
